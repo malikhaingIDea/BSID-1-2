@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Block Wall</title>
+  <meta name="theme-color" content="#ece3d0">
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon 192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <!-- Fonts & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+ 
+.left-tools{
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  left:1%;
+  top:2%;
+  width:min(520px,46vw);
+  height:auto;
+  filter:drop-shadow(8px 12px 10px rgba(60,40,20,.24));
+  animation:toolsFloat 8s ease-in-out infinite;
+}
+
+@keyframes toolsFloat{
+  0%,100%{transform:rotate(-16deg) scale(1.25) translateY(0)}
+  50%{transform:rotate(-16deg) scale(1.25) translateY(-16px)}
+}
+
+@media (max-width:760px){
+  .left-tools{
+    width:52vw;
+    left:-24px;
+    top:3%;
+    opacity:.85;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .left-tools{animation:none}
+}
+:root{
+  /* palette taken from the class poster: parchment beige, dusty slate blue, logo maroon/rust */
+  --board:#ece3d0; --board-2:#e2d6bd; --paper:#f8f3e7;
+  --ink:#2c3440; --muted:#6c7480; --line:#d2c4a6;
+  --accent:#4f677d; --accent-2:#3d5266; --accent-soft:rgba(79,103,125,.12); --accent-ink:#f8f3e7;
+  --maroon:#6b2b3a; --rust:#a3452b; --wood:#d8c29a; --wood-2:#b99b6b;
+  --urgent:#a3452b; --general:#8a8070;
+  --radius:6px; --shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 10px 22px -14px rgba(70,50,25,.45);
+  --display:"Fraunces", Georgia, serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  --body:"Instrument Sans", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--body); color:var(--ink); background-color:var(--board);
+  /* drafting-paper grid: fine 24px lines with a heavier line every 120px */
+  background-image:
+    linear-gradient(rgba(79,103,125,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,103,125,.10) 1px, transparent 1px),
+    linear-gradient(rgba(79,103,125,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,103,125,.05) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 30%, rgba(255,250,238,.7), transparent 70%);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px,100% 100%;
+  background-attachment:fixed;
+  min-height:100vh; line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px; margin:0 auto; padding:0 16px; position:relative; z-index:1}
+
+h1{font-family:var(--display); font-weight:700; font-size:clamp(2rem,6vw,3.2rem); line-height:1.05; margin:0 0 6px; letter-spacing:-.02em}
+.sub{margin:0; color:var(--muted); max-width:52ch}
+.pro-badge{font-family:var(--mono); font-size:.75rem; letter-spacing:.06em; color:var(--maroon); flex:none}
+
+/* ---------- top nav, with a ruler edge ---------- */
+.nav{position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:16px; padding:12px 8px 16px;
+  background:rgba(236,227,208,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--ink)}
+.nav::after{content:""; position:absolute; left:0; right:0; bottom:0; height:9px; pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 50px) bottom/100% 9px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10px) bottom/100% 5px no-repeat;
+  opacity:.55}
+.brand{display:flex; align-items:center; gap:12px; font-family:var(--display); font-weight:700; font-size:1.45rem; color:var(--ink); text-decoration:none; flex:none; letter-spacing:-.01em}
+.brand span,.hero h1 span{color:var(--rust)}
+.brand .logo{width:46px; height:46px; border-radius:50%; border:3px solid var(--accent); background:var(--paper); object-fit:cover;
+  box-shadow:0 0 0 1px var(--accent-2), 0 4px 8px -3px rgba(40,30,20,.4)}
+.tabs{display:flex; gap:6px; margin:0 auto; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none; border:1px solid transparent; background:transparent; color:var(--ink); border-radius:4px;
+  padding:8px 14px; font-family:var(--mono); font-weight:500; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; transition:.15s}
+.tabs button:hover{border-color:var(--line); background:rgba(255,255,255,.35)}
+.tabs button[aria-selected="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2)}
+.admin-btn{flex:none; background:transparent; color:var(--maroon); border:1.5px solid var(--maroon); border-radius:4px; padding:8px 18px;
+  font-family:var(--mono); font-weight:600; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; transition:.15s}
+.admin-btn:hover{background:var(--maroon); color:var(--paper)}
+
+/* ---------- controls ---------- */
+.controls{position:sticky; top:76px; z-index:5; background:linear-gradient(var(--board) 80%, transparent); padding:14px 0 12px}
+.search{position:relative}
+.search input{width:100%; padding:12px 14px 12px 40px; border-radius:var(--radius); border:1px solid var(--line); background:var(--paper); font-size:1rem; box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.search input:focus{border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:var(--muted)}
+.toolrow{display:flex; gap:10px; align-items:center; padding-top:10px}
+.chips{flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; padding:2px 0; scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; cursor:pointer; border:1px solid var(--line); background:var(--paper); border-radius:999px; padding:6px 13px; font-size:.88rem; white-space:nowrap}
+.chip i{width:9px; height:9px; border-radius:50%; background:var(--c,var(--general)); display:inline-block}
+.chip:hover{border-color:var(--wood-2)}
+.chip[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2)}
+.chip[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--paper)}
+
+/* ---------- section titles: drawn like a dimension line ---------- */
+.section-title{display:flex; align-items:center; gap:12px; font-family:var(--mono); font-size:.78rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2); margin:22px 2px 14px}
+.section-title::after{content:""; flex:1; height:9px; border-left:1px solid currentColor; border-right:1px solid currentColor;
+  background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat; opacity:.5}
+
+/* ---------- cards: drafting sheets with a coloured push-pin ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:22px}
+.card{
+  position:relative; background:var(--paper); border-radius:var(--radius); padding:26px 18px 14px;
+  box-shadow:var(--shadow); border:1px solid var(--line); border-top:3px solid var(--c,var(--general));
+  display:flex; flex-direction:column; gap:8px; min-width:0;
+  background-image:linear-gradient(rgba(79,103,125,.06) 1px, transparent 1px); background-size:100% 26px; background-position:0 14px;
+}
+.card::before{content:""; position:absolute; top:-10px; left:18px; width:16px; height:16px; border-radius:50%; background:var(--c,var(--general));
+  box-shadow:inset -3px -3px 0 rgba(0,0,0,.2), inset 2px 2px 0 rgba(255,255,255,.25), 0 3px 4px rgba(60,40,20,.3)}
+.card.pinned{border-color:var(--c); box-shadow:0 0 0 1px var(--c), var(--shadow)}
+.card.pinned::before{width:22px; height:22px; top:-13px; left:16px}
+.tagrow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase}
+.tag{color:var(--c,var(--general)); font-weight:600}
+.pinmark{color:var(--muted); font-size:.85rem}
+.tagrow .pinmark{font-size:.72rem}
+.card h2{font-family:var(--display); font-size:1.35rem; line-height:1.2; margin:0; font-weight:700; overflow-wrap:anywhere}
+.card p{margin:0; white-space:pre-wrap; overflow-wrap:anywhere}
+.card p a{color:var(--accent-2); text-underline-offset:2px}
+.due{display:inline-block; align-self:flex-start; border:1px solid var(--accent); color:var(--accent-2); background:var(--accent-soft); border-radius:3px; padding:2px 9px; font-family:var(--mono); font-size:.78rem; font-weight:500}
+.due.past{color:var(--muted); border-color:var(--line); background:transparent}
+.meta{margin-top:auto; padding-top:8px; font-size:.8rem; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap}
+.admin-row{display:flex; gap:8px; padding-top:10px; border-top:1px dashed var(--line); margin-top:6px}
+.mini{border:1px solid var(--line); background:var(--paper); border-radius:4px; padding:6px 10px; font-size:.85rem; cursor:pointer}
+.mini:hover{border-color:var(--accent)}
+.mini.danger{color:var(--urgent)}
+
+/* checklist inside a card */
+.todo{display:flex; flex-direction:column; gap:4px}
+.prog{display:flex; align-items:center; gap:10px; font-size:.85rem; color:var(--muted)}
+.bar{flex:1; height:6px; border-radius:99px; background:var(--board-2); overflow:hidden}
+.bar i{display:block; height:100%; background:var(--c,var(--general)); transition:width .2s}
+.chk{display:flex; gap:10px; align-items:flex-start; cursor:pointer; padding:4px 0}
+.chk input{width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:var(--accent)}
+.chk span{overflow-wrap:anywhere}
+.chk input:checked + span{text-decoration:line-through; color:var(--muted)}
+.hint{color:var(--muted); font-size:.78rem}
+
+/* ---------- calendar ---------- */
+.cal-head{display:flex; align-items:center; gap:8px; margin:14px 0 10px}
+.cal-head h2{font-family:var(--display); font-size:1.5rem; margin:0 auto 0 4px}
+.cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px}
+.dow{font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--accent-2); text-align:center; padding-bottom:2px}
+.day{
+  min-height:58px; padding:6px; text-align:left; border-radius:4px; border:1px solid var(--line);
+  background:var(--paper); cursor:pointer; display:flex; flex-direction:column; gap:4px; overflow:hidden; min-width:0;
+}
+.day:hover{border-color:var(--wood-2)}
+.day.out{border:0; background:transparent; cursor:default; min-height:0}
+.day.today .num{background:var(--accent); color:var(--accent-ink); border-radius:3px; padding:0 7px}
+.day.sel{outline:2px solid var(--accent); outline-offset:1px}
+.num{font-family:var(--mono); font-size:.85rem; font-weight:600; align-self:flex-start}
+.dots{display:flex; gap:3px; flex-wrap:wrap}
+.dots i{width:7px; height:7px; border-radius:50%}
+.pills{display:none}
+.pill{display:block; font-size:.76rem; line-height:1.25; padding:1px 5px; border-left:3px solid var(--c); background:var(--board); border-radius:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px}
+.more{font-size:.72rem; color:var(--muted)}
+@media (min-width:720px){
+  .day{min-height:104px}
+  .dots{display:none}
+  .pills{display:block}
+}
+.day-title{font-family:var(--display); font-size:1.2rem; margin:20px 2px 10px}
+.note{color:var(--muted); font-size:.9rem; margin:14px 2px 0}
+
+.empty{text-align:center; color:var(--muted); padding:48px 12px}
+.empty b{display:block; color:var(--ink); font-family:var(--display); font-size:1.35rem; margin-bottom:4px}
+
+/* floating add button (admin) */
+.fab{position:fixed; right:18px; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:20; background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent-2); border-radius:6px; padding:14px 20px; font-weight:600; box-shadow:0 12px 24px -10px rgba(40,50,60,.6); cursor:pointer; display:none}
+body.admin .fab{display:block}
+.admin-panel{display:none; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:18px; box-shadow:var(--shadow)}
+body.admin .admin-panel{display:block}
+.admin-panel h3{font-family:var(--display); margin:0 0 10px; font-size:1.15rem}
+.admin-panel .field{margin-bottom:10px}
+.admin-panel .btn{margin-top:6px}
+.fab:hover{background:var(--accent-2)}
+
+/* ---------- dialogs ---------- */
+dialog{border:1px solid var(--line); border-top:3px solid var(--accent); padding:0; border-radius:8px; width:min(480px, calc(100vw - 24px)); max-height:calc(100vh - 24px); background:var(--paper); color:var(--ink); box-shadow:0 30px 60px -20px rgba(40,30,20,.5)}
+dialog::backdrop{background:rgba(44,52,64,.45); backdrop-filter:blur(2px)}
+.dlg{padding:20px}
+.dlg h3{font-family:var(--display); margin:0 0 14px; font-size:1.45rem}
+label{display:block; font-size:.88rem; font-weight:600; margin:12px 0 5px}
+.field{width:100%; padding:11px 12px; border-radius:var(--radius); border:1px solid var(--line); background:#fffdf7; font-size:1rem}
+.field:focus{border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.field{min-height:110px; resize:vertical}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.opt{font-weight:400; color:var(--muted)}
+.check{display:flex; align-items:center; gap:10px; margin-top:14px; font-weight:500}
+.check input{width:20px; height:20px; accent-color:var(--accent)}
+.actions{display:flex; gap:10px; justify-content:flex-end; margin-top:18px}
+.btn{border-radius:6px; padding:11px 18px; border:1px solid var(--line); background:transparent; cursor:pointer; font-weight:600; transition:.15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2)}
+.btn.primary:hover{background:var(--accent-2)}
+.err{color:var(--urgent); font-size:.9rem; min-height:1.2em; margin:10px 0 0}
+
+.banner{background:var(--paper); border:1px solid var(--wood-2); border-left-width:6px; border-radius:6px; padding:14px 16px; margin:8px 0 14px}
+.banner b{display:block; margin-bottom:4px}
+.banner code{background:var(--board); padding:1px 6px; border-radius:4px}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(86px + env(safe-area-inset-bottom,0px)); z-index:40; background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:6px; font-size:.92rem; opacity:0; pointer-events:none; transition:opacity .2s; max-width:calc(100vw - 32px); text-align:center}
+.toast.show{opacity:1}
+footer{padding:28px 0 90px; text-align:center; color:var(--muted); font-family:var(--mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+/* ---------- home ---------- */
+.hero{position:relative; min-height:calc(100vh - 76px); display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; gap:16px; padding:40px 0 60px; isolation:isolate}
+.eyebrow{display:inline-flex; align-items:center; gap:8px; background:var(--maroon); color:#f3e6d6; border-radius:999px; padding:6px 16px 6px 8px;
+  font-family:var(--display); font-size:.82rem; font-weight:500; letter-spacing:.06em; text-transform:uppercase; box-shadow:0 6px 14px -8px rgba(60,20,30,.7)}
+.eyebrow i{width:18px; height:18px; border-radius:50%; background:radial-gradient(circle,#e8b84a 0 35%,#8c2a2a 37% 100%); box-shadow:0 0 0 2px #e8b84a}
+.lens{position:relative; width:min(250px,58vw); aspect-ratio:1; border-radius:50%; margin:6px 0 2px;
+  border:10px solid var(--accent); box-shadow:0 0 0 2px var(--accent-2), inset 0 0 0 2px rgba(255,255,255,.35), 0 22px 40px -18px rgba(40,50,60,.7)}
+.lens img{width:100%; height:100%; border-radius:50%; display:block; object-fit:cover}
+.lens::after{content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), transparent 40%); pointer-events:none}
+/* the class name in the logo's halftone maroon-to-rust */
+.hero h1{font-size:clamp(3rem,10vw,6rem); margin:0; letter-spacing:-.03em; line-height:1;
+  background:linear-gradient(180deg,var(--maroon),var(--rust)); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(2px 3px 0 rgba(255,255,255,.7)) drop-shadow(0 6px 8px rgba(80,40,30,.25))}
+.hero h1 span{color:inherit}
+@supports (mask-image:radial-gradient(#000,transparent)) or (-webkit-mask-image:radial-gradient(#000,transparent)){
+  .hero h1 .ht{-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 66%); mask-image:radial-gradient(circle,#000 62%,transparent 66%);
+    -webkit-mask-size:5px 5px; mask-size:5px 5px}
+}
+.ht{display:inline-block; background:inherit; -webkit-background-clip:text; background-clip:text}
+.dim{display:flex; align-items:center; gap:12px; width:min(420px,80vw); color:var(--accent-2); font-family:var(--mono); font-size:.8rem; letter-spacing:.18em}
+.dim::before,.dim::after{content:""; flex:1; height:11px; background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat}
+.dim::before{border-left:1px solid currentColor}
+.dim::after{border-right:1px solid currentColor}
+.hero .sub{font-size:1.1rem; color:var(--muted)}
+.cta{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:6px}
+.cta .btn{padding:13px 28px; font-family:var(--mono); font-size:.85rem; letter-spacing:.1em; text-transform:uppercase}
+.cta .btn.primary{box-shadow:0 10px 20px -12px rgba(40,60,80,.8)}
+.cta .btn.ghost{border-color:var(--ink); color:var(--ink)}
+.cta .btn.ghost:hover{background:var(--ink); color:var(--paper)}
+.live{display:inline-flex; align-items:center; gap:8px; border:1px dashed var(--wood-2); border-radius:999px; padding:5px 14px;
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; font-weight:500; text-transform:uppercase; color:var(--muted)}
+.live i{width:7px; height:7px; border-radius:50%; background:var(--rust); animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* drafting tools drawn behind the hero */
+.construct{position:absolute; inset:0; z-index:-1; pointer-events:none; display:grid; place-items:center}
+.construct svg{width:min(760px,120vw); height:auto; color:var(--accent); opacity:.4}
+.tsquare{position:absolute; z-index:-1; pointer-events:none; right:-40px; bottom:-30px; width:min(360px,46vw);
+  transform:rotate(24deg); transform-origin:50% 0; filter:drop-shadow(10px 14px 10px rgba(60,40,20,.28)); animation:slide 9s ease-in-out infinite}
+@keyframes slide{50%{transform:rotate(24deg) translateY(-14px)}}
+.halftone{position:absolute; z-index:-1; pointer-events:none; left:-30px; top:12%; width:220px; height:220px;
+  background:radial-gradient(circle, var(--maroon) 1.6px, transparent 2px) 0 0/9px 9px;
+  -webkit-mask-image:radial-gradient(circle, #000, transparent 68%); mask-image:radial-gradient(circle, #000, transparent 68%); opacity:.28}
+
+/* paper scraps drifting across the page */
+.spark{position:fixed; width:16px; height:12px; background:#f6efde; border:1px solid rgba(160,130,90,.35);
+  box-shadow:0 3px 6px -2px rgba(60,40,20,.25); pointer-events:none; z-index:0; opacity:.75; animation:float 10s ease-in-out infinite;
+  clip-path:polygon(0 12%,18% 0,46% 8%,72% 0,100% 14%,92% 52%,100% 88%,64% 100%,32% 92%,0 100%,6% 56%)}
+@keyframes float{50%{transform:translateY(-30px) rotate(var(--r,20deg))}}
+
+@media (max-width:760px){
+  .nav{flex-wrap:wrap; padding-bottom:14px}
+  .tabs{order:3; width:100%}
+  .controls{top:118px}
+  .tsquare{width:44vw; right:-60px; opacity:.85}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important; scroll-behavior:auto!important}
+  .live i,.spark,.tsquare{animation:none}
+}
+
+/* ---------- partners tab ---------- */
+.ptab{--pair:#3f7a5c; --group:var(--accent); --look:var(--rust)}
+.pcourses{margin:4px 0 12px; flex-wrap:wrap}
+.cwrap{display:inline-flex; align-items:center; gap:2px; flex:0 0 auto}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0 16px}
+.stat{background:var(--paper); border:1px solid var(--line); border-top:3px solid var(--c); border-radius:var(--radius); padding:10px 14px; box-shadow:var(--shadow)}
+.stat b{display:block; font-family:var(--display); font-size:1.9rem; line-height:1.1}
+.stat span{font-size:.88rem; color:var(--muted)}
+.pgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+@media (max-width:760px){.pgrid{grid-template-columns:1fr}}
+.pbox{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px; min-width:0}
+.phead{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+.phead h3{margin:0; font-family:var(--display); font-size:1.2rem}
+.psearch{max-width:170px; padding:7px 10px; font-size:.9rem}
+.plegend{display:flex; gap:14px; flex-wrap:wrap; margin:0 0 10px; font-size:.82rem; color:var(--muted)}
+.plegend i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px}
+.plist{max-height:430px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:4px}
+.prow,.trow{display:flex; align-items:center; gap:10px; border-radius:6px; padding:9px 12px; border:1px solid transparent; min-width:0}
+.prow.free{background:rgba(163,69,43,.12); border-color:rgba(163,69,43,.35); cursor:pointer}
+.prow.free:hover,.prow.free:focus-visible{border-color:var(--rust)}
+.prow.taken{background:rgba(108,116,128,.12); border-left:4px solid var(--c)}
+.pn{flex:1; min-width:0; font-weight:600; overflow-wrap:anywhere}
+.prow.taken .pn{color:var(--muted); font-weight:400}
+.pn b,.tn{font-weight:700}
+.pn b{font-size:1.05rem; color:var(--ink)}
+.pn .gn{font-weight:400; color:var(--muted)}
+.prow.free .pn .gn{color:var(--ink)}
+.tn{font-size:1.02rem}
+.ps{font-size:.82rem; color:var(--muted); text-align:right; max-width:52%}
+.prow.free .ps{color:var(--rust); font-weight:600; white-space:nowrap}
+.rx{display:none; border:0; background:none; color:var(--muted); cursor:pointer; font-size:1rem; padding:0 2px}
+.rx:hover{color:var(--urgent)}
+body.admin .rx{display:inline-block}
+.trow{background:rgba(255,255,255,.55); border-color:var(--line); border-left:4px solid var(--c)}
+.badge{font-family:var(--mono); font-size:.72rem; color:var(--c); font-weight:600; white-space:nowrap}
+.tn{flex:1; min-width:0; font-weight:600; overflow-wrap:anywhere}
+.tact{display:flex; gap:6px}
+.radmin{display:none; flex-direction:column; gap:8px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line)}
+body.admin .radmin{display:flex}
+.radd{display:flex; gap:8px}
+.pform{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin:16px 0 8px; box-shadow:var(--shadow)}
+.pform h3{font-family:var(--display); margin:0 0 4px; font-size:1.15rem}
+.pform label{display:block; font-weight:600; font-size:.9rem; margin:10px 0 4px}
+.pform .opt{font-weight:400; color:var(--muted)}
+.prev{font-weight:600; margin:6px 0 0}
+  /* 4-column centered layout for Officers tab */
+  #officersGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    #officersGrid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    #officersGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  #officersGrid > * {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 20px 22px;
+  }
+
+  #officersGrid img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 16px;
+  }
+  /* Make each officer card measure its own width */
+  #officersGrid > * {
+    container-type: inline-size;
+  }
+
+  /* Auto-scale long names to fit the card width while keeping short names normal */
+  #officersGrid h2 {
+    font-size: clamp(0.72rem, 6.2cqi, 1.15rem);
+    line-height: 1.25;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  /* Smooth horizontal scroll for navbar tabs on phones */
+  nav, .tabs, .nav-links {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar, .tabs::-webkit-scrollbar, .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  /* Fix top navbar alignment & clipping on laptop screens */
+  header, .topbar {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    overflow: visible;
+  }
+
+  /* Only enable horizontal tab scroll on small phones, never on laptop */
+  @media (max-width: 768px) {
+    nav, .tabs, .nav-links {
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+  }
+  /* Make top navbar and ruler border stretch full edge-to-edge on laptop */
+  header, .topbar, .navwrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 28px !important;
+    padding-right: 28px !important;
+    box-sizing: border-box !important;
+  }
+
+  header > *, .topbar > * {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+/* ---------- refresh: full-width header, roomier layout ---------- */
+:root{--nav-h:92px}
+html{scroll-padding-top:var(--nav-h)}
+body{padding-bottom:72px; overflow-x:clip}   /* the decorative T-square never causes sideways scrolling */
+.wrap{max-width:1180px; padding:0 clamp(16px,3vw,32px)}
+.nav{width:100%; margin:0; padding:14px clamp(16px,3.2vw,48px) 20px; gap:clamp(12px,2vw,28px); overflow:visible; white-space:normal;
+  background:rgba(236,227,208,.95); box-shadow:0 8px 20px -16px rgba(70,50,25,.6)}
+.brand{font-size:1.75rem; gap:14px}
+.brand .logo{width:58px; height:58px}
+.tabs{flex:1; justify-content:center; margin:0; gap:8px}
+.tabs button{padding:11px 20px; font-size:.86rem}
+.admin-btn{padding:11px 24px; font-size:.84rem}
+.controls{top:var(--nav-h)}
+.hero{min-height:calc(100vh - var(--nav-h))}
+.tsquare{width:min(300px,38vw); right:calc(-1 * clamp(16px,3vw,32px)); bottom:-20px}
+.card{transition:transform .15s, box-shadow .15s}
+.card:hover{transform:translateY(-2px)}
+@media (max-width:900px){
+  .brand{font-size:1.45rem} .brand .logo{width:48px; height:48px}
+  .tabs button{padding:9px 14px; font-size:.8rem}
+}
+@media (max-width:760px){
+  :root{--nav-h:132px}
+  .nav{flex-wrap:wrap; padding-bottom:16px}
+  .tabs{order:3; width:100%; flex:none; justify-content:flex-start}
+  .admin-btn{margin-left:auto}
+  .tsquare{width:34vw; opacity:.5}   /* keep the ruler from fighting with the text on phones */
+}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="#home" data-tab="home">
+    <img src="assets/logo.png" alt="" class="logo"> BSID <span>1-2</span>
+  </a>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="home">Home</button>
+    <button role="tab" data-tab="announcement">Announcement</button>
+    <button role="tab" data-tab="calendar">Calendar</button>
+    <button role="tab" data-tab="gallery">Gallery</button>
+    <button role="tab" data-tab="officers">Officers</button>
+    <button role="tab" data-tab="resources">Resources</button>
+    <button role="tab" data-tab="partners">Partners</button>
+  </div>
+   <button class="admin-btn" id="proBtn" type="button">Admin</button>
+</nav>
+<div class="wrap">
+
+<section class="tabpanel hero" data-panel="home">
+  <img src="assets/pens.png" alt="" aria-hidden="true" class="left-tools">
+  <div class="halftone" aria-hidden="true"></div>
+  <svg class="tsquare" viewBox="0 0 300 520" aria-hidden="true">
+    <rect x="0" y="0" width="300" height="46" rx="4" fill="#d8c29a" stroke="#9c7f52" stroke-width="2"/>
+    <rect x="118" y="40" width="64" height="480" rx="3" fill="#a3452b" stroke="#6b2b3a" stroke-width="2"/>
+    <g stroke="#f3e6d6" stroke-width="2">
+      <path d="M182 70h-12M182 90h-8M182 110h-12M182 130h-8M182 150h-12M182 170h-8M182 190h-12M182 210h-8M182 230h-12M182 250h-8M182 270h-12M182 290h-8M182 310h-12M182 330h-8M182 350h-12M182 370h-8M182 390h-12M182 410h-8M182 430h-12M182 450h-8M182 470h-12M182 490h-8"/>
+    </g>
+    <circle cx="150" cy="23" r="6" fill="#6b2b3a"/>
+  </svg>
+  <span class="eyebrow"><i></i>Polytechnic University of the Philippines</span>
+  <div class="lens"><img src="assets/logo.png" alt="BSID 1-2 class logo"></div>
+  <h1>BSID <span>1-2</span></h1>
+  <div class="dim">S.Y. 2026–2027</div>
+  <p class="sub" id="boardSub"></p>
+  <div class="cta">
+    <button class="btn primary" type="button" data-go="announcement">Get started</button>
+    <button class="btn ghost" type="button" data-go="officers">Learn more</button>
+  </div>
+  <span class="live"><i></i> Real-time updates</span>
+
+</section>
+
+<section class="tabpanel" data-panel="announcement" hidden>
+  <div class="banner" id="setupBanner" hidden>
+    <b>Almost ready</b>
+    Add your Firebase settings to <code>config.js</code> to start posting announcements.
+  </div>
+  <div class="controls">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr" for="q">Search announcements</label>
+      <input id="q" type="search" placeholder="Search announcements" autocomplete="off">
+    </div>
+    <div class="toolrow">
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    </div>
+  </div>
+  <main id="board" aria-live="polite"></main>
+ 
+</section>
+
+<section class="tabpanel" data-panel="gallery" hidden>
+  <h2 class="section-title">Gallery</h2>
+  <form class="admin-panel" id="galleryForm">
+    <h3>Upload photo</h3>
+    <input class="field" type="text" id="galleryCaption" placeholder="Caption or plate title" required>
+    <input class="field" type="file" id="galleryFile" accept="image/*" required>
+    <button class="btn primary" type="submit" id="galleryGo">Upload to Gallery</button>
+  </form>
+  <div class="grid" id="galleryGrid"></div>
+  <p class="note" id="galleryEmpty">Photos coming soon.</p>
+</section>
+
+<section class="tabpanel" data-panel="officers" hidden>
+  <h2 class="section-title">Officers</h2>
+  <form class="admin-panel" id="officerForm">
+    <h3>Add officer</h3>
+    <input class="field" type="text" id="officerName" placeholder="Full name" required>
+    <input class="field" type="text" id="officerRole" placeholder="Position (e.g., President)" required>
+    <input class="field" type="file" id="officerPhoto" accept="image/*" required>
+    <button class="btn primary" type="submit" id="officerGo">Save Officer</button>
+  </form>
+  <div class="grid" id="officersGrid"></div>
+  <p class="note" id="officersEmpty">Officer list coming soon.</p>
+</section>
+
+<section class="tabpanel" data-panel="resources" hidden>
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+    <div>
+      <h2 class="section-title" style="margin:0;">Resources</h2>
+      <p id="folderBreadcrumb" style="margin:4px 0 0; font-size:0.9rem; opacity:0.75;">All Folders</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn" id="backToFoldersBtn" hidden>← Back to Folders</button>
+      <button type="button" class="btn" id="newFolderBtn">+ New Folder</button>
+      <button type="button" class="btn primary" id="openUploadModalBtn">+ Upload File</button>
+    </div>
+  </div>
+
+  <!-- Create New Folder Box (hidden until "+ New Folder" is clicked) -->
+  <form class="card" id="newFolderForm" hidden style="margin-bottom:20px; padding:18px; max-width:460px;">
+    <h3 style="margin-top:0;">Create New Folder</h3>
+    <div style="display:flex; gap:8px;">
+      <input class="field" type="text" id="newFolderName" placeholder="e.g., Interior Design 1" required style="margin:0;">
+      <button class="btn primary" type="submit">Create</button>
+      <button class="btn" type="button" id="cancelFolderBtn">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Upload File Box (hidden until "+ Upload File" is clicked, visible to everyone!) -->
+  <form class="card" id="resourceForm" hidden style="margin-bottom:20px; padding:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">Upload Lesson / File</h3>
+      <button type="button" class="mini" id="closeUploadBtn">✕</button>
+    </div>
+    <input class="field" type="text" id="resourceTitle" placeholder="Lesson or file title" required>
+    <input class="field" type="text" id="resourceSubject" list="folderSuggestions" placeholder="Folder name (e.g., Interior Design 1)" required>
+    <datalist id="folderSuggestions"></datalist>
+    <select class="field" id="resourceType">
+      <option value="file">Upload file (PDF or Image)</option>
+      <option value="link">Google Docs / Drive link</option>
+    </select>
+    <div id="resFileBox">
+      <input class="field" type="file" id="resourceFile" accept=".pdf,image/*">
+    </div>
+    <div id="resLinkBox" hidden>
+      <input class="field" type="url" id="resourceLink" placeholder="https://docs.google.com/...">
+    </div>
+    <button class="btn primary" type="submit" id="resourceGo">Upload to Folder</button>
+  </form>
+
+  <!-- Main File Manager Grid (Shows Folders first, then Files when a folder is clicked) -->
+  <div class="grid" id="resourcesGrid"></div>
+  <p class="note" id="resourcesEmpty">No folders or files yet. Click "+ New Folder" or "+ Upload File" to start!</p>
+</section>
+
+<section class="tabpanel ptab" data-panel="partners" hidden>
+  <h2 class="section-title">Partners</h2>
+  <div class="chips pcourses" id="pcourses" role="group" aria-label="Choose a course"></div>
+  <div class="stats">
+    <div class="stat" style="--c:var(--pair)"><b id="nPair">0</b><span>Pairs</span></div>
+    <div class="stat" style="--c:var(--group)"><b id="nGroup">0</b><span>Groups</span></div>
+    <div class="stat" style="--c:var(--look)"><b id="nLook">0</b><span>Still looking</span></div>
+  </div>
+  <div class="pgrid">
+    <div class="pbox">
+      <div class="phead"><h3>Class list</h3><input class="field psearch" id="psearch" type="search" placeholder="Find a name" aria-label="Find a name"></div>
+      <p class="plegend"><span><i style="background:var(--look)"></i>No team yet</span><span><i style="background:var(--pair)"></i>Pair</span><span><i style="background:var(--group)"></i>Group</span></p>
+      <div class="plist" id="plist"></div>
+      <div class="radmin" id="radmin">
+        <form class="radd" id="radd"><input class="field" id="rname" maxlength="60" placeholder="Add a blockmate (Surname, Given names)" aria-label="New blockmate name"><button class="btn primary" type="submit">Add</button></form>
+        <form class="radd" id="cadd"><input class="field" id="cname" maxlength="60" placeholder="Add a course (e.g., Art Appreciation)" aria-label="New course name"><button class="btn primary" type="submit">Add course</button></form>
+        <button class="btn" type="button" id="rimport" hidden>Import the class list from config.js</button>
+      </div>
+    </div>
+    <div class="pbox">
+      <div class="phead"><h3>Teams</h3></div>
+      <div class="plist" id="pteams"></div>
+    </div>
+  </div>
+  <form class="pform" id="pform" autocomplete="off">
+    <h3 id="phead">Add a team</h3>
+    <label for="pnames">Names in the team <span class="opt">(one name per line, or tap names in the class list)</span></label>
+    <textarea class="field" id="pnames" placeholder="Santos, Maria&#10;Reyes, Pedro"></textarea>
+    <p class="prev" id="pprev">Add at least 2 names.</p>
+    <p class="err" id="perr"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="pcancel" hidden>Cancel edit</button>
+      <button class="btn primary" type="submit" id="pgo">Save team</button>
+    </div>
+  </form>
+</section>
+</div>
+
+<button class="fab" id="fab" type="button">+ New announcement</button>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Login dialog -->
+<dialog id="loginDlg">
+  <form class="dlg" id="loginForm" method="dialog" novalidate>
+    <h3>P.R.O. login</h3>
+    <label for="email">Email</label>
+    <input class="field" id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input class="field" id="password" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr"></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="loginGo">Sign in</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Post dialog -->
+<dialog id="postDlg">
+  <form class="dlg" id="postForm" method="dialog" novalidate>
+    <h3 id="postHead">New announcement</h3>
+    <label for="pTitle">Title</label>
+    <input class="field" id="pTitle" maxlength="120" required>
+    <label for="pCat">Category</label>
+    <select class="field" id="pCat"></select>
+    <label for="pBody">Details <span class="opt">(optional)</span></label>
+    <textarea class="field" id="pBody" maxlength="3000" placeholder="What does everyone need to know?"></textarea>
+    <div class="two">
+      <div>
+        <label for="pDate">Due or event date <span class="opt">(optional)</span></label>
+        <input class="field" id="pDate" type="date">
+      </div>
+      <div>
+        <label for="pTime">Time <span class="opt">(optional)</span></label>
+        <input class="field" id="pTime" type="time">
+      </div>
+    </div>
+    <label for="pList">Checklist <span class="opt">(optional, one item per line)</span></label>
+    <textarea class="field" id="pList" placeholder="Bring ID&#10;Submit plate 3&#10;Pay the fee"></textarea>
+    <label class="check"><input type="checkbox" id="pPin"> Pin to the top</label>
+    <p class="err" id="postErr"></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="postGo">Post</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, enableIndexedDbPersistence, collection, query, orderBy, onSnapshot,
+  addDoc, setDoc, updateDoc, deleteDoc, doc, serverTimestamp, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getStorage, ref, uploadBytes, getDownloadURL, deleteObject
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+/* ---------- settings (from config.js) ---------- */
+const CFG = window.BLOCKWALL || {};
+const firebaseConfig = CFG.firebaseConfig || {};
+const BOARD_TITLE = CFG.title || "Block Wall";
+const BOARD_SUBTITLE = CFG.subtitle || "";
+const CATEGORIES = CFG.categories || [
+  { id: "urgent", name: "Urgent", color: "#d23b3b" },
+  { id: "deadline", name: "Plates & deadlines", color: "#c78100" },
+  { id: "schedule", name: "Schedule changes", color: "#2f6fdb" },
+  { id: "event", name: "Events", color: "#238a62" },
+  { id: "general", name: "General", color: "#6b7c87" }
+];
+const configured = !!firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith("PASTE");
+const catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+const fallbackCat = catById.general || CATEGORIES[CATEGORIES.length - 1];
+
+const $ = (s) => document.querySelector(s);
+let posts = [];
+let filterCat = "all";
+let searchText = "";
+let isAdmin = false;
+let editingId = null;
+let db = null, auth = null, storage = null;
+let view = "cards"; // "cards" on the announcement tab, "calendar" on the Calendar tab
+let calMonth = new Date(); calMonth.setDate(1);
+let calSel = null;
+
+document.title = BOARD_TITLE;
+$("#boardSub").textContent = BOARD_SUBTITLE;
+
+/* ---------- helpers ---------- */
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function linkify(escaped){
+  return escaped.replace(/(https?:\/\/[^\s<]+)/g, (u) => {
+    const trail = (u.match(/[.,;:!?)]+$/) || [""])[0];
+    const clean = trail ? u.slice(0, -trail.length) : u;
+    return `<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>${trail}`;
+  });
+}
+function toDate(ts){
+  if (!ts) return new Date();
+  return typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+}
+const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const fmtDay = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+const fmtDayLong = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+const fmtTime = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
+const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+const pad = (n) => String(n).padStart(2, "0");
+const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function parseISO(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function ago(d){
+  const s = Math.round((Date.now() - d.getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s/60) + " min ago";
+  if (s < 86400) return Math.floor(s/3600) + " hr ago";
+  if (s < 86400*7) return Math.floor(s/86400) + " d ago";
+  return "";
+}
+function dueText(p){
+  if (!p.eventDate) return "";
+  let t = fmtDay.format(parseISO(p.eventDate));
+  if (p.eventTime){ const [h,m] = p.eventTime.split(":").map(Number); t += " at " + fmtTime.format(new Date(2000,0,1,h,m)); }
+  return t;
+}
+const isPast = (p) => p.eventDate && p.eventDate < isoOf(new Date());
+const catOf = (p) => catById[p.category] || fallbackCat;
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* checklist ticks are personal and saved on each person's own device */
+function loadDone(){ try{ return JSON.parse(localStorage.getItem("blockwall-done") || "{}"); }catch{ return {}; } }
+function saveDone(o){ try{ localStorage.setItem("blockwall-done", JSON.stringify(o)); }catch{} }
+let done = loadDone();
+
+/* ---------- filter chips ---------- */
+function buildChips(){
+  const all = [{ id: "all", name: "All", color: "var(--ink)" }, ...CATEGORIES];
+  $("#chips").innerHTML = all.map(c =>
+    `<button type="button" class="chip" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${filterCat === c.id}"><i></i>${esc(c.name)}</button>`
+  ).join("");
+}
+$("#chips").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  filterCat = b.dataset.cat; buildChips(); render();
+});
+$("#q").addEventListener("input", (e) => { searchText = e.target.value.trim().toLowerCase(); render(); });
+$("#pCat").innerHTML = CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+
+/* ---------- card markup ---------- */
+function checklistHTML(p){
+  const items = Array.isArray(p.checklist) ? p.checklist : [];
+  if (!items.length) return "";
+  const mine = new Set(done[p.id] || []);
+  const n = items.filter(t => mine.has(t)).length;
+  const pct = Math.round(n / items.length * 100);
+  return `<div class="todo">
+    <div class="prog"><span class="progtxt">${n} of ${items.length} done</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+    ${items.map(t => `<label class="chk"><input type="checkbox" class="chk-item" data-id="${esc(p.id)}" data-t="${esc(t)}" ${mine.has(t) ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}
+    <span class="hint">Your ticks are saved on this device only.</span>
+  </div>`;
+}
+function cardHTML(p){
+  const cat = catOf(p);
+  const created = toDate(p.createdAt);
+  const edited = p.updatedAt && p.createdAt && (toDate(p.updatedAt) - created > 60000);
+  const rel = ago(created);
+  const due = dueText(p);
+  return `
+  <article class="card ${p.pinned ? "pinned" : ""}" style="--c:${esc(cat.color)}">
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <h2>${esc(p.title)}</h2>
+    ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>` : ""}
+    ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
+    ${checklistHTML(p)}
+    <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}</div>
+    ${isAdmin ? `<div class="admin-row">
+      <button class="mini" data-act="pin" data-id="${esc(p.id)}">${p.pinned ? "Unpin" : "Pin"}</button>
+      <button class="mini" data-act="edit" data-id="${esc(p.id)}">Edit</button>
+      <button class="mini danger" data-act="del" data-id="${esc(p.id)}">Delete</button>
+    </div>` : ""}
+  </article>`;
+}
+
+/* ---------- views ---------- */
+function filtered(){
+  let list = posts.filter(p => filterCat === "all" || p.category === filterCat);
+  if (searchText){
+    list = list.filter(p => [p.title, p.body, catOf(p).name, ...(p.checklist || [])].join(" ").toLowerCase().includes(searchText));
+  }
+  return list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toDate(b.createdAt) - toDate(a.createdAt));
+}
+
+function renderCards(list){
+  const pinned = list.filter(p => p.pinned);
+  const rest = list.filter(p => !p.pinned);
+  let html = "";
+  if (pinned.length) html += `<div class="section-title">Pinned</div><div class="grid">${pinned.map(cardHTML).join("")}</div>`;
+  if (rest.length) html += `<div class="section-title">${pinned.length ? "Latest" : "Latest announcements"}</div><div class="grid">${rest.map(cardHTML).join("")}</div>`;
+  return html;
+}
+
+function renderCalendar(list){
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const todayISO = isoOf(new Date());
+  const dated = list.filter(p => p.eventDate);
+  const undated = list.length - dated.length;
+  const byDate = {};
+  dated.forEach(p => { (byDate[p.eventDate] ||= []).push(p); });
+
+  const dows = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div class="dow">${d}</div>`).join("");
+  let cells = "";
+  const lead = new Date(y, m, 1).getDay();
+  for (let i = 0; i < lead; i++) cells += `<div class="day out"></div>`;
+  const days = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= days; d++){
+    const iso = isoOf(new Date(y, m, d));
+    const evs = byDate[iso] || [];
+    cells += `<button type="button" class="day ${iso === todayISO ? "today" : ""} ${iso === calSel ? "sel" : ""}" data-act="calday" data-d="${iso}" aria-label="${esc(fmtDayLong.format(new Date(y, m, d)))}, ${evs.length} posts">
+      <span class="num">${d}</span>
+      <span class="dots">${evs.slice(0, 4).map(p => `<i style="background:${esc(catOf(p).color)}"></i>`).join("")}</span>
+      <span class="pills">${evs.slice(0, 2).map(p => `<span class="pill" style="--c:${esc(catOf(p).color)}">${esc(p.title)}</span>`).join("")}${evs.length > 2 ? `<span class="more">+${evs.length - 2} more</span>` : ""}</span>
+    </button>`;
+  }
+
+  let dayHTML = "";
+  if (calSel){
+    const evs = byDate[calSel] || [];
+    dayHTML = `<div class="day-title">${esc(fmtDayLong.format(parseISO(calSel)))}</div>` +
+      (evs.length ? `<div class="grid">${evs.map(cardHTML).join("")}</div>` : `<div class="note">Nothing scheduled for this day.</div>`);
+  } else {
+    dayHTML = `<div class="note">Tap a day to see what's on it.</div>`;
+  }
+
+  return `<div class="cal-head">
+      <h2>${esc(fmtMonth.format(calMonth))}</h2>
+      <button class="mini" type="button" data-act="calprev" aria-label="Previous month">Prev</button>
+      <button class="mini" type="button" data-act="caltoday">Today</button>
+      <button class="mini" type="button" data-act="calnext" aria-label="Next month">Next</button>
+    </div>
+    <div class="cal-grid">${dows}${cells}</div>
+    ${dayHTML}
+    ${undated ? `<div class="note">${undated} post${undated === 1 ? "" : "s"} without a date ${undated === 1 ? "isn't" : "aren't"} shown here. Open the announcement tab to see ${undated === 1 ? "it" : "them"}.</div>` : ""}`;
+}
+
+function render(){
+  const board = $("#board");
+  if (!configured){ board.innerHTML = ""; return; }
+  const list = filtered();
+  if (!posts.length){
+    board.innerHTML = `<div class="empty"><b>Nothing posted yet</b>${isAdmin ? "Tap “New announcement” to post the first one." : "Check back soon. Posts show up here the moment they're published."}</div>`;
+    return;
+  }
+  if (!list.length){
+    board.innerHTML = `<div class="empty"><b>No matches</b>Try a different word or choose another category.</div>`;
+    return;
+  }
+  board.innerHTML = view === "calendar" ? renderCalendar(list) : renderCards(list);
+}
+
+/* ---------- firebase ---------- */
+if (!configured){
+  $("#setupBanner").hidden = false;
+  $("#proBtn").disabled = true;
+  render();
+} else {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+enableIndexedDbPersistence(db).catch(() => {});
+  auth = getAuth(app);
+  storage = getStorage(app);
+
+  const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"));
+  onSnapshot(q, (snap) => {
+    posts = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    render();
+  }, (err) => {
+    console.error(err);
+    $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    isAdmin = !!user;
+    document.body.classList.toggle("admin", isAdmin);
+    { const pb = $("#proBadge"); if (pb) pb.hidden = !isAdmin; }
+    $("#proBtn").textContent = isAdmin ? "Log out" : "Admin";
+    render();
+  });
+}
+/* ---------- gallery, officers & resources ---------- */
+
+const CLOUDINARY_CLOUD_NAME = window.BLOCKWALL?.cloudinary?.cloudName || "cxtwbs5w";
+const CLOUDINARY_UPLOAD_PRESET = window.BLOCKWALL?.cloudinary?.uploadPreset || "BSID1-2";
+
+async function uploadFile(folder, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  formData.append("folder", `bsid12/${folder}`);
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+  const res = await fetch(endpoint, { method: "POST", body: formData });
+  if (!res.ok) throw new Error("Cloudinary upload failed");
+  const data = await res.json();
+  return data.secure_url;
+}
+$("#resourceType").addEventListener("change", (e) => {
+  const isFile = e.target.value === "file";
+  $("#resFileBox").hidden = !isFile;
+  $("#resLinkBox").hidden = isFile;
+});
+
+$("#galleryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!isAdmin || !storage) return;
+  const caption = $("#galleryCaption").value.trim();
+  const file = $("#galleryFile").files[0];
+  if (!file) return;
+  const btn = $("#galleryGo"); btn.disabled = true;
+  try {
+    const imageUrl = await uploadFile("gallery", file);
+    await addDoc(collection(db, "gallery"), { caption, imageUrl, createdAt: serverTimestamp() });
+    e.target.reset();
+    toast("Photo added to gallery");
+  } catch (err) {
+    console.error(err);
+    toast("Couldn't upload photo");
+  } finally { btn.disabled = false; }
+});
+
+$("#officerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!isAdmin || !storage) return;
+  const name = $("#officerName").value.trim();
+  const role = $("#officerRole").value.trim();
+  const file = $("#officerPhoto").files[0];
+  if (!file) return;
+  const btn = $("#officerGo"); btn.disabled = true;
+  try {
+    const photoUrl = await uploadFile("officers", file);
+    await addDoc(collection(db, "officers"), { name, role, photoUrl, createdAt: serverTimestamp() });
+    e.target.reset();
+    toast("Officer saved");
+  } catch (err) {
+    console.error(err);
+    toast("Couldn't save officer");
+  } finally { btn.disabled = false; }
+});
+
+$("#resourceForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!isAdmin) return;
+  const title = $("#resourceTitle").value.trim();
+  const subject = $("#resourceSubject").value.trim();
+  const type = $("#resourceType").value;
+  let url = "", badge = "";
+
+  if (type === "file") {
+    const file = $("#resourceFile").files[0];
+    if (!file || !storage) return toast("Choose a PDF or image file");
+    url = await uploadFile("resources", file);
+    badge = file.type === "application/pdf" ? "PDF" : "IMAGE";
+  } else {
+    url = $("#resourceLink").value.trim();
+    if (!url) return toast("Paste a Google Docs or Drive link");
+    badge = "GOOGLE DOC";
+  }
+
+  const btn = $("#resourceGo"); btn.disabled = true;
+  try {
+    await addDoc(collection(db, "resources"), { title, subject, url, badge, createdAt: serverTimestamp() });
+    e.target.reset();
+    $("#resFileBox").hidden = false;
+    $("#resLinkBox").hidden = true;
+    toast("Resource added");
+  } catch (err) {
+    console.error(err);
+    toast("Couldn't add resource");
+  } finally { btn.disabled = false; }
+});
+
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-del-col]");
+  if (!btn || !isAdmin) return;
+  if (!confirm("Delete this item?")) return;
+  try {
+    await deleteDoc(doc(db, btn.dataset.delCol, btn.dataset.delId));
+    toast("Deleted");
+  } catch (err) {
+    console.error(err);
+    toast("Couldn't delete item");
+  }
+});
+
+if (configured) {
+  onSnapshot(query(collection(db, "gallery"), orderBy("createdAt", "desc")), (snap) => {
+    const grid = $("#galleryGrid");
+    $("#galleryEmpty").hidden = !snap.empty;
+    grid.innerHTML = snap.docs.map(d => {
+      const item = d.data();
+      return `<article class="card">
+        <img src="${esc(item.imageUrl)}" alt="${esc(item.caption)}" loading="lazy" style="width:100%; height:200px; object-fit:cover; border-radius:4px">
+        <p>${esc(item.caption)}</p>
+        ${isAdmin ? `<div class="admin-row"><button class="mini danger" data-del-col="gallery" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
+      </article>`;
+    }).join("");
+  });
+
+    onSnapshot(query(collection(db, "officers"), orderBy("createdAt", "asc")), (snap) => {
+    const grid = $("#officersGrid");
+    $("#officersEmpty").hidden = !snap.empty;
+    grid.innerHTML = snap.docs.map(d => {
+      const item = d.data();
+      return `<article class="card">
+        <img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy" style="width:96px; height:96px; object-fit:cover; border-radius:50%">
+        <h2 style="max-width:100%; overflow:hidden; white-space:nowrap;">${esc(item.name)}</h2>
+        <span class="tag">${esc(item.role)}</span>
+        ${isAdmin ? `<div class="admin-row"><button class="mini danger" data-del-col="officers" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
+      </article>`;
+    }).join("");
+
+    // Only shrink names that actually overflow past the card's width
+    grid.querySelectorAll("h2").forEach((h2) => {
+      let size = parseFloat(getComputedStyle(h2).fontSize);
+      while (h2.scrollWidth > h2.clientWidth && size > 10) {
+        size -= 0.5;
+        h2.style.fontSize = size + "px";
+      }
+    });
+  });
+
+     let openFolder = null;
+  let allResources = [];
+  let customFolders = [];
+
+  function renderResources() {
+    const grid = $("#resourcesGrid");
+    const emptyMsg = $("#resourcesEmpty");
+    const breadcrumb = $("#folderBreadcrumb");
+    const backBtn = $("#backToFoldersBtn");
+    const newFolderBtn = $("#newFolderBtn");
+    const suggestions = $("#folderSuggestions");
+    const subjectInput = $("#resourceSubject");
+
+    // Combine folders from uploaded files + manually created folders
+    const customNames = customFolders.map(f => f.name);
+    const fileFolders = allResources.map(r => (r.subject || "General").trim());
+    const allFolders = [...new Set([...customNames, ...fileFolders])].sort();
+
+    // Update autocomplete dropdown
+    if (suggestions) {
+      suggestions.innerHTML = allFolders.map(f => `<option value="${esc(f)}">`).join("");
+    }
+
+    // VIEW 1: ROOT FOLDER VIEW (Shows big clickable Folder cards + Admin Delete button)
+    if (!openFolder) {
+      breadcrumb.textContent = `Folders (${allFolders.length})`;
+      backBtn.hidden = true;
+      newFolderBtn.hidden = false;
+
+      if (allFolders.length === 0) {
+        grid.innerHTML = "";
+        emptyMsg.textContent = 'No folders yet. Click "+ New Folder" or "+ Upload File" to start!';
+        emptyMsg.hidden = false;
+        return;
+      }
+
+      emptyMsg.hidden = true;
+      grid.innerHTML = allFolders.map(folder => {
+        const count = allResources.filter(r => (r.subject || "General").trim() === folder).length;
+        return `
+          <article class="card" data-open-folder="${esc(folder)}" style="cursor:pointer; display:flex; align-items:center; gap:14px; padding:20px; transition:transform 0.15s;">
+            <div style="font-size:2rem; line-height:1;">📁</div>
+            <div style="flex:1; min-width:0;">
+              <h2 style="margin:0 0 4px; font-size:1.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(folder)}</h2>
+              <span style="font-size:0.85rem; opacity:0.75;">${count} ${count === 1 ? "file" : "files"}</span>
+            </div>
+            ${isAdmin ? `<button type="button" class="mini danger" data-del-folder="${esc(folder)}" style="z-index:2;">Delete</button>` : `<span style="opacity:0.5; font-weight:600;">→</span>`}
+          </article>
+        `;
+      }).join("");
+      return;
+    }
+
+    // VIEW 2: INSIDE A FOLDER (Shows files inside the opened folder)
+    breadcrumb.textContent = `Folders / ${openFolder}`;
+    backBtn.hidden = false;
+    newFolderBtn.hidden = true;
+    if (subjectInput && !subjectInput.value) subjectInput.value = openFolder;
+
+    const filesInFolder = allResources.filter(r => (r.subject || "General").trim() === openFolder);
+
+    if (filesInFolder.length === 0) {
+      grid.innerHTML = "";
+      emptyMsg.textContent = `This folder is empty. Click "+ Upload File" to add lessons to ${openFolder}.`;
+      emptyMsg.hidden = false;
+      return;
+    }
+
+    emptyMsg.hidden = true;
+    grid.innerHTML = filesInFolder.map(item => `
+      <article class="card">
+        <div class="tagrow"><span class="tag">${esc(item.badge || "FILE")}</span></div>
+        <h2>${esc(item.title)}</h2>
+        <p style="opacity:0.75; font-size:0.85rem;">📁 ${esc(item.subject || "General")}</p>
+        <a class="btn primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Open File ↗</a>
+        ${isAdmin ? `<div class="admin-row"><button class="mini danger" data-del-col="resources" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
+      </article>
+    `).join("");
+  }
+
+  // Delete Folder + all files inside it (Admin only)
+  document.addEventListener("click", async (e) => {
+    const delFolderBtn = e.target.closest("[data-del-folder]");
+    if (!delFolderBtn || !isAdmin) return;
+    e.stopPropagation();
+
+    const folderName = delFolderBtn.dataset.delFolder;
+    if (!confirm(`Delete folder "${folderName}" and all files inside it?`)) return;
+
+    try {
+      const matchingFolders = customFolders.filter(f => f.name === folderName);
+      for (const f of matchingFolders) {
+        await deleteDoc(doc(db, "resource_folders", f.id));
+      }
+
+      const matchingFiles = allResources.filter(r => (r.subject || "General").trim() === folderName);
+      for (const file of matchingFiles) {
+        await deleteDoc(doc(db, "resources", file.id));
+      }
+
+      toast(`Folder "${folderName}" deleted`);
+    } catch (err) {
+      console.error(err);
+      toast("Couldn't delete folder");
+    }
+  });
+
+  // Open a folder when clicked
+  document.addEventListener("click", (e) => {
+    const folderCard = e.target.closest("[data-open-folder]");
+    if (folderCard) {
+      openFolder = folderCard.dataset.openFolder;
+      $("#resourceSubject").value = openFolder;
+      renderResources();
+    }
+  });
+
+  // Back to Folders button
+  $("#backToFoldersBtn").addEventListener("click", () => {
+    openFolder = null;
+    $("#resourceSubject").value = "";
+    renderResources();
+  });
+
+  // "+ New Folder" toggle & submit
+  $("#newFolderBtn").addEventListener("click", () => {
+    $("#newFolderForm").hidden = false;
+    $("#resourceForm").hidden = true;
+    $("#newFolderName").focus();
+  });
+  $("#cancelFolderBtn").addEventListener("click", () => {
+    $("#newFolderForm").hidden = true;
+  });
+  $("#newFolderForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#newFolderName").value.trim();
+    if (!name) return;
+    try {
+      await addDoc(collection(db, "resource_folders"), { name, createdAt: serverTimestamp() });
+      e.target.reset();
+      $("#newFolderForm").hidden = true;
+      openFolder = name;
+      $("#resourceSubject").value = name;
+      toast(`Folder "${name}" created`);
+      renderResources();
+    } catch (err) {
+      console.error("Folder error:", err);
+      toast("Couldn't create folder");
+    }
+  });
+
+  // "+ Upload File" toggle
+  $("#openUploadModalBtn").addEventListener("click", () => {
+    $("#resourceForm").hidden = false;
+    $("#newFolderForm").hidden = true;
+    if (openFolder) $("#resourceSubject").value = openFolder;
+  });
+  $("#closeUploadBtn").addEventListener("click", () => {
+    $("#resourceForm").hidden = true;
+  });
+
+  // Listen to both folders and files in real time
+  onSnapshot(query(collection(db, "resource_folders"), orderBy("createdAt", "asc")), (snap) => {
+    customFolders = snap.docs.map(d => ({ id: d.id, name: d.data().name })).filter(f => f.name);
+    renderResources();
+  });
+
+  onSnapshot(query(collection(db, "resources"), orderBy("createdAt", "desc")), (snap) => {
+    allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderResources();
+  });
+
+
+}
+  // Toggle bottom-left Swatch Bulletin open/closed
+  $("#toggleSwatchBtn")?.addEventListener("click", () => {
+    const panel = $("#moodboardBanner");
+    if (panel) panel.hidden = !panel.hidden;
+  });
+
+  // Live Editable Moodboard Banner (only runs when Firebase is connected)
+if (configured) {
+  const bannerDocRef = doc(db, "site_settings", "home_banner");
+  let currentBannerData = {
+    headline: "Welcome to BSID 1-2 Studio Wall!",
+    desc: "Your central moodboard for PUP CADBE announcements, plate deadlines, class memories, and shared study resources.",
+    fb: "https://facebook.com",
+    ig: "https://instagram.com",
+    gc: "https://m.me",
+    drive: "https://google.com"
+  };
+
+  onSnapshot(bannerDocRef, (snap) => {
+    if (snap.exists()) {
+      currentBannerData = { ...currentBannerData, ...snap.data() };
+    }
+    if ($("#bannerHeadline")) $("#bannerHeadline").textContent = currentBannerData.headline;
+    if ($("#bannerDesc")) $("#bannerDesc").textContent = currentBannerData.desc;
+    if (currentBannerData.fb && $("#bannerFbLink")) $("#bannerFbLink").href = currentBannerData.fb;
+    if (currentBannerData.ig && $("#bannerIgLink")) $("#bannerIgLink").href = currentBannerData.ig;
+    if (currentBannerData.gc && $("#bannerGcLink")) $("#bannerGcLink").href = currentBannerData.gc;
+    if (currentBannerData.drive && $("#bannerDriveLink")) $("#bannerDriveLink").href = currentBannerData.drive;
+  });
+
+  setInterval(() => {
+    const editBtn = $("#editBannerBtn");
+    if (editBtn) editBtn.hidden = !isAdmin;
+  }, 500);
+
+  $("#editBannerBtn")?.addEventListener("click", () => {
+    $("#inBannerHeadline").value = currentBannerData.headline;
+    $("#inBannerDesc").value = currentBannerData.desc;
+    $("#inBannerFb").value = currentBannerData.fb || "";
+    $("#inBannerIg").value = currentBannerData.ig || "";
+    $("#inBannerGc").value = currentBannerData.gc || "";
+    $("#inBannerDrive").value = currentBannerData.drive || "";
+    $("#bannerEditForm").hidden = false;
+  });
+
+  $("#cancelBannerEdit")?.addEventListener("click", () => {
+    $("#bannerEditForm").hidden = true;
+  });
+
+  $("#bannerEditForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    try {
+      await setDoc(bannerDocRef, {
+        headline: $("#inBannerHeadline").value.trim(),
+        desc: $("#inBannerDesc").value.trim(),
+        fb: $("#inBannerFb").value.trim(),
+        ig: $("#inBannerIg").value.trim(),
+        gc: $("#inBannerGc").value.trim(),
+        drive: $("#inBannerDrive").value.trim()
+      });
+      $("#bannerEditForm").hidden = true;
+      toast("Banner updated live!");
+    } catch (err) {
+      console.error(err);
+      toast("Couldn't save banner");
+    }
+  });
+}
+
+  buildChips();
+
+
+/* ---------- login / logout ---------- */
+$("#proBtn").addEventListener("click", async () => {
+  if (isAdmin){ await signOut(auth); toast("Logged out"); return; }
+  $("#loginErr").textContent = ""; $("#loginDlg").showModal(); $("#email").focus();
+});
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#loginGo"); btn.disabled = true; $("#loginErr").textContent = "";
+  try{
+    await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#password").value);
+    $("#password").value = ""; $("#loginDlg").close(); toast("Welcome, P.R.O.");
+  }catch(err){
+    const bad = ["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"];
+    $("#loginErr").textContent = bad.includes(err.code)
+      ? "That email or password isn't right. Try again."
+      : err.code === "auth/too-many-requests" ? "Too many attempts. Wait a few minutes and try again."
+      : err.code === "auth/unauthorized-domain" ? "This website address isn't approved in Firebase yet. Add it under Authentication, Settings, Authorized domains."
+      : "Couldn't sign in. Check your connection and try again.";
+  }finally{ btn.disabled = false; }
+});
+
+/* ---------- create / edit ---------- */
+function openPost(p, presetDate){
+  editingId = p ? p.id : null;
+  $("#postHead").textContent = p ? "Edit announcement" : "New announcement";
+  $("#postGo").textContent = p ? "Save changes" : "Post";
+  $("#pTitle").value = p ? p.title : "";
+  $("#pCat").value = p ? p.category : CATEGORIES[0].id;
+  $("#pBody").value = p ? (p.body || "") : "";
+  $("#pDate").value = p ? (p.eventDate || "") : (presetDate || "");
+  $("#pTime").value = p ? (p.eventTime || "") : "";
+  $("#pList").value = p ? (p.checklist || []).join("\n") : "";
+  $("#pPin").checked = p ? !!p.pinned : false;
+  $("#postErr").textContent = "";
+  $("#postDlg").showModal(); $("#pTitle").focus();
+}
+$("#fab").addEventListener("click", () => openPost(null, view === "calendar" ? calSel : ""));
+
+$("#postForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const title = $("#pTitle").value.trim();
+  if (!title){ $("#postErr").textContent = "Add a title so classmates know what this is about."; return; }
+  const date = $("#pDate").value;
+  const data = {
+    title,
+    category: $("#pCat").value,
+    body: $("#pBody").value.trim(),
+    eventDate: date,
+    eventTime: date ? $("#pTime").value : "",
+    checklist: $("#pList").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 30),
+    pinned: $("#pPin").checked
+  };
+  const btn = $("#postGo"); btn.disabled = true;
+  try{
+    if (editingId){
+      await updateDoc(doc(db, "announcements", editingId), { ...data, updatedAt: serverTimestamp() });
+      toast("Changes saved");
+    } else {
+      await addDoc(collection(db, "announcements"), { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      toast("Posted");
+    }
+    $("#postDlg").close();
+  }catch(err){
+    console.error(err);
+    $("#postErr").textContent = err.code === "permission-denied"
+      ? "Not allowed. Log in again, and check the Firestore rules in the setup guide."
+      : "Couldn't save. Check your connection and try again.";
+  }finally{ btn.disabled = false; }
+});
+
+/* ---------- clicks: cards, calendar ---------- */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+
+  if (act === "calprev"){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); render(); return; }
+  if (act === "calnext"){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); render(); return; }
+  if (act === "caltoday"){ const t = new Date(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); calSel = isoOf(t); render(); return; }
+  if (act === "calday"){ calSel = calSel === b.dataset.d ? null : b.dataset.d; render(); return; }
+
+  const p = posts.find(x => x.id === b.dataset.id); if (!p) return;
+  if (!isAdmin) return;
+
+  try{
+    if (act === "pin"){
+      await updateDoc(doc(db, "announcements", p.id), { pinned: !p.pinned });
+      toast(p.pinned ? "Unpinned" : "Pinned to top");
+    } else if (act === "edit"){
+      openPost(p);
+    } else if (act === "del"){
+      if (confirm(`Delete "${p.title}"? This can't be undone.`)){
+        await deleteDoc(doc(db, "announcements", p.id)); toast("Deleted");
+        }
+    }
+  }catch(err){ console.error(err); toast("That didn't work. Try logging in again."); }
+});
+
+/* ---------- checkboxes: personal checklist ticks ---------- */
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.matches(".chk-item")){
+    const id = el.dataset.id, t = el.dataset.t;
+    const set = new Set(done[id] || []);
+    if (el.checked) set.add(t); else set.delete(t);
+    done[id] = [...set]; saveDone(done);
+    const box = el.closest(".todo");
+    const all = [...box.querySelectorAll(".chk-item")];
+    const n = all.filter(i => i.checked).length;
+    box.querySelector(".progtxt").textContent = `${n} of ${all.length} done`;
+    box.querySelector(".bar i").style.width = Math.round(n / all.length * 100) + "%";
+  }
+});
+
+/* ---------- close buttons ---------- */
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+
+/* ---------- partners: pairs and groups (anyone can edit teams; admin edits the class list) ---------- */
+const FALLBACK_ROSTER = Array.isArray(CFG.roster) ? CFG.roster : [];
+let ROSTER = [...FALLBACK_ROSTER], rosterDocs = [];
+/* names match even if typed in a different order, e.g. "Maria Santos" = "Santos, Maria" */
+const normN = (s) => s.toLowerCase().replace(/[.,]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
+const surname = (n) => { const i = n.indexOf(","); return (i > 0 ? n.slice(0, i) : n.trim().split(" ").pop()).trim(); };
+const nameHTML = (n) => {
+  const i = n.indexOf(",");
+  if (i > 0) return `<b>${esc(n.slice(0, i).trim())}</b><span class="gn">, ${esc(n.slice(i + 1).trim())}</span>`;
+  const w = n.trim().split(" "); const last = w.pop();
+  return (w.length ? `<span class="gn">${esc(w.join(" "))} </span>` : "") + `<b>${esc(last)}</b>`;
+};
+const teamLabel = (n) => n === 2 ? "Pair" : "Group of " + n;
+const FALLBACK_COURSES = Array.isArray(CFG.courses) && CFG.courses.length ? CFG.courses : ["General"];
+let COURSES = [...FALLBACK_COURSES], courseDocs = [], curCourse = COURSES[0];
+let allTeams = [], teams = [], editingTeam = null, pFilter = "";
+const courseOf = (t) => t.course || COURSES[0];
+const pPanel = document.querySelector('[data-panel="partners"]');
+
+function renderTeams(){
+  if (!COURSES.includes(curCourse)) curCourse = COURSES[0];
+  teams = allTeams.filter(t => courseOf(t) === curCourse);          // only the selected course
+  $("#pcourses").innerHTML = COURSES.map(c => {
+    const d = courseDocs.find(x => x.name === c);
+    return `<span class="cwrap"><button type="button" class="chip" data-course="${esc(c)}" aria-pressed="${c === curCourse}">${esc(c)}</button>` +
+      (d ? `<button type="button" class="rx" data-rmc="${esc(d.id)}" data-name="${esc(c)}" aria-label="Remove course ${esc(c)}">&#10005;</button>` : "") + `</span>`;
+  }).join("");
+  if (!editingTeam) $("#phead").textContent = "Add a team for " + curCourse;
+  const owner = new Map();
+  teams.forEach(t => t.members.forEach(m => owner.set(normN(m), t)));
+  const free = ROSTER.filter(n => !owner.has(normN(n))).length;
+  const pairs = teams.filter(t => t.members.length === 2).length;
+  $("#nPair").textContent = pairs; $("#nGroup").textContent = teams.length - pairs; $("#nLook").textContent = ROSTER.length ? free : "-";
+
+  const idByKey = new Map(rosterDocs.map(d => [normN(d.name), d.id]));
+  const rows = ROSTER.filter(n => !pFilter || n.toLowerCase().includes(pFilter)).map(n => {
+    const t = owner.get(normN(n)), id = idByKey.get(normN(n));
+    const rx = id ? `<button type="button" class="rx" data-rm="${esc(id)}" data-name="${esc(n)}" aria-label="Remove ${esc(n)} from the class list">&#10005;</button>` : "";
+    if (!t) return `<div class="prow free" role="button" tabindex="0" data-add="${esc(n)}"><span class="pn">${nameHTML(n)}</span><span class="ps">No team yet</span>${rx}</div>`;
+    const others = t.members.filter(m => normN(m) !== normN(n)), c = t.members.length;
+    return `<div class="prow taken" style="--c:${c === 2 ? "var(--pair)" : "var(--group)"}"><span class="pn">${nameHTML(n)}</span><span class="ps">${c === 2 ? "Pair with " : "Group of " + c + ": "}${others.map(m => esc(surname(m))).join(", ")}</span>${rx}</div>`;
+  });
+  $("#plist").innerHTML = rows.join("") || `<p class="note">${ROSTER.length ? "No match." : "The class list is empty. The admin can add names below."}</p>`;
+  $("#rimport").hidden = rosterDocs.length > 0 || !FALLBACK_ROSTER.length;
+
+  const sorted = [...teams].sort((x, y) => x.members[0].localeCompare(y.members[0]));
+  $("#pteams").innerHTML = sorted.length ? sorted.map(t => {
+    const c = t.members.length;
+    return `<div class="trow" style="--c:${c === 2 ? "var(--pair)" : "var(--group)"}"><span class="badge">${teamLabel(c)}</span><span class="tn" title="${esc(t.members.join("; "))}">${t.members.map(m => esc(surname(m))).join(", ")}</span><span class="tact"><button class="mini" data-a="edit" data-id="${esc(t.id)}">Edit</button><button class="mini" data-a="del" data-id="${esc(t.id)}">Remove</button></span></div>`;
+  }).join("") : `<p class="note">No teams yet. Tap names in the class list to make one.</p>`;
+}
+function teamNames(){
+  const seen = new Set(), out = [];
+  $("#pnames").value.split("\n").forEach(line => {
+    const n = line.trim().replace(/\s+/g, " "); if (!n || seen.has(normN(n))) return;
+    seen.add(normN(n)); out.push(ROSTER.find(r => normN(r) === normN(n)) || n);
+  });
+  return out;
+}
+function teamPreview(){
+  const n = teamNames().length;
+  $("#pprev").textContent = n < 2 ? "Add at least 2 names." : "This will be saved as: " + teamLabel(n);
+}
+function resetTeamForm(){
+  editingTeam = null; $("#pnames").value = ""; $("#phead").textContent = "Add a team for " + curCourse; $("#pgo").textContent = "Save team";
+  $("#pcancel").hidden = true; $("#perr").textContent = ""; teamPreview();
+}
+$("#pnames").addEventListener("input", teamPreview);
+$("#pcancel").addEventListener("click", resetTeamForm);
+$("#psearch").addEventListener("input", (e) => { pFilter = e.target.value.trim().toLowerCase(); renderTeams(); });
+
+pPanel.addEventListener("click", async (e) => {
+  const cc = e.target.closest("[data-course]");
+  if (cc){ curCourse = cc.dataset.course; resetTeamForm(); renderTeams(); return; }
+  const rc = e.target.closest("[data-rmc]");
+  if (rc){
+    if (!isAdmin) return;
+    if (COURSES.length < 2) return toast("Keep at least one course");
+    const gone = allTeams.filter(t => courseOf(t) === rc.dataset.name);
+    if (!confirm(`Remove "${rc.dataset.name}"?` + (gone.length ? `\n\nThis also deletes its ${gone.length} team${gone.length === 1 ? "" : "s"}.` : ""))) return;
+    try{
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "courses", rc.dataset.rmc)); gone.forEach(t => batch.delete(doc(db, "teams", t.id)));
+      await batch.commit(); toast("Course removed");
+    }catch(err){ console.error(err); toast("Couldn't remove. Check the Firestore rules."); }
+    return;
+  }
+  const rm = e.target.closest("[data-rm]");
+  if (rm){
+    if (!isAdmin) return;
+    const inTeam = teams.some(t => t.members.some(m => normN(m) === normN(rm.dataset.name)));
+    if (!confirm(`Remove ${rm.dataset.name} from the class list?` + (inTeam ? "\n\nThey are still in a team. Edit that team too." : ""))) return;
+    try{ await deleteDoc(doc(db, "roster", rm.dataset.rm)); toast("Removed from the class list"); }
+    catch(err){ console.error(err); toast("Couldn't remove. Check the Firestore rules."); }
+    return;
+  }
+  const add = e.target.closest("[data-add]");
+  if (add){
+    const ta = $("#pnames"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + add.dataset.add; teamPreview();
+    $("#pform").scrollIntoView({ behavior: "smooth", block: "center" }); return;
+  }
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const t = teams.find(x => x.id === b.dataset.id); if (!t) return;
+  if (b.dataset.a === "edit"){
+    editingTeam = t.id; $("#pnames").value = t.members.join("\n"); $("#phead").textContent = "Edit team";
+    $("#pgo").textContent = "Save changes"; $("#pcancel").hidden = false; teamPreview();
+    $("#pform").scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (b.dataset.a === "del" && confirm(`Remove this ${teamLabel(t.members.length).toLowerCase()}?\n\n${t.members.join("\n")}`)){
+    try{ await deleteDoc(doc(db, "teams", t.id)); }catch(err){ console.error(err); $("#perr").textContent = "Couldn't remove it. Check the Firestore rules."; }
+  }
+});
+pPanel.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const r = e.target.closest(".prow.free[data-add]"); if (r && e.target === r){ e.preventDefault(); r.click(); }
+});
+
+$("#pform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = (m) => { $("#perr").textContent = m; };
+  if (!db) return err("Not connected yet. Check config.js.");
+  const list = teamNames();
+  if (list.length < 2) return err("Add at least 2 names (2 = pair, 3 or more = group).");
+  if (list.length > 12) return err("A team can have at most 12 names.");
+  if (list.some(n => n.length > 60)) return err("Each name must be 60 letters or fewer.");
+  for (const n of list){
+    const other = teams.find(t => t.id !== editingTeam && t.members.some(m => normN(m) === normN(n)));
+    if (other) return err(`${n} is already in a team (${other.members.join(", ")}). Edit or remove that team first.`);
+  }
+  $("#pgo").disabled = true; err("");
+  try{
+    if (editingTeam) await updateDoc(doc(db, "teams", editingTeam), { members: list, course: curCourse });
+    else await addDoc(collection(db, "teams"), { members: list, course: curCourse });
+    resetTeamForm(); toast("Team saved");
+  }catch(ex){
+    console.error(ex);
+    err(ex.code === "permission-denied" ? "Not allowed yet. The P.R.O. needs to add the teams rule in Firestore." : "Couldn't save. Check your connection and try again.");
+  }finally{ $("#pgo").disabled = false; }
+});
+
+/* admin: add a blockmate, or import the starting list from config.js */
+$("#radd").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!isAdmin || !db) return;
+  const name = $("#rname").value.trim().replace(/\s+/g, " "); if (!name) return;
+  if (ROSTER.some(r => normN(r) === normN(name))) return toast("That name is already on the list");
+  try{ await addDoc(collection(db, "roster"), { name, createdAt: serverTimestamp() }); $("#rname").value = ""; toast("Added to the class list"); }
+  catch(err){ console.error(err); toast("Couldn't add. Check the Firestore rules."); }
+});
+$("#rimport").addEventListener("click", async () => {
+  if (!isAdmin || !db || !confirm(`Import ${FALLBACK_ROSTER.length} names from config.js?`)) return;
+  try{
+    const batch = writeBatch(db);
+    FALLBACK_ROSTER.forEach(n => batch.set(doc(collection(db, "roster")), { name: n, createdAt: serverTimestamp() }));
+    await batch.commit(); toast("Class list imported");
+  }catch(err){ console.error(err); toast("Couldn't import. Check the Firestore rules."); }
+});
+
+$("#cadd").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!isAdmin || !db) return;
+  const name = $("#cname").value.trim().replace(/\s+/g, " "); if (!name) return;
+  if (COURSES.some(c => c.toLowerCase() === name.toLowerCase())) return toast("That course already exists");
+  try{
+    const batch = writeBatch(db);
+    if (!courseDocs.length) FALLBACK_COURSES.forEach((c, i) => batch.set(doc(collection(db, "courses")), { name: c, order: i }));
+    batch.set(doc(collection(db, "courses")), { name, order: Date.now() });
+    await batch.commit(); $("#cname").value = ""; curCourse = name; toast("Course added");
+  }catch(err){ console.error(err); toast("Couldn't add. Check the Firestore rules."); }
+});
+
+if (configured){
+  onSnapshot(collection(db, "courses"), (snap) => {
+    courseDocs = snap.docs.map(d => ({ id: d.id, name: String(d.data().name || ""), order: Number(d.data().order) || 0 })).filter(d => d.name).sort((a, b) => a.order - b.order);
+    COURSES = courseDocs.length ? courseDocs.map(d => d.name) : [...FALLBACK_COURSES];
+    renderTeams(); teamPreview();
+  }, (ex) => console.error(ex));
+  onSnapshot(collection(db, "teams"), (snap) => {
+    allTeams = snap.docs.map(d => ({ id: d.id, course: String(d.data().course || ""), members: Array.isArray(d.data().members) ? d.data().members : [] })).filter(t => t.members.length);
+    renderTeams();
+  }, (ex) => { console.error(ex); $("#perr").textContent = "Couldn't load teams. Check the Firestore rules."; });
+  onSnapshot(collection(db, "roster"), (snap) => {
+    rosterDocs = snap.docs.map(d => ({ id: d.id, name: String(d.data().name || "") })).filter(d => d.name);
+    ROSTER = rosterDocs.length ? rosterDocs.map(d => d.name).sort((x, y) => x.localeCompare(y)) : [...FALLBACK_ROSTER];
+    renderTeams(); teamPreview();
+  }, (ex) => console.error(ex));
+}
+renderTeams(); teamPreview();
+
+/* ---------- tabs ---------- */
+const TABS = ["home","announcement","calendar","gallery","officers","resources","partners"];
+function showTab(name){
+  if (!TABS.includes(name)) name = "home";
+  const panel = name === "calendar" ? "announcement" : name;
+  document.querySelectorAll(".tabs [role=tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll(".tabpanel").forEach(p => p.hidden = p.dataset.panel !== panel);
+  const nextView = name === "calendar" ? "calendar" : "cards";
+  if (nextView !== view){ view = nextView; render(); }
+  history.replaceState(null, "", "#" + name);
+  scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-go]"); if (!t) return;
+  e.preventDefault(); showTab(t.dataset.tab || t.dataset.go);
+});
+showTab(location.hash.slice(1));
+</script>
+<script>
+// floating orange dots
+for (let i = 0; i < 14; i++){
+  const s = document.createElement("span"); s.className = "spark";
+  s.style.left = Math.random()*100 + "%"; s.style.top = Math.random()*100 + "%";
+  s.style.animationDelay = -Math.random()*8 + "s"; s.style.setProperty("--r", (Math.random()*60-30) + "deg");
+  document.body.appendChild(s);
+}
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+
+<!-- Collapsible Interior Design Swatch Drawer (Bottom-Left Edge) -->
+<div id="swatchDock" style="position:fixed; bottom:20px; left:20px; z-index:900; max-width:calc(100vw - 40px);">
+  <button type="button" id="toggleSwatchBtn" style="background:#7a1c1c; color:#fdfbf7; border:1.5px solid #2b2620; border-radius:8px; padding:9px 14px; font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:600; cursor:pointer; box-shadow:3px 3px 0px #2b2620;">
+    ✂ Swatch 01 • Block Bulletin & Links
+  </button>
+
+  <div id="moodboardBanner" hidden style="width:350px; max-width:100%; margin-top:10px; background-color:#f6f0e2; background-image:repeating-linear-gradient(0deg, rgba(43,38,32,0.04) 0px, rgba(43,38,32,0.04) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(43,38,32,0.04) 0px, rgba(43,38,32,0.04) 1px, transparent 1px, transparent 4px); border:2px solid #2b2620; border-radius:10px; padding:18px; box-shadow:6px 6px 0px #2b2620; text-align:left; max-height:70vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px dashed #8c7f6a; padding-bottom:10px; margin-bottom:12px;">
+      <span style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600; text-transform:uppercase; color:#7a1c1c;">PUP CADBE • BSID 1-2</span>
+      <button type="button" id="editBannerBtn" class="mini" hidden style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">✎ Edit</button>
+    </div>
+
+    <h3 id="bannerHeadline" style="margin:0 0 6px; font-family:'Fraunces', serif; font-size:1.15rem; color:#2b2620;">Welcome to BSID 1-2 Studio Wall!</h3>
+    <p id="bannerDesc" style="margin:0 0 14px; font-size:0.86rem; line-height:1.5; color:#3d362e;">Your central moodboard for PUP CADBE announcements, plate deadlines, class memories, and shared study resources.</p>
+
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
+      <div style="background:#efe6d5; border:1px dashed #2b2620; border-radius:8px; padding:10px 12px;">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; opacity:0.7; margin-bottom:4px;">🧵 Block Socials</div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <a id="bannerFbLink" href="https://facebook.com" target="_blank" rel="noopener" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ Facebook Page / Group</a>
+          <a id="bannerIgLink" href="https://instagram.com" target="_blank" rel="noopener" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ Instagram (@bsid12.pup)</a>
+          <a id="bannerGcLink" href="https://m.me" target="_blank" rel="noopener" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ Class Messenger GC</a>
+        </div>
+      </div>
+
+      <div style="background:#e6ece8; border:1px dashed #2b2620; border-radius:8px; padding:10px 12px;">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; opacity:0.7; margin-bottom:4px;">📐 PUP & Studio Links</div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <a href="https://pup.edu.ph" target="_blank" rel="noopener" style="color:#2b2620; font-weight:600; text-decoration:none;">↗ PUP SIS Student Portal</a>
+          <a href="https://office.com" target="_blank" rel="noopener" style="color:#2b2620; font-weight:600; text-decoration:none;">↗ PUP Webmail (Outlook)</a>
+          <a id="bannerDriveLink" href="https://google.com" target="_blank" rel="noopener" style="color:#2b2620; font-weight:600; text-decoration:none;">↗ Shared Class Google Drive</a>
+        </div>
+      </div>
+    </div>
+
+    <form id="bannerEditForm" hidden style="margin-top:14px; padding-top:12px; border-top:1.5px solid #2b2620; display:flex; flex-direction:column; gap:8px;">
+      <input class="field" type="text" id="inBannerHeadline" placeholder="Banner Headline" required>
+      <textarea class="field" id="inBannerDesc" rows="2" placeholder="Banner description..." required></textarea>
+      <input class="field" type="url" id="inBannerFb" placeholder="Facebook URL">
+      <input class="field" type="url" id="inBannerIg" placeholder="Instagram URL">
+      <input class="field" type="url" id="inBannerGc" placeholder="Messenger GC URL">
+      <input class="field" type="url" id="inBannerDrive" placeholder="Google Drive URL">
+      <div style="display:flex; gap:8px;">
+        <button type="submit" class="btn primary">Save</button>
+        <button type="button" class="btn" id="cancelBannerEdit">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>
+<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b0c11fd4a641a5f37077bf1" data-netlify-site-id="54a1ebc0-9b52-43c4-97e6-d5d401a10ab9" data-agent-runner-id="6b0c10780c72ab92152c2a4a"></script>
+<script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="54a1ebc0-9b52-43c4-97e6-d5d401a10ab9" data-app-host="app.netlify.com"></script>
