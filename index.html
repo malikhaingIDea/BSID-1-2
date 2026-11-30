@@ -495,6 +495,7 @@ body:not(.admin) #fbPostBtn{display:none !important}
 #fbTopBar a{background:#fff; color:#1877f2; font-weight:600; text-decoration:none; padding:5px 12px; border-radius:6px}
 #fbTopBar button{background:transparent; border:0; color:#fff; font-size:1.1rem; cursor:pointer; padding:2px 8px}
 #toggleSwatchBtn.hasnew::after{content:""; display:inline-block; width:9px; height:9px; margin-left:8px; border-radius:50%; background:#1877f2; box-shadow:0 0 0 2px #fdfbf7}
+body:not(.admin) .js-pushcopy{display:none !important}
 </style>
 <script src="config.js"></script>
 </head>
@@ -536,6 +537,7 @@ body:not(.admin) #fbPostBtn{display:none !important}
   <div class="cta">
     <button class="btn primary" type="button" data-go="announcement">Get started</button>
     <button class="btn ghost" type="button" data-go="officers">Learn more</button>
+    <button class="btn ghost js-push" type="button">🔔 Turn on notifications</button>
   </div>
   <span class="live"><i></i> Real-time updates</span>
   <div id="weekStrip" class="week"></div>
@@ -1648,6 +1650,63 @@ if (configured) {
   });
 }
 
+if (true) {
+  /* ---------- phone notifications (Firebase Cloud Messaging) ---------- */
+  const FCM_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+  const APP_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  const VAPID = (window.BLOCKWALL && window.BLOCKWALL.vapidKey) || "";
+  const canPush = () => "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  function pushLabels(){
+    const on = canPush() && Notification.permission === "granted";
+    document.querySelectorAll(".js-push").forEach(b => { b.textContent = on ? "🔔 Notifications on" : "🔔 Turn on notifications"; });
+  }
+  async function pushSetup(askPermission){
+    const { getApp } = await import(APP_URL);
+    const { getMessaging, getToken, onMessage, isSupported } = await import(FCM_URL);
+    if (!(await isSupported())) throw new Error("unsupported");
+    const reg = await navigator.serviceWorker.ready;
+    const messaging = getMessaging(getApp());
+    const token = await getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg });
+    if (!token) throw new Error("notoken");
+    try { localStorage.setItem("blockwall-token", token); } catch {}
+    onMessage(messaging, (m) => {            // app is open: show a small message instead
+      const n = (m && m.notification) || {};
+      toast((n.title ? n.title + ": " : "") + (n.body || "New update"));
+    });
+    return token;
+  }
+  async function enablePush(){
+    if (!VAPID) return toast("Notifications aren't set up yet. Ask the P.R.O.");
+    if (!canPush()){
+      return toast(isIOS ? "On iPhone: tap Share > Add to Home Screen, then open the app from there" : "This browser can't show notifications");
+    }
+    if (Notification.permission === "denied") return toast("Notifications are blocked. Turn them on in your phone's settings for this app");
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted"){ pushLabels(); return toast("No problem. You can turn them on anytime"); }
+      await pushSetup();
+      pushLabels();
+      toast("Notifications are on!");
+    } catch (err) {
+      console.error(err);
+      toast("Couldn't turn on notifications on this device");
+    }
+  }
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest(".js-push")) enablePush();
+    if (e.target.closest(".js-pushcopy")){
+      let t = ""; try { t = localStorage.getItem("blockwall-token") || ""; } catch {}
+      if (!t) return toast("Turn on notifications on this device first");
+      try { await navigator.clipboard.writeText(t); toast("Token copied"); } catch { prompt("Copy this token:", t); }
+    }
+  });
+  pushLabels();
+  // already allowed before? quietly reconnect so the token stays fresh
+  if (VAPID && canPush() && Notification.permission === "granted") pushSetup().catch(() => {});
+}
+
   buildChips();
 
 
@@ -2030,6 +2089,10 @@ for (let i = 0; i < 14; i++){
     <h3 id="bannerHeadline" style="margin:0 0 6px; font-family:'Fraunces', serif; font-size:1.15rem; color:#2b2620;">Welcome to BSID 1-2 Studio Wall!</h3>
     <p id="bannerDesc" style="margin:0 0 14px; font-size:0.86rem; line-height:1.5; color:#3d362e;">Your central moodboard for PUP CADBE announcements, plate deadlines, class memories, and shared study resources.</p>
 
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <button type="button" class="mini js-push" style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">🔔 Turn on notifications</button>
+      <button type="button" class="mini js-pushcopy" style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">Copy my test token</button>
+    </div>
     <div id="fbLatest"></div>
     <form id="fbForm" hidden style="margin:0 0 12px; padding:10px; border:1.5px solid #1877f2; border-radius:8px; display:flex; flex-direction:column; gap:8px;">
       <label style="font-size:.72rem; font-weight:600;">What is the new Facebook post about?</label>

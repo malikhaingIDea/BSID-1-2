@@ -49,3 +49,30 @@ self.addEventListener('fetch', (event) => {
       )
   );
 });
+
+// ---- Phone notifications (sent from Firebase Console > Messaging) ----
+self.addEventListener('push', (event) => {
+  let p = {};
+  try { p = event.data ? event.data.json() : {}; }
+  catch (e) { p = { notification: { body: event.data ? event.data.text() : '' } }; }
+  const n = p.notification || {}, d = p.data || {};
+  const title = n.title || d.title || 'BSID 1-2 Wall';
+  const url = d.url || (p.fcmOptions && p.fcmOptions.link) || n.click_action || './';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: n.body || d.body || '',
+    icon: './assets/icon-192.png',
+    badge: './assets/icon-192.png',
+    data: { url }
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) { if ('focus' in c) { c.navigate && c.navigate(target); return c.focus(); } }
+      return clients.openWindow(target);
+    })
+  );
+});

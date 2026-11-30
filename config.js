@@ -12,6 +12,8 @@ window.BLOCKWALL = {
     cloudName: "cxtwbs5w",
     uploadPreset: "BSID1-2"
   },
+  /* Phone notifications: paste your Web Push key here (Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Generate key pair) */
+  vapidKey: "",
   roster: [
     "Abendaño, Diana Jane",
     "Antor, Glaiza",
