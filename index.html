@@ -341,52 +341,6 @@ body.admin .radmin{display:flex}
 .pform label{display:block; font-weight:600; font-size:.9rem; margin:10px 0 4px}
 .pform .opt{font-weight:400; color:var(--muted)}
 .prev{font-weight:600; margin:6px 0 0}
-  /* 4-column centered layout for Officers tab */
-  #officersGrid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-  }
-
-  @media (max-width: 900px) {
-    #officersGrid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 520px) {
-    #officersGrid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  #officersGrid > * {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 28px 20px 22px;
-  }
-
-  #officersGrid img {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-bottom: 16px;
-  }
-  /* Make each officer card measure its own width */
-  #officersGrid > * {
-    container-type: inline-size;
-  }
-
-  /* Auto-scale long names to fit the card width while keeping short names normal */
-  #officersGrid h2 {
-    font-size: clamp(0.72rem, 6.2cqi, 1.15rem);
-    line-height: 1.25;
-    white-space: nowrap;
-    max-width: 100%;
-  }
   /* Smooth horizontal scroll for navbar tabs on phones */
   nav, .tabs, .nav-links {
     overflow-x: auto;
@@ -496,7 +450,118 @@ body:not(.admin) #fbPostBtn{display:none !important}
 #fbTopBar a{background:#fff; color:#1877f2; font-weight:600; text-decoration:none; padding:5px 12px; border-radius:6px}
 #fbTopBar button{background:transparent; border:0; color:#fff; font-size:1.1rem; cursor:pointer; padding:2px 8px}
 #toggleSwatchBtn.hasnew::after{content:""; display:inline-block; width:9px; height:9px; margin-left:8px; border-radius:50%; background:#1877f2; box-shadow:0 0 0 2px #fdfbf7}
-body
+/* ===== restored: admin-only helper ===== */
+body:not(.admin) .js-pushcopy{display:none !important}
+#toast{z-index:4000 !important}
+
+/* ===== Partners: picked names + sticky confirm bar ===== */
+.prow.free.picked{background:#e6e9df; box-shadow:inset 4px 0 0 #9aa68a; color:#4d5645}
+.prow.free.picked .ps{color:#6c7760; font-weight:600}
+.pbar{position:sticky; bottom:12px; z-index:25; display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; margin:14px 0 4px; box-shadow:0 10px 26px -12px rgba(60,40,20,.45)}
+.pbar-info{display:flex; flex-direction:column; min-width:150px}
+.pbar-info b{font-family:var(--display); font-size:1rem}
+.pbar .prev{margin:0; font-size:.8rem; font-weight:500; color:var(--muted)}
+.pchips{flex:1 1 180px; display:flex; flex-wrap:wrap; gap:6px; min-height:26px; align-items:center}
+.pchip{display:inline-flex; align-items:center; gap:2px; background:#e6e9df; border:1px solid #c5cdb8; border-radius:999px; padding:3px 4px 3px 10px; font-size:.82rem}
+.pchip button{border:0; background:transparent; cursor:pointer; opacity:.55; padding:0 6px; font-size:.8rem}
+.pbar .actions{display:flex; gap:8px; margin:0}
+.pbar .err{flex-basis:100%; margin:0}
+#pgo:disabled{opacity:.45; cursor:not-allowed}
+
+/* ===== Announcements: one stacked card per subject ===== */
+.card.stack{gap:10px}
+@media(min-width:760px){.card.stack.wide{grid-column:span 2}}
+.srows{display:flex; flex-direction:column; gap:6px}
+.srow{border-left:4px solid var(--c); background:rgba(255,255,255,.55); border-radius:6px; padding:7px 10px}
+.srow summary,.sr-line{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; list-style:none}
+.srow summary{cursor:pointer}
+.srow summary::-webkit-details-marker{display:none}
+.srow summary::after{content:"▾"; margin-left:auto; opacity:.5}
+.srow details[open] summary::after{content:"▴"}
+.sr-t{font-weight:600}
+.sr-more{padding:8px 2px 4px; display:flex; flex-direction:column; gap:8px}
+.sr-more p{margin:0; white-space:pre-wrap; overflow-wrap:anywhere}
+.subj{color:var(--muted); font-size:.72rem}
+
+/* ===== reveal on scroll ===== */
+.reveal{opacity:0}
+.reveal.in{opacity:1; animation:rise .6s cubic-bezier(.2,.8,.2,1) var(--d,0ms) backwards}
+@keyframes rise{from{opacity:0; transform:translateY(24px) scale(.97)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1} .reveal.in{animation:none}}
+
+/* ===== Officers: immersive photo cards ===== */
+#officersGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:20px}
+.ofc{position:relative; aspect-ratio:3/4; border-radius:18px; overflow:hidden; background:#2b2620; box-shadow:0 16px 32px -16px rgba(40,25,10,.65); isolation:isolate; transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s}
+.ofc img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ofc::after{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to top, rgba(20,12,6,.9) 0%, rgba(20,12,6,.35) 40%, transparent 66%)}
+.ofc:hover{transform:translateY(-6px); box-shadow:0 24px 40px -16px rgba(40,25,10,.75)}
+.ofc:hover img{transform:scale(1.08)}
+.ofc-info{position:absolute; left:0; right:0; bottom:0; padding:20px 16px 16px; color:#fff; pointer-events:none; display:flex; flex-direction:column; gap:4px}
+.ofc-info h2{font-family:var(--display); font-size:1.3rem; line-height:1.15; margin:0; text-shadow:0 2px 8px rgba(0,0,0,.5); overflow-wrap:anywhere}
+.ofc-info span{font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:#f1d9a8}
+.ofc .admin-row{position:absolute; top:10px; right:10px; z-index:2; display:flex; gap:6px}
+
+/* ===== Gallery: masonry ===== */
+#galleryGrid{display:block !important; column-width:240px; column-gap:16px}
+.gcard{position:relative; break-inside:avoid; margin:0 0 16px; border-radius:14px; overflow:hidden; background:#2b2620; box-shadow:0 12px 26px -14px rgba(40,25,10,.6)}
+.gcard img{display:block; width:100%; height:auto; transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.gcard:hover img{transform:scale(1.05)}
+.gcard figcaption{position:absolute; left:0; right:0; bottom:0; padding:28px 12px 10px; color:#fff; font-size:.88rem; background:linear-gradient(to top, rgba(20,12,6,.85), transparent); pointer-events:none; opacity:0; transform:translateY(6px); transition:.3s}
+.gcard:hover figcaption,.gcard:focus-within figcaption{opacity:1; transform:none}
+@media (hover:none){.gcard figcaption{opacity:1; transform:none}}
+.gcard .admin-row{position:absolute; top:8px; right:8px; z-index:2}
+#lightbox{backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
+
+/* ===== Comments drawer (left) ===== */
+.chat-fab{position:fixed; left:14px; bottom:18px; z-index:60; display:flex; align-items:center; gap:8px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); padding:10px 16px; border-radius:999px; font-weight:600; font-size:.9rem; cursor:pointer; box-shadow:0 8px 20px -8px rgba(40,25,10,.5)}
+.chat-fab i{width:9px; height:9px; border-radius:50%; background:#d23b3b}
+#chatBack{display:none; position:fixed; inset:0; background:rgba(20,12,6,.4); z-index:1499}
+body.chat-open #chatBack{display:block}
+.chat{position:fixed; top:0; bottom:0; left:0; width:min(390px,94vw); z-index:1500; display:flex; flex-direction:column; background:var(--paper); border-right:1.5px solid var(--ink); box-shadow:10px 0 30px -10px rgba(0,0,0,.4); transform:translateX(-105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); visibility:hidden}
+.chat.open{transform:none; visibility:visible}
+.chat .chat-head{display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); font-family:var(--display); font-size:1.1rem}
+.chat .chat-head button{border:0; background:transparent; font-size:1.2rem; cursor:pointer}
+.chat-list{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 14px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch}
+.cm-thread{display:flex; flex-direction:column; gap:6px}
+.cm{background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:12px; padding:9px 12px}
+.cm.reply{margin-left:22px; background:rgba(0,0,0,.035)}
+.cm.pro{border-color:var(--accent)}
+.cm-h{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.85rem}
+.cm-t{color:var(--muted); font-size:.72rem}
+.pmark{background:var(--accent); color:var(--accent-ink); font-size:.6rem; font-weight:700; padding:1px 6px; border-radius:3px; letter-spacing:.06em}
+.cm-x{margin-left:auto; border:0; background:transparent; color:#d23b3b; font-size:.72rem; cursor:pointer}
+.cm p{margin:4px 0 6px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.92rem}
+.cm-a{display:flex; gap:6px; flex-wrap:wrap}
+.rx-btn{border:1px solid var(--line); background:transparent; border-radius:999px; padding:2px 9px; font-size:.8rem; cursor:pointer}
+.rx-btn.on{background:var(--accent-soft); border-color:var(--accent)}
+.chat-form{border-top:1px solid var(--line); padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+.chat-form .field{margin:0}
+.chat-row{display:flex; gap:8px; align-items:flex-end}
+.chat-row textarea{flex:1; resize:none}
+#chatReplyTo{display:flex; justify-content:space-between; align-items:center; font-size:.8rem; background:var(--accent-soft); border-radius:6px; padding:4px 8px}
+#chatReplyTo button{border:0; background:transparent; cursor:pointer}
+
+#resourceUploader,#chatName,#sgName{display:none !important}
+.rel-btn{border:0; background:transparent; color:#d23b3b; cursor:pointer; font-size:.72rem; margin-left:6px}
+
+/* ===== Who is online ===== */
+.pres{flex:none; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:999px; padding:6px 12px; margin-right:10px; font-size:.78rem; cursor:default; white-space:nowrap}
+.pres i{width:8px; height:8px; border-radius:50%; background:#2f9e6b; animation:presPulse 2s infinite}
+.pres b{font-weight:700}
+body.admin .pres{cursor:pointer}
+@keyframes presPulse{0%{box-shadow:0 0 0 0 rgba(47,158,107,.55)} 70%{box-shadow:0 0 0 7px rgba(47,158,107,0)} 100%{box-shadow:0 0 0 0 rgba(47,158,107,0)}}
+@media (max-width:520px){.pres .w{display:none} .pres{padding:6px 9px; margin-right:6px}}
+@media (prefers-reduced-motion:reduce){.pres i{animation:none}}
+#presPop{position:fixed; z-index:2500; background:var(--paper); border:1.5px solid var(--ink); border-radius:10px; padding:10px 14px; box-shadow:0 14px 30px -12px rgba(40,25,10,.5); width:max-content; max-width:min(260px,90vw); max-height:50vh; overflow:auto; font-size:.85rem}
+#presPop ul{margin:6px 0 0; padding-left:18px}
+#presPop p{margin:6px 0 0; color:var(--muted); font-size:.78rem}
+
+/* ===== Suggestion box ===== */
+.fbox{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px; max-width:640px; margin-bottom:22px}
+.fbox .field{margin:0}
+.sg-opts{display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center}
+.sg-reply{background:var(--accent-soft); border-left:3px solid var(--accent); padding:8px 10px; border-radius:4px}
+.sg-reply p{margin:2px 0 0}
 </style>
 <script src="config.js"></script>
 </head>
@@ -513,9 +578,13 @@ body
     <button role="tab" data-tab="officers">Officers</button>
     <button role="tab" data-tab="resources">Resources</button>
     <button role="tab" data-tab="partners">Partners</button>
+    <button role="tab" data-tab="feedback">Suggestions</button>
   </div>
+   <button class="pres" id="pres" type="button" hidden aria-label="People online now"><i></i><b id="presN">1</b><span class="w">online</span></button>
+   <button class="admin-btn" id="signBtn" type="button" style="margin-right:8px">Sign in</button>
    <button class="admin-btn" id="proBtn" type="button">Admin</button>
 </nav>
+<div id="presPop" hidden role="status"></div>
 <div id="fbTopBar" hidden></div>
 <div class="wrap">
 
@@ -672,22 +741,58 @@ body
       <div class="plist" id="pteams"></div>
     </div>
   </div>
-  <form class="pform" id="pform" autocomplete="off">
-    <h3 id="phead">Add a team</h3>
-    <label for="pnames">Names in the team <span class="opt">(one name per line, or tap names in the class list)</span></label>
-    <textarea class="field" id="pnames" placeholder="Santos, Maria&#10;Reyes, Pedro"></textarea>
-    <p class="prev" id="pprev">Add at least 2 names.</p>
+  <form class="pbar" id="pform" autocomplete="off">
+    <div class="pbar-info"><b id="phead">Add a team</b><span class="prev" id="pprev">Tap names in the class list to build a team</span></div>
+    <div class="pchips" id="pchips" aria-live="polite"></div>
+    <textarea id="pnames" hidden></textarea>
     <p class="err" id="perr"></p>
     <div class="actions">
       <button class="btn" type="button" id="pcancel" hidden>Cancel edit</button>
-      <button class="btn primary" type="submit" id="pgo">Save team</button>
+      <button class="btn" type="button" id="pclear" hidden>Clear</button>
+      <button class="btn primary" type="submit" id="pgo" disabled>Confirm team</button>
     </div>
   </form>
+</section>
+
+<section class="tabpanel" data-panel="feedback" hidden>
+  <h2 class="section-title">Suggestion box</h2>
+  <p class="note" style="max-width:640px">Share a suggestion, a concern or a thank-you for the block. Post it anonymously if you prefer. You can also send it privately so only the P.R.O. sees it.</p>
+  <form class="fbox" id="sgForm" autocomplete="off">
+    <select class="field" id="sgKind" aria-label="Type of message">
+      <option value="suggestion">Suggestion</option>
+      <option value="concern">Concern</option>
+      <option value="thanks">Thank you</option>
+    </select>
+    <textarea class="field" id="sgText" maxlength="800" rows="4" required placeholder="Write your message here..."></textarea>
+    <div class="sg-opts">
+      <label class="check"><input type="checkbox" id="sgAnon" checked> Post anonymously</label>
+      <label class="check"><input type="checkbox" id="sgPrivate"> Only the P.R.O. can see this</label>
+    </div>
+    <select class="field" id="sgName" aria-label="Your name" hidden><option value="">Your name</option></select>
+    <button class="btn primary" type="submit" id="sgGo">Send</button>
+  </form>
+  <div class="grid" id="sgList"></div>
 </section>
 </div>
 
 <button class="fab" id="fab" type="button">+ New announcement</button>
 <div class="toast" id="toast" role="status"></div>
+
+<button class="chat-fab" id="chatFab" type="button" aria-label="Open class comments">💬 <span>Comments</span><i id="chatDot" hidden></i></button>
+<div id="chatBack"></div>
+<aside class="chat" id="chat" aria-label="Class comments">
+  <div class="chat-head"><b>Class comments</b><button type="button" id="chatClose" aria-label="Close comments">✕</button></div>
+  <div class="chat-list" id="chatList"></div>
+  <form class="chat-form" id="chatForm" autocomplete="off">
+    <div id="chatReplyTo" hidden><span></span><button type="button" id="chatCancelReply" aria-label="Cancel reply">✕</button></div>
+    <select class="field" id="chatName" aria-label="Your name"><option value="">Your name</option></select>
+    <div class="chat-row">
+      <textarea class="field" id="chatText" maxlength="500" rows="2" placeholder="Drop a thought..."></textarea>
+      <button class="btn primary" type="submit" id="chatSend">Send</button>
+    </div>
+  </form>
+</aside>
+
 
 <!-- Login dialog -->
 <dialog id="loginDlg">
@@ -705,6 +810,37 @@ body
   </form>
 </dialog>
 
+<!-- Classmate sign-in dialog -->
+<dialog id="signDlg">
+  <form class="dlg" id="signForm" method="dialog" novalidate>
+    <h3 id="signHead">Sign in with your PUP email</h3>
+    <div id="signStep1">
+      <p class="note">Use your <b>@iskolarngbayan.pup.edu.ph</b> email. We'll email you a one-time link. No password needed.</p>
+      <label for="signEmail">PUP email</label>
+      <input class="field" id="signEmail" type="email" autocomplete="email" placeholder="yourname@iskolarngbayan.pup.edu.ph">
+      <p class="err" id="signErr"></p>
+      <div class="actions">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="button" id="signSend">Email me the link</button>
+      </div>
+      <div id="signSent" hidden style="margin-top:14px; padding-top:12px; border-top:1px solid var(--line)">
+        <p class="note"><b>Link sent!</b> Open your PUP inbox (check Spam too) and tap the link. If it opens somewhere else, copy the link and paste it here:</p>
+        <input class="field" id="signPaste" placeholder="Paste the link from the email">
+        <div class="actions"><button class="btn primary" type="button" id="signPasteGo">Sign in with this link</button></div>
+      </div>
+    </div>
+    <div id="signStep2" hidden>
+      <p class="note">Signed in as <b id="signWho"></b>. Pick your name from the class list. You can't change it later, but the P.R.O. can reset it if you picked wrong.</p>
+      <select class="field" id="signName"><option value="">Choose your name</option></select>
+      <p class="err" id="claimErr"></p>
+      <div class="actions">
+        <button class="btn" type="button" id="signOutBtn">Sign out</button>
+        <button class="btn primary" type="button" id="claimGo">This is me</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <!-- Post dialog -->
 <dialog id="postDlg">
   <form class="dlg" id="postForm" method="dialog" novalidate>
@@ -713,6 +849,9 @@ body
     <input class="field" id="pTitle" maxlength="120" required>
     <label for="pCat">Category</label>
     <select class="field" id="pCat"></select>
+    <label for="pSubject">Subject <span class="opt">(optional, plates of the same subject are grouped in one card)</span></label>
+    <input class="field" id="pSubject" list="pSubjectList" maxlength="60" placeholder="e.g., Art Appreciation">
+    <datalist id="pSubjectList"></datalist>
     <label for="pBody">Details <span class="opt">(optional)</span></label>
     <textarea class="field" id="pBody" maxlength="3000" placeholder="What does everyone need to know?"></textarea>
     <div class="two">
@@ -740,10 +879,12 @@ body
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getFirestore, enableIndexedDbPersistence, collection, query, orderBy, onSnapshot,
-  addDoc, setDoc, updateDoc, deleteDoc, doc, serverTimestamp, writeBatch
+  addDoc, setDoc, updateDoc, deleteDoc, doc, serverTimestamp, writeBatch,
+  limit, where, arrayUnion, arrayRemove, getDocs, getCountFromServer, getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getStorage, ref, uploadBytes, getDownloadURL, deleteObject
@@ -780,6 +921,11 @@ function markSeen(){
 let filterCat = "all";
 let searchText = "";
 let isAdmin = false;
+let curUser = null, member = null;
+const io = ("IntersectionObserver" in window)
+  ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: .12 })
+  : null;
+function reveal(root){ root.querySelectorAll(".reveal:not(.in)").forEach((el) => io ? io.observe(el) : el.classList.add("in")); }
 let editingId = null;
 let db = null, auth = null, storage = null;
 let view = "cards"; // "cards" on the announcement tab, "calendar" on the Calendar tab
@@ -884,7 +1030,7 @@ function cardHTML(p){
   const due = dueText(p);
   return `
   <article class="card ${p.pinned ? "pinned" : ""}" style="--c:${esc(cat.color)}">
-    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject ? `<span class="subj">${esc(p.subject)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     <h2>${esc(p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
@@ -902,17 +1048,58 @@ function cardHTML(p){
 function filtered(){
   let list = posts.filter(p => filterCat === "all" || p.category === filterCat);
   if (searchText){
-    list = list.filter(p => [p.title, p.body, catOf(p).name, ...(p.checklist || [])].join(" ").toLowerCase().includes(searchText));
+    list = list.filter(p => [p.title, p.body, p.subject, catOf(p).name, ...(p.checklist || [])].join(" ").toLowerCase().includes(searchText));
   }
   return list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toDate(b.createdAt) - toDate(a.createdAt));
 }
 
+function subjectOf(p){
+  const own = (p.subject || "").trim(); if (own) return own;
+  try { const t = (p.title || "").toLowerCase(); return COURSES.find((c) => t.includes(c.toLowerCase())) || ""; } catch { return ""; }
+}
+function groupBySubject(arr){
+  const out = [], idx = new Map();
+  arr.forEach((p) => {
+    const sb = subjectOf(p), k = sb.toLowerCase();
+    if (!sb){ out.push({ post: p }); return; }
+    if (idx.has(k)) idx.get(k).items.push(p);
+    else { const g = { subject: sb, items: [p] }; idx.set(k, g); out.push(g); }
+  });
+  return out.map((g) => g.items && g.items.length === 1 ? { post: g.items[0] } : g);
+}
+function adminRow(p){
+  return isAdmin ? `<div class="admin-row">
+      <button class="mini" data-act="pin" data-id="${esc(p.id)}">${p.pinned ? "Unpin" : "Pin"}</button>
+      <button class="mini" data-act="edit" data-id="${esc(p.id)}">Edit</button>
+      <button class="mini danger" data-act="del" data-id="${esc(p.id)}">Delete</button>
+    </div>` : "";
+}
+function stackHTML(g){
+  const items = [...g.items].sort((a, b) => (a.eventDate || "9999").localeCompare(b.eventDate || "9999") || toDate(b.createdAt) - toDate(a.createdAt));
+  const anyNew = items.some(isNew), anyPin = items.some((p) => p.pinned);
+  const first = items.find((p) => p.category === "deadline") || items[0];
+  const row = (p) => {
+    const cat = catOf(p), due = dueText(p), cd = countdown(p);
+    const head = `<b class="sr-t">${esc(p.title)}</b>${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
+    const more = `${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${checklistHTML(p)}<div class="meta"><span>Posted ${esc(fmt.format(toDate(p.createdAt)))}</span></div>`;
+    const hasMore = p.body || (Array.isArray(p.checklist) && p.checklist.length);
+    return `<div class="srow" style="--c:${esc(cat.color)}">` + (hasMore
+      ? `<details><summary>${head}</summary><div class="sr-more">${more}${adminRow(p)}</div></details>`
+      : `<div class="sr-line">${head}</div>${adminRow(p)}`) + `</div>`;
+  };
+  return `<article class="card stack ${anyPin ? "pinned" : ""} ${items.length >= 3 ? "wide" : ""}" style="--c:${esc(catOf(first).color)}">
+    <div class="tagrow"><span class="tag">${esc(g.subject)}</span><span class="pinmark">${items.length} items</span>${anyNew ? '<span class="newmark">NEW</span>' : ""}${anyPin ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <h2>${esc(g.subject)}</h2>
+    <div class="srows">${items.map(row).join("")}</div>
+  </article>`;
+}
 function renderCards(list){
   const pinned = list.filter(p => p.pinned);
   const rest = list.filter(p => !p.pinned);
+  const cards = (arr) => groupBySubject(arr).map((x) => x.post ? cardHTML(x.post) : stackHTML(x)).join("");
   let html = "";
-  if (pinned.length) html += `<div class="section-title">Pinned</div><div class="grid">${pinned.map(cardHTML).join("")}</div>`;
-  if (rest.length) html += `<div class="section-title">${pinned.length ? "Latest" : "Latest announcements"}</div><div class="grid">${rest.map(cardHTML).join("")}</div>`;
+  if (pinned.length) html += `<div class="section-title">Pinned</div><div class="grid">${cards(pinned)}</div>`;
+  if (rest.length) html += `<div class="section-title">${pinned.length ? "Latest" : "Latest announcements"}</div><div class="grid">${cards(rest)}</div>`;
   return html;
 }
 
@@ -1019,12 +1206,26 @@ enableIndexedDbPersistence(db).catch(() => {});
     $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
   });
 
-  onAuthStateChanged(auth, (user) => {
-    isAdmin = !!user;
+  onAuthStateChanged(auth, async (user) => {
+    curUser = user; isAdmin = false; member = null;
+    if (user){
+      try { isAdmin = (await getDoc(doc(db, "admins", user.uid))).exists(); } catch {}
+      if (!isAdmin){
+        if (!String(user.email || "").toLowerCase().endsWith("@iskolarngbayan.pup.edu.ph")){
+          toast("This account isn't on the admin list yet, or isn't a PUP email.");
+          signOut(auth); return;
+        }
+        try { const m = await getDoc(doc(db, "members", user.uid)); member = m.exists() ? m.data() : null; } catch {}
+      }
+    }
+    if (member){ try { localStorage.setItem("blockwall-me", member.name); } catch {} }
     document.body.classList.toggle("admin", isAdmin);
     { const pb = $("#proBadge"); if (pb) pb.hidden = !isAdmin; }
     $("#proBtn").textContent = isAdmin ? "Log out" : "Admin";
+    paintSign();
     render();
+    window.dispatchEvent(new Event("blockwall-auth"));
+    if (user && !isAdmin && !member) openSignDlg("claim");
   });
 }
 /* ---------- gallery, officers & resources ---------- */
@@ -1148,8 +1349,8 @@ $("#resourceForm").addEventListener("submit", async (e) => {
   const title = $("#resourceTitle").value.trim();
   const subject = $("#resourceSubject").value.trim();
   const type = $("#resourceType").value;
-  const uploader = isAdmin ? "P.R.O." : $("#resourceUploader").value;
-  if (!uploader) return toast("Choose your name first");
+  const uploader = meName();
+  if (!uploader) return needSignIn();
   let url = "", badge = "";
   const btn = $("#resourceGo"); btn.disabled = true;
   try {
@@ -1195,38 +1396,30 @@ if (configured) {
   onSnapshot(query(collection(db, "gallery"), orderBy("createdAt", "desc")), (snap) => {
     const grid = $("#galleryGrid");
     $("#galleryEmpty").hidden = !snap.empty;
-    grid.innerHTML = snap.docs.map(d => {
+    grid.innerHTML = snap.docs.map((d, i) => {
       const item = d.data();
-      return `<article class="card">
-        <img src="${esc(item.imageUrl)}" alt="${esc(item.caption)}" loading="lazy" style="width:100%; height:200px; object-fit:cover; border-radius:4px">
-        <p>${esc(item.caption)}</p>
+      return `<figure class="gcard reveal" style="--d:${Math.min(i, 8) * 50}ms">
+        <img src="${esc(item.imageUrl)}" alt="${esc(item.caption)}" loading="lazy">
+        <figcaption>${esc(item.caption)}</figcaption>
         ${isAdmin ? `<div class="admin-row"><button class="mini danger" data-del-col="gallery" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
-      </article>`;
+      </figure>`;
     }).join("");
+    reveal(grid);
   });
 
     onSnapshot(query(collection(db, "officers"), orderBy("createdAt", "asc")), (snap) => {
     const grid = $("#officersGrid");
     $("#officersEmpty").hidden = !snap.empty;
     officersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    grid.innerHTML = snap.docs.map(d => {
+    grid.innerHTML = snap.docs.map((d, i) => {
       const item = d.data();
-      return `<article class="card">
-        <img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy" style="width:96px; height:96px; object-fit:cover; border-radius:50%">
-        <h2 style="max-width:100%; overflow:hidden; white-space:nowrap;">${esc(item.name)}</h2>
-        <span class="tag">${esc(item.role)}</span>
+      return `<article class="ofc reveal" style="--d:${Math.min(i, 8) * 70}ms">
+        <img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy">
+        <div class="ofc-info"><h2>${esc(item.name)}</h2><span>${esc(item.role)}</span></div>
         ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(d.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
       </article>`;
     }).join("");
-
-    // Only shrink names that actually overflow past the card's width
-    grid.querySelectorAll("h2").forEach((h2) => {
-      let size = parseFloat(getComputedStyle(h2).fontSize);
-      while (h2.scrollWidth > h2.clientWidth && size > 10) {
-        size -= 0.5;
-        h2.style.fontSize = size + "px";
-      }
-    });
+    reveal(grid);
   });
 
      let openFolder = null;
@@ -1408,6 +1601,7 @@ if (configured) {
   });
   $("#newFolderForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!meName()) return needSignIn();
     const name = $("#newFolderName").value.trim();
     if (!name) return;
     try {
@@ -1750,6 +1944,8 @@ function openPost(p, presetDate){
   $("#postHead").textContent = p ? "Edit announcement" : "New announcement";
   $("#postGo").textContent = p ? "Save changes" : "Post";
   $("#pTitle").value = p ? p.title : "";
+  $("#pSubject").value = p ? (p.subject || "") : "";
+  $("#pSubjectList").innerHTML = COURSES.map((c) => `<option value="${esc(c)}">`).join("");
   $("#pCat").value = p ? p.category : CATEGORIES[0].id;
   $("#pBody").value = p ? (p.body || "") : "";
   $("#pDate").value = p ? (p.eventDate || "") : (presetDate || "");
@@ -1768,6 +1964,7 @@ $("#postForm").addEventListener("submit", async (e) => {
   const date = $("#pDate").value;
   const data = {
     title,
+    subject: $("#pSubject").value.trim().slice(0, 60),
     category: $("#pCat").value,
     body: $("#pBody").value.trim(),
     eventDate: date,
@@ -1868,7 +2065,7 @@ function renderTeams(){
   }).join("");
   if (!editingTeam) $("#phead").textContent = "Add a team for " + curCourse;
   const owner = new Map();
-  teams.forEach(t => t.members.forEach(m => owner.set(normN(m), t)));
+  teams.forEach(t => { if (t.id !== editingTeam) t.members.forEach(m => owner.set(normN(m), t)); });
   const free = ROSTER.filter(n => !owner.has(normN(n))).length;
   const pairs = teams.filter(t => t.members.length === 2).length;
   $("#nPair").textContent = pairs; $("#nGroup").textContent = teams.length - pairs; $("#nLook").textContent = ROSTER.length ? free : "-";
@@ -1889,6 +2086,7 @@ function renderTeams(){
     const c = t.members.length;
     return `<div class="trow" style="--c:${c === 2 ? "var(--pair)" : "var(--group)"}"><span class="badge">${teamLabel(c)}</span><span class="tn" title="${esc(t.members.join("; "))}">${t.members.map(m => esc(surname(m))).join(", ")}</span><span class="tact"><button class="mini" data-a="edit" data-id="${esc(t.id)}">Edit</button><button class="mini" data-a="del" data-id="${esc(t.id)}">Remove</button></span></div>`;
   }).join("") : `<p class="note">No teams yet. Tap names in the class list to make one.</p>`;
+  markPicked();
 }
 function teamNames(){
   const seen = new Set(), out = [];
@@ -1898,16 +2096,30 @@ function teamNames(){
   });
   return out;
 }
+function markPicked(names){
+  const set = new Set((names || teamNames()).map(normN));
+  document.querySelectorAll("#plist .prow.free").forEach((r) => {
+    const on = set.has(normN(r.dataset.add));
+    r.classList.toggle("picked", on);
+    r.setAttribute("aria-pressed", String(on));
+    const ps = r.querySelector(".ps"); if (ps) ps.textContent = on ? "Selected ✓" : "No team yet";
+  });
+}
 function teamPreview(){
-  const n = teamNames().length;
-  $("#pprev").textContent = n < 2 ? "Add at least 2 names." : "This will be saved as: " + teamLabel(n);
+  const names = teamNames(), n = names.length;
+  $("#pprev").textContent = n === 0 ? "Tap names in the class list to build a team" : n === 1 ? "Pick at least one more" : "Will be saved as: " + teamLabel(n);
+  $("#pchips").innerHTML = names.map((x) => `<span class="pchip">${esc(surname(x))}<button type="button" data-unpick="${esc(x)}" aria-label="Remove ${esc(x)}">&#10005;</button></span>`).join("");
+  $("#pgo").disabled = n < 2;
+  $("#pclear").hidden = !n;
+  markPicked(names);
 }
 function resetTeamForm(){
-  editingTeam = null; $("#pnames").value = ""; $("#phead").textContent = "Add a team for " + curCourse; $("#pgo").textContent = "Save team";
-  $("#pcancel").hidden = true; $("#perr").textContent = ""; teamPreview();
+  editingTeam = null; $("#pnames").value = ""; $("#phead").textContent = "Add a team for " + curCourse; $("#pgo").textContent = "Confirm team";
+  $("#pcancel").hidden = true; $("#perr").textContent = ""; teamPreview(); renderTeams();
 }
 $("#pnames").addEventListener("input", teamPreview);
 $("#pcancel").addEventListener("click", resetTeamForm);
+$("#pclear").addEventListener("click", () => { $("#pnames").value = ""; teamPreview(); });
 $("#psearch").addEventListener("input", (e) => { pFilter = e.target.value.trim().toLowerCase(); renderTeams(); });
 
 pPanel.addEventListener("click", async (e) => {
@@ -1935,17 +2147,26 @@ pPanel.addEventListener("click", async (e) => {
     catch(err){ console.error(err); toast("Couldn't remove. Check the Firestore rules."); }
     return;
   }
+  const unp = e.target.closest("[data-unpick]");
+  if (unp){
+    const ta = $("#pnames");
+    ta.value = ta.value.split("\n").map((l) => l.trim()).filter((l) => l && normN(l) !== normN(unp.dataset.unpick)).join("\n");
+    teamPreview(); return;
+  }
   const add = e.target.closest("[data-add]");
   if (add){
-    const ta = $("#pnames"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + add.dataset.add; teamPreview();
-    toast("Added " + add.dataset.add + " to the form below"); return;
+    const ta = $("#pnames"), name = add.dataset.add;
+    const lines = ta.value.split("\n").map((l) => l.trim()).filter(Boolean);
+    const i = lines.findIndex((l) => normN(l) === normN(name));
+    if (i >= 0) lines.splice(i, 1);
+    else { if (lines.length >= 12) return toast("A team can have at most 12 names"); lines.push(name); }
+    ta.value = lines.join("\n"); teamPreview(); return;
   }
   const b = e.target.closest("[data-a]"); if (!b) return;
   const t = teams.find(x => x.id === b.dataset.id); if (!t) return;
   if (b.dataset.a === "edit"){
     editingTeam = t.id; $("#pnames").value = t.members.join("\n"); $("#phead").textContent = "Edit team";
-    $("#pgo").textContent = "Save changes"; $("#pcancel").hidden = false; teamPreview();
-    $("#pform").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("#pgo").textContent = "Save changes"; $("#pcancel").hidden = false; renderTeams(); teamPreview();
   } else if (b.dataset.a === "del" && confirm(`Remove this ${teamLabel(t.members.length).toLowerCase()}?\n\n${t.members.join("\n")}`)){
     try{ await deleteDoc(doc(db, "teams", t.id)); }catch(err){ console.error(err); $("#perr").textContent = "Couldn't remove it. Check the Firestore rules."; }
   }
@@ -1959,6 +2180,7 @@ $("#pform").addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = (m) => { $("#perr").textContent = m; };
   if (!db) return err("Not connected yet. Check config.js.");
+  if (!meName()) return needSignIn();
   const list = teamNames();
   if (list.length < 2) return err("Add at least 2 names (2 = pair, 3 or more = group).");
   if (list.length > 12) return err("A team can have at most 12 names.");
@@ -1975,7 +2197,7 @@ $("#pform").addEventListener("submit", async (e) => {
   }catch(ex){
     console.error(ex);
     err(ex.code === "permission-denied" ? "Not allowed yet. The P.R.O. needs to add the teams rule in Firestore." : "Couldn't save. Check your connection and try again.");
-  }finally{ $("#pgo").disabled = false; }
+  }finally{ teamPreview(); }
 });
 
 /* admin: add a blockmate, or import the starting list from config.js */
@@ -2025,8 +2247,357 @@ if (configured){
 }
 renderTeams(); teamPreview();
 
+
+/* ---------- class comments (left drawer) + suggestion box ---------- */
+if (configured) {
+  const DEV = (() => {
+    try {
+      let d = localStorage.getItem("blockwall-dev");
+      if (!d){ d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); localStorage.setItem("blockwall-dev", d); }
+      return d;
+    } catch { return "anon"; }
+  })();
+  const myName = () => { try { return localStorage.getItem("blockwall-me") || ""; } catch { return ""; } };
+  function fillNames(sel){
+    if (!sel) return;
+    const cur = sel.value || myName();
+    sel.innerHTML = sel.options[0].outerHTML + ROSTER.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    sel.value = cur;
+  }
+
+  /* ----- comments ----- */
+  const R = [["heart", "❤️"], ["haha", "😂"], ["cry", "😢"]];
+  const SEEN = "blockwall-chatseen";
+  let cList = [], cLimit = 150, replyTo = null, cUnsub = null, lastSend = 0;
+  const chat = $("#chat");
+  const newestC = () => cList.length ? Math.max(...cList.map((c) => c.createdAt ? toDate(c.createdAt).getTime() : 0)) : 0;
+
+  function updateDot(){
+    let seen = null; try { seen = localStorage.getItem(SEEN); } catch {}
+    if (seen === null){ if (cList.length){ try { localStorage.setItem(SEEN, String(newestC())); } catch {} } $("#chatDot").hidden = true; return; }
+    $("#chatDot").hidden = chat.classList.contains("open") || newestC() <= Number(seen);
+  }
+  function commentHTML(c, isReply){
+    const t = toDate(c.createdAt);
+    const rx = R.map(([k, e]) => {
+      const arr = c["r_" + k] || [];
+      return `<button type="button" class="rx-btn ${arr.includes(DEV) ? "on" : ""}" data-react="${k}" data-cid="${esc(c.id)}">${e}${arr.length ? " " + arr.length : ""}</button>`;
+    }).join("");
+    return `<div class="cm ${isReply ? "reply" : ""} ${c.admin ? "pro" : ""}">
+      <div class="cm-h"><b>${esc(c.name || "Someone")}</b>${c.admin ? '<span class="pmark">P.R.O.</span>' : ""}<span class="cm-t">${esc(ago(t) || fmt.format(t))}</span>${isAdmin ? `<button type="button" class="cm-x" data-cdel="${esc(c.id)}">Delete</button>` : ""}</div>
+      <p>${linkify(esc(c.text || ""))}</p>
+      <div class="cm-a">${rx}${isReply ? "" : `<button type="button" class="rx-btn" data-creply="${esc(c.id)}" data-cname="${esc(c.name || "")}">Reply</button>`}</div>
+    </div>`;
+  }
+  function renderChat(){
+    const list = $("#chatList"); if (!list) return;
+    const keep = list.scrollTop;
+    const tops = cList.filter((c) => !c.parentId);
+    const kids = {};
+    cList.filter((c) => c.parentId).sort((a, b) => toDate(a.createdAt) - toDate(b.createdAt)).forEach((c) => { (kids[c.parentId] = kids[c.parentId] || []).push(c); });
+    list.innerHTML = tops.length
+      ? tops.map((c) => `<div class="cm-thread">${commentHTML(c, false)}${(kids[c.id] || []).map((r) => commentHTML(r, true)).join("")}</div>`).join("") +
+        (cList.length >= cLimit ? '<button type="button" class="btn" id="chatMore">Load older comments</button>' : "")
+      : '<p class="note">No comments yet. Be the first to drop a thought.</p>';
+    list.scrollTop = keep;
+    $("#chatText").placeholder = meName() ? "Drop a thought..." : "Sign in to join the conversation...";
+  }
+  function subscribeChat(){
+    if (cUnsub) cUnsub();
+    cUnsub = onSnapshot(query(collection(db, "comments"), orderBy("createdAt", "desc"), limit(cLimit)), (snap) => {
+      cList = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+      renderChat(); updateDot();
+    }, (err) => { console.error(err); $("#chatList").innerHTML = '<p class="note">Couldn’t load comments. Check the Firestore rules.</p>'; });
+  }
+  function setReply(id, name){
+    replyTo = id || null;
+    $("#chatReplyTo").hidden = !replyTo;
+    if (replyTo) $("#chatReplyTo span").textContent = "Replying to " + (name || "a comment");
+  }
+  function openChat(){
+    fillNames($("#chatName"));
+    chat.classList.add("open"); document.body.classList.add("chat-open"); chat.removeAttribute("aria-hidden");
+    try { localStorage.setItem(SEEN, String(newestC())); } catch {}
+    updateDot();
+  }
+  function closeChat(){ chat.classList.remove("open"); document.body.classList.remove("chat-open"); chat.setAttribute("aria-hidden", "true"); }
+  $("#chatFab").addEventListener("click", openChat);
+  $("#chatClose").addEventListener("click", closeChat);
+  $("#chatBack").addEventListener("click", closeChat);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.classList.contains("open")) closeChat(); });
+  $("#chatCancelReply").addEventListener("click", () => setReply(null));
+  $("#chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 700){ e.preventDefault(); $("#chatForm").requestSubmit(); } });
+
+  chat.addEventListener("click", async (e) => {
+    if (e.target.closest("#chatMore")){ cLimit += 150; subscribeChat(); return; }
+    const rp = e.target.closest("[data-creply]");
+    if (rp){ setReply(rp.dataset.creply, rp.dataset.cname); $("#chatText").focus(); return; }
+    const rc = e.target.closest("[data-react]");
+    if (rc){
+      if (!meName()) return needSignIn();
+      const c = cList.find((x) => x.id === rc.dataset.cid); if (!c) return;
+      const f = "r_" + rc.dataset.react, has = (c[f] || []).includes(DEV);
+      try { await updateDoc(doc(db, "comments", c.id), { [f]: has ? arrayRemove(DEV) : arrayUnion(DEV) }); }
+      catch (err) { console.error(err); toast("Couldn't react. Try again"); }
+      return;
+    }
+    const dl = e.target.closest("[data-cdel]");
+    if (dl && isAdmin){
+      if (!confirm("Delete this comment and its replies?")) return;
+      try {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "comments", dl.dataset.cdel));
+        cList.filter((c) => c.parentId === dl.dataset.cdel).forEach((c) => batch.delete(doc(db, "comments", c.id)));
+        await batch.commit(); toast("Comment removed");
+      } catch (err) { console.error(err); toast("Couldn't delete. Check the Firestore rules."); }
+    }
+  });
+  $("#chatForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("#chatText").value.trim(); if (!text) return;
+    const name = meName();
+    if (!name) return needSignIn();
+    if (Date.now() - lastSend < 3000) return toast("Slow down a little");
+    lastSend = Date.now();
+    try {
+      await addDoc(collection(db, "comments"), { text, name, admin: !!isAdmin, parentId: replyTo || null, dev: DEV, r_heart: [], r_haha: [], r_cry: [], createdAt: serverTimestamp() });
+      if (!isAdmin) { try { localStorage.setItem("blockwall-me", name); } catch {} }
+      $("#chatText").value = ""; setReply(null);
+      $("#chatList").scrollTop = 0;
+    } catch (err) { console.error(err); toast("Couldn't send. Check your connection and the Firestore rules."); }
+  });
+  subscribeChat();
+  window.addEventListener("blockwall-auth", renderChat);
+
+  /* ----- suggestion box ----- */
+  const KIND = { suggestion: ["Suggestion", "#2f6fdb"], concern: ["Concern", "#c78100"], thanks: ["Thank you", "#238a62"] };
+  let sgList = [], sgUnsub = null, sgLast = 0;
+  function renderFeedback(){
+    const host = $("#sgList"); if (!host) return;
+    host.innerHTML = sgList.length ? sgList.map((p) => {
+      const k = KIND[p.kind] || KIND.suggestion, t = toDate(p.createdAt);
+      return `<article class="card" style="--c:${k[1]}">
+        <div class="tagrow"><span class="tag">${esc(k[0])}</span>${p.private ? '<span class="pinmark">Private</span>' : ""}</div>
+        <p>${linkify(esc(p.text || ""))}</p>
+        ${p.reply ? `<div class="sg-reply"><b>P.R.O. reply</b><p>${linkify(esc(p.reply))}</p></div>` : ""}
+        <div class="meta"><span>${p.anon || !p.name ? "Anonymous" : esc(p.name)}</span><span>${esc(ago(t) || fmt.format(t))}</span></div>
+        ${isAdmin ? `<div class="admin-row"><button class="mini" data-sgreply="${esc(p.id)}">${p.reply ? "Edit reply" : "Reply"}</button><button class="mini danger" data-sgdel="${esc(p.id)}">Delete</button></div>` : ""}
+      </article>`;
+    }).join("") : '<p class="note">No messages yet. Be the first to share something.</p>';
+  }
+  function subscribeFeedback(){
+    if (sgUnsub) sgUnsub();
+    const base = collection(db, "feedback");
+    const qy = isAdmin ? base : query(base, where("private", "==", false));
+    sgUnsub = onSnapshot(qy, (snap) => {
+      sgList = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt));
+      renderFeedback();
+    }, (err) => { console.error(err); $("#sgList").innerHTML = '<p class="note">Couldn’t load messages. Check the Firestore rules.</p>'; });
+  }
+  subscribeFeedback();
+  window.addEventListener("blockwall-auth", subscribeFeedback);
+  document.addEventListener("click", (e) => { if (e.target.closest('[data-tab="feedback"]')) fillNames($("#sgName")); });
+  $("#sgAnon").addEventListener("change", (e) => { $("#sgName").hidden = e.target.checked; if (!e.target.checked) fillNames($("#sgName")); });
+  $("#sgForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("#sgText").value.trim(); if (!text) return;
+    const anon = $("#sgAnon").checked, priv = $("#sgPrivate").checked;
+    if (!meName()) return needSignIn();
+    const name = anon ? "" : meName();
+    if (Date.now() - sgLast < 10000) return toast("Please wait a few seconds before sending another");
+    const btn = $("#sgGo"); btn.disabled = true;
+    try {
+      await addDoc(collection(db, "feedback"), { kind: $("#sgKind").value, text, name, anon, private: priv, createdAt: serverTimestamp() });
+      sgLast = Date.now();
+      $("#sgText").value = "";
+      toast(priv ? "Sent privately to the P.R.O." : "Posted. Thank you!");
+    } catch (err) { console.error(err); toast("Couldn't send. Check your connection and the Firestore rules."); }
+    finally { btn.disabled = false; }
+  });
+  $("#sgList").addEventListener("click", async (e) => {
+    if (!isAdmin) return;
+    const del = e.target.closest("[data-sgdel]");
+    if (del){
+      if (!confirm("Delete this message?")) return;
+      try { await deleteDoc(doc(db, "feedback", del.dataset.sgdel)); toast("Deleted"); } catch (err) { console.error(err); toast("Couldn't delete"); }
+      return;
+    }
+    const rp = e.target.closest("[data-sgreply]");
+    if (rp){
+      const p = sgList.find((x) => x.id === rp.dataset.sgreply); if (!p) return;
+      const r = prompt("Your reply (leave empty to remove it):", p.reply || ""); if (r === null) return;
+      try { await updateDoc(doc(db, "feedback", p.id), { reply: r.trim().slice(0, 600) }); toast("Reply saved"); } catch (err) { console.error(err); toast("Couldn't save the reply"); }
+    }
+  });
+}
+
+/* ---------- who is online (tiny heartbeat; names are shown to the admin only) ---------- */
+if (configured) {
+  const pid = (() => {
+    try {
+      let d = localStorage.getItem("blockwall-dev");
+      if (!d){ d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); localStorage.setItem("blockwall-dev", d); }
+      return d;
+    } catch { return "anon-" + Math.random().toString(36).slice(2); }
+  })();
+  const WINDOW = 5 * 60 * 1000, EVERY = 2 * 60 * 1000;
+  const nameNow = () => { if (isAdmin) return "P.R.O."; try { return localStorage.getItem("blockwall-me") || ""; } catch { return ""; } };
+  const onlineQuery = () => query(collection(db, "presence"), where("lastSeen", ">", Date.now() - WINDOW));
+  async function tick(){
+    if (document.hidden) return;
+    if (meName()) { try { await setDoc(doc(db, "presence", pid), { name: meName(), lastSeen: Date.now() }); } catch {} }
+    try {
+      const n = (await getCountFromServer(onlineQuery())).data().count;
+      $("#presN").textContent = Math.max(1, n);
+      $("#pres").hidden = false;
+    } catch { /* rules not added yet, or offline: keep the pill hidden */ }
+  }
+  async function showWho(){
+    const pop = $("#presPop");
+    if (!pop.hidden){ pop.hidden = true; return; }
+    const r = $("#pres").getBoundingClientRect();
+    pop.style.top = (r.bottom + 8) + "px"; pop.style.right = Math.max(12, innerWidth - r.right) + "px";
+    pop.innerHTML = "<b>Loading...</b>"; pop.hidden = false;
+    try {
+      const rows = (await getDocs(onlineQuery())).docs.map((d) => d.data());
+      const names = [...new Set(rows.map((o) => o.name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const guests = rows.filter((o) => !o.name).length;
+      let mem = [];
+      try { mem = (await getDocs(collection(db, "members"))).docs.map((d) => d.data()).sort((a, b) => a.name.localeCompare(b.name)); } catch {}
+      pop.innerHTML = `<b>Online now (${Math.max(1, rows.length)})</b>` +
+        (names.length ? `<ul>${names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "") +
+        (guests ? `<p>${guests} without a name</p>` : "") +
+        `<hr style="border:0; border-top:1px solid var(--line); margin:10px 0 6px"><b>Signed-in classmates (${mem.length})</b>` +
+        (mem.length ? `<ul>${mem.map((m) => `<li>${esc(m.name)}<button type="button" class="rel-btn" data-release="${esc(m.uid)}" data-rname="${esc(m.name)}">Reset</button></li>`).join("")}</ul>` : "<p>No one yet.</p>");
+    } catch { pop.innerHTML = "<b>Couldn’t load.</b>"; }
+  }
+  $("#pres").addEventListener("click", () => { if (isAdmin) showWho(); });
+  $("#presPop").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-release]"); if (!b || !isAdmin) return;
+    if (!confirm(`Reset ${b.dataset.rname}? They will need to pick their name again.`)) return;
+    try {
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "members", b.dataset.release));
+      batch.delete(doc(db, "claims", keyOf(b.dataset.rname)));
+      await batch.commit(); toast("Reset. They can pick their name again.");
+      $("#presPop").hidden = true;
+    } catch (err) { console.error(err); toast("Couldn't reset. Check the Firestore rules."); }
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#pres, #presPop")) $("#presPop").hidden = true; });
+  tick(); setInterval(tick, EVERY);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  window.addEventListener("blockwall-auth", tick);
+  window.addEventListener("pagehide", () => { try { deleteDoc(doc(db, "presence", pid)); } catch {} });
+}
+
+/* ---------- classmate sign-in (PUP email link) ---------- */
+const PUP_DOMAIN = "@iskolarngbayan.pup.edu.ph";
+const SIGNIN_KEY = "blockwall-signin-email";
+const keyOf = (n) => normN(n).replace(/\s+/g, "_");
+const firstName = (n) => { const i = n.indexOf(","); return ((i > 0 ? n.slice(i + 1) : n).trim().split(/\s+/)[0]) || n; };
+let claimed = new Set();
+function meName(){ return isAdmin ? "P.R.O." : (member ? member.name : ""); }
+function paintSign(){
+  const b = $("#signBtn"); if (!b) return;
+  if (isAdmin){ b.hidden = true; return; }
+  b.hidden = false;
+  b.textContent = member ? "👤 " + firstName(member.name) : (curUser ? "Pick your name" : "Sign in");
+}
+function needSignIn(){
+  toast("Sign in with your PUP email first");
+  openSignDlg(curUser ? "claim" : "email");
+}
+function openSignDlg(step){
+  const dlg = $("#signDlg"); if (!dlg) return;
+  $("#signErr").textContent = ""; $("#claimErr").textContent = "";
+  const claimStep = step === "claim" && !!curUser;
+  $("#signStep1").hidden = claimStep; $("#signStep2").hidden = !claimStep;
+  $("#signHead").textContent = claimStep ? "Pick your name" : "Sign in with your PUP email";
+  if (claimStep){
+    $("#signWho").textContent = (curUser && curUser.email) || "";
+    const sel = $("#signName");
+    sel.innerHTML = '<option value="">Choose your name</option>' + ROSTER.filter((n) => !claimed.has(keyOf(n))).map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  } else {
+    try { $("#signEmail").value = localStorage.getItem(SIGNIN_KEY) || ""; } catch {}
+    $("#signSent").hidden = true;
+  }
+  if (!dlg.open) dlg.showModal();
+}
+async function finishLink(href){
+  let email = ""; try { email = localStorage.getItem(SIGNIN_KEY) || ""; } catch {}
+  email = (email || $("#signEmail").value.trim() || prompt("Type your PUP email to finish signing in:") || "").trim().toLowerCase();
+  if (!email.endsWith(PUP_DOMAIN)) throw Object.assign(new Error("domain"), { code: "app/not-pup" });
+  await signInWithEmailLink(auth, email, href);
+  try { localStorage.removeItem(SIGNIN_KEY); } catch {}
+  if ($("#signDlg").open) $("#signDlg").close();
+  toast("Signed in!");
+}
+const signErr = (e) => e.code === "app/not-pup" ? "Please use your PUP email ending in @iskolarngbayan.pup.edu.ph"
+  : e.code === "auth/invalid-action-code" || e.code === "auth/expired-action-code" ? "That link expired or was already used. Send yourself a new one."
+  : e.code === "auth/operation-not-allowed" ? "Email-link sign-in isn't turned on in Firebase yet."
+  : e.code === "auth/unauthorized-continue-uri" ? "This website address isn't approved in Firebase yet (Authentication, Settings, Authorized domains)."
+  : e.code === "auth/too-many-requests" || e.code === "auth/quota-exceeded" ? "Too many sign-in emails right now. Please try again later."
+  : "Couldn't do that. Check your connection and try again.";
+
+if (configured) {
+  onSnapshot(collection(db, "claims"), (snap) => { claimed = new Set(snap.docs.map((d) => d.id)); }, () => {});
+
+  $("#signBtn").addEventListener("click", async () => {
+    if (member){ if (confirm("Sign out?")) { await signOut(auth); toast("Signed out"); } return; }
+    openSignDlg(curUser ? "claim" : "email");
+  });
+  $("#signForm").addEventListener("submit", (e) => { e.preventDefault(); if (!$("#signStep1").hidden) $("#signSend").click(); });
+  $("#signSend").addEventListener("click", async () => {
+    const email = $("#signEmail").value.trim().toLowerCase();
+    $("#signErr").textContent = "";
+    if (!email.endsWith(PUP_DOMAIN)) return void ($("#signErr").textContent = "Please use your PUP email ending in @iskolarngbayan.pup.edu.ph");
+    const btn = $("#signSend"); btn.disabled = true;
+    try {
+      await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
+      try { localStorage.setItem(SIGNIN_KEY, email); } catch {}
+      $("#signSent").hidden = false;
+      toast("Link sent. Check your PUP inbox");
+    } catch (err) { console.error(err); $("#signErr").textContent = signErr(err); }
+    finally { btn.disabled = false; }
+  });
+  $("#signPasteGo").addEventListener("click", async () => {
+    const link = $("#signPaste").value.trim(); $("#signErr").textContent = "";
+    if (!isSignInWithEmailLink(auth, link)) return void ($("#signErr").textContent = "That doesn't look like the sign-in link. Copy the whole link from the email.");
+    try { await finishLink(link); } catch (err) { console.error(err); $("#signErr").textContent = signErr(err); }
+  });
+  $("#signOutBtn").addEventListener("click", async () => { await signOut(auth); $("#signDlg").close(); });
+  $("#claimGo").addEventListener("click", async () => {
+    const name = $("#signName").value; $("#claimErr").textContent = "";
+    if (!name) return void ($("#claimErr").textContent = "Choose your name from the list.");
+    if (!curUser) return;
+    const btn = $("#claimGo"); btn.disabled = true;
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db, "claims", keyOf(name)), { uid: curUser.uid, name, createdAt: serverTimestamp() });
+      batch.set(doc(db, "members", curUser.uid), { uid: curUser.uid, name, email: curUser.email || "", createdAt: serverTimestamp() });
+      await batch.commit();
+      member = { uid: curUser.uid, name, email: curUser.email || "" };
+      try { localStorage.setItem("blockwall-me", name); } catch {}
+      $("#signDlg").close(); paintSign(); render();
+      window.dispatchEvent(new Event("blockwall-auth"));
+      toast("Welcome, " + firstName(name) + "!");
+    } catch (err) {
+      console.error(err);
+      $("#claimErr").textContent = err.code === "permission-denied" ? "That name was just taken, or the Firestore rules aren't updated yet. Pick again or ask the P.R.O." : "Couldn't save. Try again.";
+      openSignDlg("claim");
+    } finally { btn.disabled = false; }
+  });
+
+  // arrived by tapping the link in the email
+  if (isSignInWithEmailLink(auth, location.href)) {
+    finishLink(location.href)
+      .then(() => history.replaceState(null, "", location.pathname + "#home"))
+      .catch((err) => { console.error(err); toast(signErr(err)); });
+  }
+}
+
 /* ---------- tabs ---------- */
-const TABS = ["home","announcement","calendar","gallery","officers","resources","partners"];
+const TABS = ["home","announcement","calendar","gallery","officers","resources","partners","feedback"];
 function showTab(name){
   if (!TABS.includes(name)) name = "home";
   const panel = name === "calendar" ? "announcement" : name;
