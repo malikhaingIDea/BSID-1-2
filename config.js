@@ -76,3 +76,8 @@ adminEmails: [
     { id: "general",  name: "General",            color: "#6b7c87" }
   ]
 };
+(function loadBlockwallUIFixes() {
+  const script = document.createElement("script");
+  script.src = "ui-fixes.js?v=4";
+  document.head.appendChild(script);
+})();
