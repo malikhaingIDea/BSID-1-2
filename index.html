@@ -8,8 +8,9 @@
 
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="assets/icon 192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
 
   <!-- Fonts & Styles -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,6 +146,7 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2rem,6vw,3.2rem)
 .card p{margin:0; white-space:pre-wrap; overflow-wrap:anywhere}
 .card p a{color:var(--accent-2); text-underline-offset:2px}
 .due{display:inline-block; align-self:flex-start; border:1px solid var(--accent); color:var(--accent-2); background:var(--accent-soft); border-radius:3px; padding:2px 9px; font-family:var(--mono); font-size:.78rem; font-weight:500}
+.due.soon{background:var(--accent); color:var(--accent-ink); font-weight:600; margin-top:4px}
 .due.past{color:var(--muted); border-color:var(--line); background:transparent}
 .meta{margin-top:auto; padding-top:8px; font-size:.8rem; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap}
 .admin-row{display:flex; gap:8px; padding-top:10px; border-top:1px dashed var(--line); margin-top:6px}
@@ -457,6 +459,36 @@ body{padding-bottom:72px; overflow-x:clip}   /* the decorative T-square never ca
   .admin-btn{margin-left:auto}
   .tsquare{width:34vw; opacity:.5}   /* keep the ruler from fighting with the text on phones */
 }
+
+/* ===== Image lightbox ===== */
+#galleryGrid img, #officersGrid img{cursor:zoom-in}
+#lightbox{position:fixed; inset:0; z-index:2000; background:rgba(20,16,12,.92); display:none; flex-direction:column; align-items:center; justify-content:center; padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#lightbox.open{display:flex}
+#lightbox .lb-stage{flex:1; width:100%; overflow:auto; display:flex; align-items:center; justify-content:center; -webkit-overflow-scrolling:touch}
+#lightbox img{max-width:96vw; max-height:80vh; object-fit:contain; border-radius:6px; cursor:zoom-in; transition:transform .2s; touch-action:pinch-zoom}
+#lightbox img.zoomed{transform:scale(2); cursor:zoom-out}
+#lightbox .lb-cap{color:#fdfbf7; font-size:.95rem; padding:10px 16px 16px; text-align:center; max-width:640px}
+#lightbox .lb-close{position:absolute; top:calc(12px + env(safe-area-inset-top,0px)); right:14px; width:44px; height:44px; border-radius:50%; border:1.5px solid #fdfbf7; background:rgba(0,0,0,.4); color:#fdfbf7; font-size:1.4rem; cursor:pointer; z-index:2}
+#lightbox .lb-nav{position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; border:1.5px solid #fdfbf7; background:rgba(0,0,0,.4); color:#fdfbf7; font-size:1.8rem; line-height:1; cursor:pointer; z-index:2}
+#lightbox .lb-prev{left:10px} #lightbox .lb-next{right:10px}
+#lightbox.single .lb-nav{display:none}
+#lightbox .lb-count{position:absolute; top:calc(22px + env(safe-area-inset-top,0px)); left:16px; color:#fdfbf7; font-family:var(--mono); font-size:.8rem}
+#updBar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:3000; display:flex; align-items:center; gap:10px; background:#2b2620; color:#fdfbf7; padding:10px 12px 10px 16px; border-radius:10px; box-shadow:0 10px 24px -8px rgba(0,0,0,.5); max-width:calc(100vw - 24px); font-size:.9rem}
+#updBar button{border:0; border-radius:6px; padding:8px 12px; font-weight:600; cursor:pointer; background:#c78100; color:#fff}
+#updBar #updLater{background:transparent; color:#fdfbf7; padding:8px}
+.newmark{background:#d23b3b; color:#fff; font:600 .65rem var(--mono); padding:2px 7px; border-radius:3px; letter-spacing:.04em}
+.tabs .cnt{display:inline-block; margin-left:6px; min-width:18px; padding:0 5px; border-radius:9px; background:#d23b3b; color:#fff; font-size:.7rem; line-height:18px; text-align:center}
+.week{position:relative; z-index:1; width:min(440px,100%); margin:18px auto 0; text-align:left; background:var(--paper,#fdfbf7); border:1.5px solid var(--ink,#2b2620); border-radius:10px; padding:12px 14px; box-shadow:4px 4px 0 var(--ink,#2b2620)}
+.week:empty{display:none}
+.wk-title{font-family:var(--mono); font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; opacity:.75}
+.wk-row{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; width:100%; text-align:left; background:transparent; border:0; border-left:4px solid var(--c,#6b7c87); padding:6px 8px; margin-bottom:4px; cursor:pointer; font:inherit; color:inherit}
+.wk-row b{font-weight:600} .wk-row span{font-size:.82rem; opacity:.75} .wk-row em{font-style:normal; font-size:.75rem; font-weight:600; color:var(--accent-2,#a3452b); margin-left:auto}
+.wk-new{--c:#d23b3b; background:rgba(210,59,59,.08)}
+.wk-none{font-size:.88rem; opacity:.7; padding:4px 2px}
+.res-tools{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px}
+.res-tools .field{flex:1 1 220px; min-width:0}
+.res-tools .chips{flex:2 1 260px}
+body:not(.admin) #editBannerBtn{display:none !important}
 </style>
 <script src="config.js"></script>
 </head>
@@ -499,6 +531,7 @@ body{padding-bottom:72px; overflow-x:clip}   /* the decorative T-square never ca
     <button class="btn ghost" type="button" data-go="officers">Learn more</button>
   </div>
   <span class="live"><i></i> Real-time updates</span>
+  <div id="weekStrip" class="week"></div>
 
 </section>
 
@@ -578,18 +611,25 @@ body{padding-bottom:72px; overflow-x:clip}   /* the decorative T-square never ca
     <input class="field" type="text" id="resourceTitle" placeholder="Lesson or file title" required>
     <input class="field" type="text" id="resourceSubject" list="folderSuggestions" placeholder="Folder name (e.g., Interior Design 1)" required>
     <datalist id="folderSuggestions"></datalist>
+    <select class="field" id="resourceUploader" aria-label="Your name"><option value="">Your name (who is uploading?)</option></select>
     <select class="field" id="resourceType">
-      <option value="file">Upload file (PDF or Image)</option>
+      <option value="file">Upload file (PDF, slides, doc or image)</option>
       <option value="link">Google Docs / Drive link</option>
     </select>
     <div id="resFileBox">
-      <input class="field" type="file" id="resourceFile" accept=".pdf,image/*">
+      <input class="field" type="file" id="resourceFile" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,image/*">
     </div>
     <div id="resLinkBox" hidden>
       <input class="field" type="url" id="resourceLink" placeholder="https://docs.google.com/...">
     </div>
+    <p class="note" id="resNote" style="margin:0 0 10px">Your upload will show on the wall after the P.R.O. approves it. Max file size: 10 MB.</p>
     <button class="btn primary" type="submit" id="resourceGo">Upload to Folder</button>
   </form>
+
+  <div class="res-tools">
+    <input class="field" id="resSearch" type="search" placeholder="Search files, folders or names..." style="margin:0">
+    <div class="chips" id="resTypes" role="group" aria-label="Filter by file type"></div>
+  </div>
 
   <!-- Main File Manager Grid (Shows Folders first, then Files when a folder is clicked) -->
   <div class="grid" id="resourcesGrid"></div>
@@ -715,6 +755,16 @@ const fallbackCat = catById.general || CATEGORIES[CATEGORIES.length - 1];
 
 const $ = (s) => document.querySelector(s);
 let posts = [];
+/* ---------- "new since your last visit" (saved on each person's own device) ---------- */
+const SEEN_KEY = "blockwall-lastseen";
+let lastSeen = 0, annViewed = false, firstVisit = true;
+try { lastSeen = Number(localStorage.getItem(SEEN_KEY) || 0); firstVisit = !lastSeen; } catch {}
+const isNew = (p) => !!lastSeen && p.createdAt && toDate(p.createdAt).getTime() > lastSeen;
+function markSeen(){
+  if (!posts.length) return;
+  const newest = Math.max(...posts.map(p => p.createdAt ? toDate(p.createdAt).getTime() : 0));
+  try { localStorage.setItem(SEEN_KEY, String(newest)); } catch {}
+}
 let filterCat = "all";
 let searchText = "";
 let isAdmin = false;
@@ -765,6 +815,16 @@ function dueText(p){
   return t;
 }
 const isPast = (p) => p.eventDate && p.eventDate < isoOf(new Date());
+function countdown(p){
+  if (!p.eventDate) return "";
+  const today = parseISO(isoOf(new Date()));
+  const n = Math.round((parseISO(p.eventDate) - today) / 86400000);
+  if (n < 0) return "";
+  if (n === 0) return "Due TODAY";
+  if (n === 1) return "Due tomorrow";
+  if (n <= 14) return "Due in " + n + " days";
+  return "";
+}
 const catOf = (p) => catById[p.category] || fallbackCat;
 let toastTimer;
 function toast(msg){
@@ -812,9 +872,9 @@ function cardHTML(p){
   const due = dueText(p);
   return `
   <article class="card ${p.pinned ? "pinned" : ""}" style="--c:${esc(cat.color)}">
-    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     <h2>${esc(p.title)}</h2>
-    ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>` : ""}
+    ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
     <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}</div>
@@ -887,7 +947,31 @@ function renderCalendar(list){
     ${undated ? `<div class="note">${undated} post${undated === 1 ? "" : "s"} without a date ${undated === 1 ? "isn't" : "aren't"} shown here. Open the announcement tab to see ${undated === 1 ? "it" : "them"}.</div>` : ""}`;
 }
 
+function renderExtras(){
+  if (firstVisit && posts.length){ markSeen(); firstVisit = false; }
+  // unread count on the Announcement tab
+  const tabBtn = document.querySelector('.tabs [data-tab="announcement"]');
+  if (tabBtn){
+    let c = tabBtn.querySelector(".cnt");
+    const n = annViewed ? 0 : posts.filter(isNew).length;
+    if (n && !c){ c = document.createElement("span"); c.className = "cnt"; tabBtn.appendChild(c); }
+    if (c){ c.textContent = n; c.hidden = !n; }
+  }
+  // "coming up" strip on the home page
+  const host = $("#weekStrip"); if (!host) return;
+  const today = isoOf(new Date());
+  const end = isoOf(new Date(Date.now() + 7 * 86400000));
+  const soon = posts.filter(p => p.eventDate && p.eventDate >= today && p.eventDate <= end)
+    .sort((a, b) => (a.eventDate + (a.eventTime || "")).localeCompare(b.eventDate + (b.eventTime || "")));
+  const nNew = posts.filter(isNew).length;
+  if (!posts.length){ host.innerHTML = ""; return; }
+  host.innerHTML = `<div class="wk-title">Coming up this week</div>
+    ${nNew ? `<button type="button" class="wk-row wk-new" data-go="announcement"><b>${nNew} new announcement${nNew === 1 ? "" : "s"}</b><span>since your last visit</span></button>` : ""}
+    ${soon.length ? soon.slice(0, 5).map(p => `<button type="button" class="wk-row" data-go="announcement" style="--c:${esc(catOf(p).color)}"><b>${esc(p.title)}</b><span>${esc(dueText(p))}</span>${countdown(p) ? `<em>${esc(countdown(p))}</em>` : ""}</button>`).join("") : `<div class="wk-none">Nothing due in the next 7 days.</div>`}`;
+}
+
 function render(){
+  renderExtras();
   const board = $("#board");
   if (!configured){ board.innerHTML = ""; return; }
   const list = filtered();
@@ -936,7 +1020,20 @@ enableIndexedDbPersistence(db).catch(() => {});
 const CLOUDINARY_CLOUD_NAME = window.BLOCKWALL?.cloudinary?.cloudName || "cxtwbs5w";
 const CLOUDINARY_UPLOAD_PRESET = window.BLOCKWALL?.cloudinary?.uploadPreset || "BSID1-2";
 
+async function compressImage(file, maxSide = 1600, quality = 0.82) {
+  try {
+    if (!file.type.startsWith("image/") || /gif|svg/.test(file.type)) return file;
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", quality));
+    return blob && blob.size < file.size ? blob : file;
+  } catch { return file; }
+}
 async function uploadFile(folder, file) {
+  file = await compressImage(file, folder === "officers" ? 800 : 1600);
   const formData = new FormData();
   formData.append("file", file);
   formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -991,35 +1088,48 @@ $("#officerForm").addEventListener("submit", async (e) => {
   } finally { btn.disabled = false; }
 });
 
+function fileBadge(file){
+  const n = (file.name || "").toLowerCase(), t = file.type || "";
+  if (t === "application/pdf" || n.endsWith(".pdf")) return "PDF";
+  if (/\.pptx?$/.test(n)) return "SLIDES";
+  if (/\.docx?$/.test(n)) return "DOC";
+  if (/\.xlsx?$/.test(n)) return "SHEET";
+  if (t.startsWith("image/")) return "IMAGE";
+  return "FILE";
+}
 $("#resourceForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!isAdmin) return;
+  if (!db) return toast("Not connected yet");
   const title = $("#resourceTitle").value.trim();
   const subject = $("#resourceSubject").value.trim();
   const type = $("#resourceType").value;
+  const uploader = isAdmin ? "P.R.O." : $("#resourceUploader").value;
+  if (!uploader) return toast("Choose your name first");
   let url = "", badge = "";
-
-  if (type === "file") {
-    const file = $("#resourceFile").files[0];
-    if (!file || !storage) return toast("Choose a PDF or image file");
-    url = await uploadFile("resources", file);
-    badge = file.type === "application/pdf" ? "PDF" : "IMAGE";
-  } else {
-    url = $("#resourceLink").value.trim();
-    if (!url) return toast("Paste a Google Docs or Drive link");
-    badge = "GOOGLE DOC";
-  }
-
   const btn = $("#resourceGo"); btn.disabled = true;
   try {
-    await addDoc(collection(db, "resources"), { title, subject, url, badge, createdAt: serverTimestamp() });
+    if (type === "file") {
+      const file = $("#resourceFile").files[0];
+      if (!file) { toast("Choose a file to upload"); return; }
+      if (!file.type.startsWith("image/") && file.size > 10 * 1024 * 1024) { toast("File is over 10 MB"); return; }
+      toast("Uploading...");
+      url = await uploadFile("resources", file);
+      badge = fileBadge(file);
+    } else {
+      url = $("#resourceLink").value.trim();
+      if (!url) { toast("Paste a link first"); return; }
+      badge = /docs\.google/.test(url) ? "GOOGLE DOC" : /drive\.google/.test(url) ? "DRIVE" : "LINK";
+    }
+    await addDoc(collection(db, "resources"), { title, subject, url, badge, uploader, approved: !!isAdmin, createdAt: serverTimestamp() });
+    try { if (!isAdmin) localStorage.setItem("blockwall-me", uploader); } catch {}
     e.target.reset();
     $("#resFileBox").hidden = false;
     $("#resLinkBox").hidden = true;
-    toast("Resource added");
+    $("#resourceForm").hidden = true;
+    toast(isAdmin ? "Resource added" : "Sent! It will show after the P.R.O. approves it");
   } catch (err) {
     console.error(err);
-    toast("Couldn't add resource");
+    toast("Couldn't upload. Check your connection and try again");
   } finally { btn.disabled = false; }
 });
 
@@ -1077,6 +1187,19 @@ if (configured) {
   let allResources = [];
   let customFolders = [];
 
+  let resQ = "", resType = "all";
+  const RES_TYPES = [["all","All"],["pdf","PDF"],["slides","Slides"],["docs","Docs"],["image","Images"],["link","Links"]];
+  const groupOf = (r) => {
+    const b = (r.badge || "").toUpperCase();
+    if (b === "PDF") return "pdf";
+    if (b === "SLIDES") return "slides";
+    if (b === "IMAGE") return "image";
+    if (b === "DOC" || b === "SHEET" || b === "GOOGLE DOC") return "docs";
+    if (b === "LINK" || b === "DRIVE") return "link";
+    return "docs";
+  };
+  const resClear = () => { openFolder = null; resQ = ""; resType = "all"; const si = $("#resSearch"); if (si) si.value = ""; $("#resourceSubject").value = ""; };
+
   function renderResources() {
     const grid = $("#resourcesGrid");
     const emptyMsg = $("#resourcesEmpty");
@@ -1085,33 +1208,50 @@ if (configured) {
     const newFolderBtn = $("#newFolderBtn");
     const suggestions = $("#folderSuggestions");
     const subjectInput = $("#resourceSubject");
+    const subj = (r) => (r.subject || "General").trim();
 
-    // Combine folders from uploaded files + manually created folders
-    const customNames = customFolders.map(f => f.name);
-    const fileFolders = allResources.map(r => (r.subject || "General").trim());
-    const allFolders = [...new Set([...customNames, ...fileFolders])].sort();
-
-    // Update autocomplete dropdown
-    if (suggestions) {
-      suggestions.innerHTML = allFolders.map(f => `<option value="${esc(f)}">`).join("");
+    // who is uploading (class list), filled once
+    const upSel = $("#resourceUploader");
+    if (upSel && upSel.options.length <= 1) {
+      (CFG.roster || []).forEach(n => upSel.add(new Option(n, n)));
+      try { const me = localStorage.getItem("blockwall-me"); if (me) upSel.value = me; } catch {}
     }
+    if (upSel) upSel.hidden = !!isAdmin;
+    const note = $("#resNote"); if (note) note.hidden = !!isAdmin;
 
-    // VIEW 1: ROOT FOLDER VIEW (Shows big clickable Folder cards + Admin Delete button)
-    if (!openFolder) {
+    // type chips
+    $("#resTypes").innerHTML = RES_TYPES.map(([id, name]) =>
+      `<button type="button" class="chip" data-rtype="${id}" aria-pressed="${resType === id}">${name}</button>`).join("");
+
+    const visible = allResources.filter(r => r.approved !== false);
+    const pending = allResources.filter(r => r.approved === false);
+
+    const customNames = customFolders.map(f => f.name);
+    const allFolders = [...new Set([...customNames, ...visible.map(subj)])].sort();
+    if (suggestions) suggestions.innerHTML = allFolders.map(f => `<option value="${esc(f)}">`).join("");
+
+    const filesMode = !!openFolder || !!resQ || resType !== "all";
+
+    // VIEW 1: folders
+    if (!filesMode) {
       breadcrumb.textContent = `Folders (${allFolders.length})`;
       backBtn.hidden = true;
       newFolderBtn.hidden = false;
-
-      if (allFolders.length === 0) {
+      const pendingCard = (isAdmin && pending.length) ? `
+        <article class="card" data-open-folder="__pending__" style="cursor:pointer; display:flex; align-items:center; gap:14px; padding:20px; border-color:#c78100;">
+          <div style="font-size:2rem; line-height:1;">⏳</div>
+          <div style="flex:1; min-width:0;"><h2 style="margin:0 0 4px; font-size:1.1rem;">Waiting for approval</h2>
+          <span style="font-size:0.85rem; opacity:0.75;">${pending.length} ${pending.length === 1 ? "file" : "files"} from classmates</span></div>
+          <span style="opacity:0.5; font-weight:600;">→</span></article>` : "";
+      if (allFolders.length === 0 && !pendingCard) {
         grid.innerHTML = "";
         emptyMsg.textContent = 'No folders yet. Click "+ New Folder" or "+ Upload File" to start!';
         emptyMsg.hidden = false;
         return;
       }
-
       emptyMsg.hidden = true;
-      grid.innerHTML = allFolders.map(folder => {
-        const count = allResources.filter(r => (r.subject || "General").trim() === folder).length;
+      grid.innerHTML = pendingCard + allFolders.map(folder => {
+        const count = visible.filter(r => subj(r) === folder).length;
         return `
           <article class="card" data-open-folder="${esc(folder)}" style="cursor:pointer; display:flex; align-items:center; gap:14px; padding:20px; transition:transform 0.15s;">
             <div style="font-size:2rem; line-height:1;">📁</div>
@@ -1120,38 +1260,53 @@ if (configured) {
               <span style="font-size:0.85rem; opacity:0.75;">${count} ${count === 1 ? "file" : "files"}</span>
             </div>
             ${isAdmin ? `<button type="button" class="mini danger" data-del-folder="${esc(folder)}" style="z-index:2;">Delete</button>` : `<span style="opacity:0.5; font-weight:600;">→</span>`}
-          </article>
-        `;
+          </article>`;
       }).join("");
       return;
     }
 
-    // VIEW 2: INSIDE A FOLDER (Shows files inside the opened folder)
-    breadcrumb.textContent = `Folders / ${openFolder}`;
+    // VIEW 2: files (inside a folder, waiting list, or search results)
+    const isPendingView = openFolder === "__pending__";
+    let list = isPendingView ? pending : (openFolder ? visible.filter(r => subj(r) === openFolder) : visible);
+    if (resType !== "all") list = list.filter(r => groupOf(r) === resType);
+    if (resQ) list = list.filter(r => [r.title, r.subject, r.uploader, r.badge].join(" ").toLowerCase().includes(resQ));
+
+    breadcrumb.textContent = isPendingView ? "Waiting for approval" : openFolder ? `Folders / ${openFolder}` : `Search results (${list.length})`;
     backBtn.hidden = false;
     newFolderBtn.hidden = true;
-    if (subjectInput && !subjectInput.value) subjectInput.value = openFolder;
+    if (subjectInput && openFolder && !isPendingView && !subjectInput.value) subjectInput.value = openFolder;
 
-    const filesInFolder = allResources.filter(r => (r.subject || "General").trim() === openFolder);
-
-    if (filesInFolder.length === 0) {
+    if (list.length === 0) {
       grid.innerHTML = "";
-      emptyMsg.textContent = `This folder is empty. Click "+ Upload File" to add lessons to ${openFolder}.`;
+      emptyMsg.textContent = isPendingView ? "Nothing is waiting for approval." : (resQ || resType !== "all") ? "No files match your search." : `This folder is empty. Click "+ Upload File" to add lessons to ${openFolder}.`;
       emptyMsg.hidden = false;
       return;
     }
-
     emptyMsg.hidden = true;
-    grid.innerHTML = filesInFolder.map(item => `
+    grid.innerHTML = list.map(item => {
+      const d = item.createdAt && item.createdAt.toDate ? fmtDay.format(item.createdAt.toDate()) : "";
+      return `
       <article class="card">
-        <div class="tagrow"><span class="tag">${esc(item.badge || "FILE")}</span></div>
+        <div class="tagrow"><span class="tag">${esc(item.badge || "FILE")}</span>${item.approved === false ? '<span class="pinmark">PENDING</span>' : ""}</div>
         <h2>${esc(item.title)}</h2>
-        <p style="opacity:0.75; font-size:0.85rem;">📁 ${esc(item.subject || "General")}</p>
+        <p style="opacity:0.75; font-size:0.85rem;">📁 ${esc(subj(item))}${item.uploader ? ` · by ${esc(item.uploader)}` : ""}${d ? ` · ${esc(d)}` : ""}</p>
         <a class="btn primary" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Open File ↗</a>
-        ${isAdmin ? `<div class="admin-row"><button class="mini danger" data-del-col="resources" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
-      </article>
-    `).join("");
+        ${isAdmin ? `<div class="admin-row">${item.approved === false ? `<button class="mini" data-approve="${esc(item.id)}">Approve</button>` : ""}<button class="mini danger" data-del-col="resources" data-del-id="${esc(item.id)}">${item.approved === false ? "Reject" : "Delete"}</button></div>` : ""}
+      </article>`;
+    }).join("");
   }
+
+  // search box, type chips, approve button
+  $("#resSearch").addEventListener("input", (e) => { resQ = e.target.value.trim().toLowerCase(); renderResources(); });
+  document.addEventListener("click", async (e) => {
+    const chip = e.target.closest("[data-rtype]");
+    if (chip) { resType = chip.dataset.rtype; renderResources(); return; }
+    const ap = e.target.closest("[data-approve]");
+    if (ap && isAdmin) {
+      try { await updateDoc(doc(db, "resources", ap.dataset.approve), { approved: true }); toast("Approved"); }
+      catch (err) { console.error(err); toast("Couldn't approve. Check the Firestore rules."); }
+    }
+  });
 
   // Delete Folder + all files inside it (Admin only)
   document.addEventListener("click", async (e) => {
@@ -1185,15 +1340,14 @@ if (configured) {
     const folderCard = e.target.closest("[data-open-folder]");
     if (folderCard) {
       openFolder = folderCard.dataset.openFolder;
-      $("#resourceSubject").value = openFolder;
+      if (openFolder !== "__pending__") $("#resourceSubject").value = openFolder;
       renderResources();
     }
   });
 
   // Back to Folders button
   $("#backToFoldersBtn").addEventListener("click", () => {
-    openFolder = null;
-    $("#resourceSubject").value = "";
+    resClear();
     renderResources();
   });
 
@@ -1253,66 +1407,142 @@ if (configured) {
     if (panel) panel.hidden = !panel.hidden;
   });
 
-  // Live Editable Moodboard Banner (only runs when Firebase is connected)
+  // Live Editable Moodboard Banner: everything on it can be edited by the admin
 if (configured) {
   const bannerDocRef = doc(db, "site_settings", "home_banner");
-  let currentBannerData = {
+  const DEFAULT_BANNER = {
+    tag: "PUP CADBE • BSID 1-2",
+    buttonLabel: "✂ Swatch 01 • Block Bulletin & Links",
     headline: "Welcome to BSID 1-2 Studio Wall!",
     desc: "Your central moodboard for PUP CADBE announcements, plate deadlines, class memories, and shared study resources.",
-    fb: "https://facebook.com",
-    ig: "https://instagram.com",
-    gc: "https://m.me",
-    drive: "https://google.com"
+    groups: [
+      { title: "🧵 Block Socials", links: [
+        { label: "Facebook Page / Group", url: "https://facebook.com" },
+        { label: "Instagram (@bsid12.pup)", url: "https://instagram.com" },
+        { label: "Class Messenger GC", url: "https://m.me" } ] },
+      { title: "📐 PUP & Studio Links", links: [
+        { label: "PUP SIS Student Portal", url: "https://pup.edu.ph" },
+        { label: "PUP Webmail (Outlook)", url: "https://office.com" },
+        { label: "Shared Class Google Drive", url: "https://google.com" } ] }
+    ]
   };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  let banner = clone(DEFAULT_BANNER);
+  let draft = null;
+
+  // accepts "sis.pup.edu.ph" too; only allows safe link types
+  function cleanUrl(u){
+    u = (u || "").trim(); if (!u) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u;
+    return /^(https?:|mailto:|tel:)/i.test(u) ? u : "";
+  }
+  const GROUP_BG = ["#efe6d5", "#e6ece8", "#f1e4e4", "#e8e6f1"];
+
+  function renderBanner(){
+    $("#bannerHeadline").textContent = banner.headline;
+    $("#bannerDesc").textContent = banner.desc;
+    $("#bannerTag").textContent = banner.tag;
+    $("#toggleSwatchBtn").textContent = banner.buttonLabel;
+    $("#bannerGroups").innerHTML = banner.groups.map((g, i) => `
+      <div style="background:${GROUP_BG[i % GROUP_BG.length]}; border:1px dashed #2b2620; border-radius:8px; padding:10px 12px;">
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; opacity:0.7; margin-bottom:4px;">${esc(g.title)}</div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          ${g.links.filter(l => cleanUrl(l.url)).map(l => `<a href="${esc(cleanUrl(l.url))}" target="_blank" rel="noopener noreferrer" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ ${esc(l.label || l.url)}</a>`).join("") || '<span style="opacity:.6">No links yet</span>'}
+        </div>
+      </div>`).join("");
+  }
+
+  function renderEditor(){
+    const f = $("#bannerEditForm");
+    f.innerHTML = `
+      <label style="font-size:.72rem; font-weight:600;">Small top label</label>
+      <input class="field" data-k="tag" value="${esc(draft.tag)}">
+      <label style="font-size:.72rem; font-weight:600;">Button text</label>
+      <input class="field" data-k="buttonLabel" value="${esc(draft.buttonLabel)}">
+      <label style="font-size:.72rem; font-weight:600;">Headline</label>
+      <input class="field" data-k="headline" value="${esc(draft.headline)}" required>
+      <label style="font-size:.72rem; font-weight:600;">Description</label>
+      <textarea class="field" data-k="desc" rows="3">${esc(draft.desc)}</textarea>
+      ${draft.groups.map((g, gi) => `
+        <div style="border:1.5px solid #2b2620; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; gap:6px;">
+            <input class="field" data-gt="${gi}" value="${esc(g.title)}" placeholder="Section title" style="margin:0; font-weight:600;">
+            <button type="button" class="mini danger" data-rmg="${gi}">Remove</button>
+          </div>
+          ${g.links.map((l, li) => `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input class="field" data-gl="${gi}.${li}" data-f="label" value="${esc(l.label)}" placeholder="Link name" style="margin:0; flex:1 1 120px;">
+              <input class="field" data-gl="${gi}.${li}" data-f="url" value="${esc(l.url)}" placeholder="https://..." style="margin:0; flex:2 1 160px;">
+              <button type="button" class="mini danger" data-rml="${gi}.${li}" aria-label="Remove link">✕</button>
+            </div>`).join("")}
+          <button type="button" class="mini" data-addl="${gi}">+ Add link</button>
+        </div>`).join("")}
+      <button type="button" class="mini" id="bnAddGroup">+ Add section</button>
+      <div style="display:flex; gap:8px;">
+        <button type="submit" class="btn primary">Save</button>
+        <button type="button" class="btn" id="cancelBannerEdit">Cancel</button>
+      </div>`;
+  }
+
+  const ed = $("#bannerEditForm");
+  ed.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.k) draft[t.dataset.k] = t.value;
+    else if (t.dataset.gt !== undefined) draft.groups[+t.dataset.gt].title = t.value;
+    else if (t.dataset.gl !== undefined){ const [g, l] = t.dataset.gl.split(".").map(Number); draft.groups[g].links[l][t.dataset.f] = t.value; }
+  });
+  ed.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.addl !== undefined) draft.groups[+t.dataset.addl].links.push({ label: "", url: "" });
+    else if (t.dataset.rml !== undefined){ const [g, l] = t.dataset.rml.split(".").map(Number); draft.groups[g].links.splice(l, 1); }
+    else if (t.dataset.rmg !== undefined){ if (!confirm("Remove this whole section?")) return; draft.groups.splice(+t.dataset.rmg, 1); }
+    else if (t.id === "bnAddGroup") draft.groups.push({ title: "New section", links: [{ label: "", url: "" }] });
+    else if (t.id === "cancelBannerEdit"){ ed.hidden = true; return; }
+    else return;
+    renderEditor();
+  });
 
   onSnapshot(bannerDocRef, (snap) => {
+    banner = clone(DEFAULT_BANNER);
     if (snap.exists()) {
-      currentBannerData = { ...currentBannerData, ...snap.data() };
+      const d = snap.data();
+      ["tag", "buttonLabel", "headline", "desc"].forEach(k => { if (typeof d[k] === "string" && d[k]) banner[k] = d[k]; });
+      if (Array.isArray(d.groups)) banner.groups = d.groups;
+      else {
+        // older saved version: carry over its four links
+        const m = { fb: [0, 0], ig: [0, 1], gc: [0, 2], drive: [1, 2] };
+        Object.keys(m).forEach(k => { if (d[k]) banner.groups[m[k][0]].links[m[k][1]].url = d[k]; });
+      }
     }
-    if ($("#bannerHeadline")) $("#bannerHeadline").textContent = currentBannerData.headline;
-    if ($("#bannerDesc")) $("#bannerDesc").textContent = currentBannerData.desc;
-    if (currentBannerData.fb && $("#bannerFbLink")) $("#bannerFbLink").href = currentBannerData.fb;
-    if (currentBannerData.ig && $("#bannerIgLink")) $("#bannerIgLink").href = currentBannerData.ig;
-    if (currentBannerData.gc && $("#bannerGcLink")) $("#bannerGcLink").href = currentBannerData.gc;
-    if (currentBannerData.drive && $("#bannerDriveLink")) $("#bannerDriveLink").href = currentBannerData.drive;
+    renderBanner();
   });
-
-  setInterval(() => {
-    const editBtn = $("#editBannerBtn");
-    if (editBtn) editBtn.hidden = !isAdmin;
-  }, 500);
+  renderBanner();
 
   $("#editBannerBtn")?.addEventListener("click", () => {
-    $("#inBannerHeadline").value = currentBannerData.headline;
-    $("#inBannerDesc").value = currentBannerData.desc;
-    $("#inBannerFb").value = currentBannerData.fb || "";
-    $("#inBannerIg").value = currentBannerData.ig || "";
-    $("#inBannerGc").value = currentBannerData.gc || "";
-    $("#inBannerDrive").value = currentBannerData.drive || "";
-    $("#bannerEditForm").hidden = false;
+    if (!isAdmin) return;
+    draft = clone(banner);
+    renderEditor();
+    ed.hidden = false;
   });
 
-  $("#cancelBannerEdit")?.addEventListener("click", () => {
-    $("#bannerEditForm").hidden = true;
-  });
-
-  $("#bannerEditForm")?.addEventListener("submit", async (e) => {
+  ed.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!isAdmin) return;
+    const data = {
+      tag: draft.tag.trim() || DEFAULT_BANNER.tag,
+      buttonLabel: draft.buttonLabel.trim() || DEFAULT_BANNER.buttonLabel,
+      headline: draft.headline.trim() || DEFAULT_BANNER.headline,
+      desc: draft.desc.trim(),
+      groups: draft.groups
+        .map(g => ({ title: g.title.trim() || "Links", links: g.links.map(l => ({ label: l.label.trim(), url: cleanUrl(l.url) })).filter(l => l.url) }))
+    };
     try {
-      await setDoc(bannerDocRef, {
-        headline: $("#inBannerHeadline").value.trim(),
-        desc: $("#inBannerDesc").value.trim(),
-        fb: $("#inBannerFb").value.trim(),
-        ig: $("#inBannerIg").value.trim(),
-        gc: $("#inBannerGc").value.trim(),
-        drive: $("#inBannerDrive").value.trim()
-      });
-      $("#bannerEditForm").hidden = true;
-      toast("Banner updated live!");
+      await setDoc(bannerDocRef, data);
+      ed.hidden = true;
+      toast("Bulletin updated live!");
     } catch (err) {
       console.error(err);
-      toast("Couldn't save banner");
+      toast("Couldn't save. Check the Firestore rules.");
     }
   });
 }
@@ -1535,7 +1765,7 @@ pPanel.addEventListener("click", async (e) => {
   const add = e.target.closest("[data-add]");
   if (add){
     const ta = $("#pnames"); ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + add.dataset.add; teamPreview();
-    $("#pform").scrollIntoView({ behavior: "smooth", block: "center" }); return;
+    toast("Added " + add.dataset.add + " to the form below"); return;
   }
   const b = e.target.closest("[data-a]"); if (!b) return;
   const t = teams.find(x => x.id === b.dataset.id); if (!t) return;
@@ -1631,6 +1861,7 @@ function showTab(name){
   document.querySelectorAll(".tabpanel").forEach(p => p.hidden = p.dataset.panel !== panel);
   const nextView = name === "calendar" ? "calendar" : "cards";
   if (nextView !== view){ view = nextView; render(); }
+  if (panel === "announcement" && !annViewed){ annViewed = true; renderExtras(); setTimeout(markSeen, 3000); }
   history.replaceState(null, "", "#" + name);
   scrollTo(0, 0);
 }
@@ -1639,6 +1870,7 @@ document.addEventListener("click", e => {
   e.preventDefault(); showTab(t.dataset.tab || t.dataset.go);
 });
 showTab(location.hash.slice(1));
+window.addEventListener("pagehide", () => { if (annViewed) markSeen(); });
 </script>
 <script>
 // floating orange dots
@@ -1651,7 +1883,32 @@ for (let i = 0; i < 14; i++){
 </script>
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return; refreshing = true; location.reload();
+    });
+    function showUpdate(worker){
+      if (document.getElementById('updBar')) return;
+      const bar = document.createElement('div'); bar.id = 'updBar';
+      bar.innerHTML = '<span>A new version of the wall is ready.</span><button type="button" id="updGo">Update now</button><button type="button" id="updLater" aria-label="Later">✕</button>';
+      document.body.appendChild(bar);
+      document.getElementById('updGo').onclick = () => { bar.querySelector('span').textContent = 'Updating...'; worker.postMessage('SKIP_WAITING'); };
+      document.getElementById('updLater').onclick = () => bar.remove();
+    }
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', () => {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(w);
+        });
+      });
+      // look for a new version whenever the app is reopened or comes back into view
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+    });
+    window.addEventListener('offline', () => toast('You are offline - showing saved content'));
+    window.addEventListener('online', () => toast('Back online'));
   }
 </script>
 
@@ -1664,49 +1921,69 @@ for (let i = 0; i < 14; i++){
 
   <div id="moodboardBanner" hidden style="width:350px; max-width:100%; margin-top:10px; background-color:#f6f0e2; background-image:repeating-linear-gradient(0deg, rgba(43,38,32,0.04) 0px, rgba(43,38,32,0.04) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(43,38,32,0.04) 0px, rgba(43,38,32,0.04) 1px, transparent 1px, transparent 4px); border:2px solid #2b2620; border-radius:10px; padding:18px; box-shadow:6px 6px 0px #2b2620; text-align:left; max-height:70vh; overflow-y:auto;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px dashed #8c7f6a; padding-bottom:10px; margin-bottom:12px;">
-      <span style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600; text-transform:uppercase; color:#7a1c1c;">PUP CADBE • BSID 1-2</span>
-      <button type="button" id="editBannerBtn" class="mini" hidden style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">✎ Edit</button>
+      <span id="bannerTag" style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600; text-transform:uppercase; color:#7a1c1c;">PUP CADBE • BSID 1-2</span>
+      <button type="button" id="editBannerBtn" class="mini" style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">✎ Edit</button>
     </div>
 
     <h3 id="bannerHeadline" style="margin:0 0 6px; font-family:'Fraunces', serif; font-size:1.15rem; color:#2b2620;">Welcome to BSID 1-2 Studio Wall!</h3>
     <p id="bannerDesc" style="margin:0 0 14px; font-size:0.86rem; line-height:1.5; color:#3d362e;">Your central moodboard for PUP CADBE announcements, plate deadlines, class memories, and shared study resources.</p>
 
-    <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
-      <div style="background:#efe6d5; border:1px dashed #2b2620; border-radius:8px; padding:10px 12px;">
-        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; opacity:0.7; margin-bottom:4px;">🧵 Block Socials</div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-          <a id="bannerFbLink" href="https://facebook.com" target="_blank" rel="noopener" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ Facebook Page / Group</a>
-          <a id="bannerIgLink" href="https://instagram.com" target="_blank" rel="noopener" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ Instagram (@bsid12.pup)</a>
-          <a id="bannerGcLink" href="https://m.me" target="_blank" rel="noopener" style="color:#7a1c1c; font-weight:600; text-decoration:none;">↗ Class Messenger GC</a>
-        </div>
-      </div>
+    <div id="bannerGroups" style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;"></div>
 
-      <div style="background:#e6ece8; border:1px dashed #2b2620; border-radius:8px; padding:10px 12px;">
-        <div style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; opacity:0.7; margin-bottom:4px;">📐 PUP & Studio Links</div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-          <a href="https://pup.edu.ph" target="_blank" rel="noopener" style="color:#2b2620; font-weight:600; text-decoration:none;">↗ PUP SIS Student Portal</a>
-          <a href="https://office.com" target="_blank" rel="noopener" style="color:#2b2620; font-weight:600; text-decoration:none;">↗ PUP Webmail (Outlook)</a>
-          <a id="bannerDriveLink" href="https://google.com" target="_blank" rel="noopener" style="color:#2b2620; font-weight:600; text-decoration:none;">↗ Shared Class Google Drive</a>
-        </div>
-      </div>
-    </div>
-
-    <form id="bannerEditForm" hidden style="margin-top:14px; padding-top:12px; border-top:1.5px solid #2b2620; display:flex; flex-direction:column; gap:8px;">
-      <input class="field" type="text" id="inBannerHeadline" placeholder="Banner Headline" required>
-      <textarea class="field" id="inBannerDesc" rows="2" placeholder="Banner description..." required></textarea>
-      <input class="field" type="url" id="inBannerFb" placeholder="Facebook URL">
-      <input class="field" type="url" id="inBannerIg" placeholder="Instagram URL">
-      <input class="field" type="url" id="inBannerGc" placeholder="Messenger GC URL">
-      <input class="field" type="url" id="inBannerDrive" placeholder="Google Drive URL">
-      <div style="display:flex; gap:8px;">
-        <button type="submit" class="btn primary">Save</button>
-        <button type="button" class="btn" id="cancelBannerEdit">Cancel</button>
-      </div>
-    </form>
+    <form id="bannerEditForm" hidden style="margin-top:14px; padding-top:12px; border-top:1.5px solid #2b2620; display:flex; flex-direction:column; gap:8px;"></form>
   </div>
 </div>
 
+
+<!-- Image lightbox -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button type="button" class="lb-close" aria-label="Close">✕</button>
+  <button type="button" class="lb-nav lb-prev" aria-label="Previous photo">‹</button>
+  <button type="button" class="lb-nav lb-next" aria-label="Next photo">›</button>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <div class="lb-cap" id="lbCap"></div>
+  <div class="lb-count" id="lbCount"></div>
+</div>
+<script>
+(function(){
+  const lb=document.getElementById('lightbox'), img=document.getElementById('lbImg'),
+        cap=document.getElementById('lbCap'), count=document.getElementById('lbCount');
+  let list=[], idx=0;
+  function show(){
+    const t=list[idx]; if(!t) return;
+    img.src=t.currentSrc||t.src; img.alt=t.alt||''; img.classList.remove('zoomed');
+    cap.textContent=t.alt||''; count.textContent=list.length>1?(idx+1)+' / '+list.length:'';
+    lb.classList.toggle('single', list.length<2);
+  }
+  function open(t){
+    const grid=t.closest('#galleryGrid, #officersGrid');
+    list=Array.from(grid.querySelectorAll('img')); idx=list.indexOf(t);
+    show(); lb.classList.add('open'); document.body.style.overflow='hidden';
+  }
+  function close(){ lb.classList.remove('open'); img.src=''; document.body.style.overflow=''; }
+  function step(d){ if(list.length<2) return; idx=(idx+d+list.length)%list.length; show(); }
+  document.addEventListener('click',function(e){
+    const t=e.target.closest('#galleryGrid img, #officersGrid img'); if(t) open(t);
+  });
+  img.addEventListener('click',function(e){ e.stopPropagation(); img.classList.toggle('zoomed'); });
+  lb.addEventListener('click',function(e){
+    if(e.target.closest('.lb-prev')) return step(-1);
+    if(e.target.closest('.lb-next')) return step(1);
+    if(e.target!==img) close();
+  });
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    if(e.key==='ArrowLeft') step(-1);
+    if(e.key==='ArrowRight') step(1);
+  });
+  let x0=null;
+  lb.addEventListener('touchstart',function(e){ x0=(e.touches.length===1&&!img.classList.contains('zoomed'))?e.touches[0].clientX:null; },{passive:true});
+  lb.addEventListener('touchend',function(e){
+    if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)>50) step(dx<0?1:-1);
+  });
+})();
+</script>
 </body>
 </html>
-<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b0c11fd4a641a5f37077bf1" data-netlify-site-id="54a1ebc0-9b52-43c4-97e6-d5d401a10ab9" data-agent-runner-id="6b0c10780c72ab92152c2a4a"></script>
-<script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="54a1ebc0-9b52-43c4-97e6-d5d401a10ab9" data-app-host="app.netlify.com"></script>
