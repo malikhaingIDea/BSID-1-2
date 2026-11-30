@@ -2543,7 +2543,7 @@ if (configured) {
   onSnapshot(collection(db, "claims"), (snap) => { claimed = new Set(snap.docs.map((d) => d.id)); }, () => {});
 
   $("#signBtn").addEventListener("click", async () => {
-    if (member){ if (confirm("Sign out?")) { await signOut(auth); toast("Signed out"); } return; }
+    if (member){ if (confirm("Sign out?")) { await signOut(auth); try { localStorage.removeItem("blockwall-me"); } catch {} toast("Signed out"); } return; }
     openSignDlg(curUser ? "claim" : "email");
   });
   $("#signForm").addEventListener("submit", (e) => { e.preventDefault(); if (!$("#signStep1").hidden) $("#signSend").click(); });
