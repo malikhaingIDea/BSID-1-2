@@ -521,6 +521,29 @@ body.chat-open #chatBack{display:block}
 .chat.open{transform:none; visibility:visible}
 .chat .chat-head{display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); font-family:var(--display); font-size:1.1rem}
 .chat .chat-head button{border:0; background:transparent; font-size:1.2rem; cursor:pointer}
+.wip-box{
+  margin:10px 14px 0;
+  padding:10px 12px;
+  border-radius:8px;
+  border:1.5px dashed #c78100;
+  background:#fff6df;
+  color:var(--ink);
+  font-size:.84rem;
+  line-height:1.45;
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+}
+.wip-box b{
+  display:block;
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#9a5b00;
+  margin-bottom:2px;
+}
+.chat-list{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 14px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch}
 .chat-list{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 14px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch}
 .cm-thread{display:flex; flex-direction:column; gap:6px}
 .cm{background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:12px; padding:9px 12px}
