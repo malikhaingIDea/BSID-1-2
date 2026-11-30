@@ -8,6 +8,7 @@
 
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -1671,6 +1672,18 @@ if (true) {
     const token = await getToken(messaging, { vapidKey: VAPID, serviceWorkerRegistration: reg });
     if (!token) throw new Error("notoken");
     try { localStorage.setItem("blockwall-token", token); } catch {}
+
+    // Save the token to Firestore so you can view and message everyone
+    if (db) {
+      let name = "";
+      try { name = localStorage.getItem("blockwall-me") || ""; } catch {}
+      await setDoc(doc(db, "fcmTokens", token), {
+        token,
+        name,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
     onMessage(messaging, (m) => {            // app is open: show a small message instead
       const n = (m && m.notification) || {};
       toast((n.title ? n.title + ": " : "") + (n.body || "New update"));
