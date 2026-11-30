@@ -489,6 +489,12 @@ body{padding-bottom:72px; overflow-x:clip}   /* the decorative T-square never ca
 .res-tools .field{flex:1 1 220px; min-width:0}
 .res-tools .chips{flex:2 1 260px}
 body:not(.admin) #editBannerBtn{display:none !important}
+body:not(.admin) #fbPostBtn{display:none !important}
+#fbTopBar{position:relative; z-index:31; background:#1877f2; color:#fff; padding:9px 14px; font-size:.9rem; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; text-align:center}
+#fbTopBar[hidden]{display:none !important}
+#fbTopBar a{background:#fff; color:#1877f2; font-weight:600; text-decoration:none; padding:5px 12px; border-radius:6px}
+#fbTopBar button{background:transparent; border:0; color:#fff; font-size:1.1rem; cursor:pointer; padding:2px 8px}
+#toggleSwatchBtn.hasnew::after{content:""; display:inline-block; width:9px; height:9px; margin-left:8px; border-radius:50%; background:#1877f2; box-shadow:0 0 0 2px #fdfbf7}
 </style>
 <script src="config.js"></script>
 </head>
@@ -508,6 +514,7 @@ body:not(.admin) #editBannerBtn{display:none !important}
   </div>
    <button class="admin-btn" id="proBtn" type="button">Admin</button>
 </nav>
+<div id="fbTopBar" hidden></div>
 <div class="wrap">
 
 <section class="tabpanel hero" data-panel="home">
@@ -1583,6 +1590,64 @@ if (configured) {
   });
 }
 
+if (configured) {
+  /* ---------- "new post on our Facebook page" notice (the P.R.O. posts it, everyone sees it) ---------- */
+  const fbRef = doc(db, "site_settings", "fb_latest");
+  const FB_SEEN = "blockwall-fbseen";
+  let fb = null;
+  const fbAt = () => fb ? (fb.postedAt && fb.postedAt.toMillis ? fb.postedAt.toMillis() : Date.now()) : 0;
+  const fbSeen = () => { try { return Number(localStorage.getItem(FB_SEEN) || 0); } catch { return 0; } };
+  const fbMarkSeen = () => { try { localStorage.setItem(FB_SEEN, String(fbAt())); } catch {} renderFb(); };
+  function fbClean(u){
+    u = (u || "").trim(); if (!u) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u;
+    return /^https?:/i.test(u) ? u : "";
+  }
+  function renderFb(){
+    const bar = $("#fbTopBar"), box = $("#fbLatest"), tgl = $("#toggleSwatchBtn");
+    if (!fb || !fbClean(fb.url)){ bar.hidden = true; box.innerHTML = ""; tgl && tgl.classList.remove("hasnew"); return; }
+    const unseen = fbAt() > fbSeen();
+    const url = fbClean(fb.url);
+    const when = fb.postedAt && fb.postedAt.toDate ? fmtDay.format(fb.postedAt.toDate()) : "";
+    bar.hidden = !unseen;
+    bar.innerHTML = `<span><b>New post on our Facebook page:</b> ${esc(fb.title)}</span><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-fbopen>Open post ↗</a><button type="button" data-fbdismiss aria-label="Dismiss">✕</button>`;
+    tgl && tgl.classList.toggle("hasnew", unseen);
+    box.innerHTML = `<div style="background:#e7f0fe; border:1px dashed #1877f2; border-radius:8px; padding:10px 12px; margin-bottom:10px;">
+      <div style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; text-transform:uppercase; opacity:0.75; margin-bottom:4px;">📣 Latest from our Facebook page${unseen ? ' <span class="newmark">NEW</span>' : ""}</div>
+      <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-fbopen style="color:#1877f2; font-weight:600; text-decoration:none;">↗ ${esc(fb.title)}</a>
+      ${when ? `<div style="font-size:.72rem; opacity:.65; margin-top:3px;">Posted ${esc(when)}</div>` : ""}
+    </div>`;
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-fbdismiss]") || e.target.closest("[data-fbopen]")) fbMarkSeen();
+  });
+  onSnapshot(fbRef, (snap) => { fb = snap.exists() ? snap.data() : null; renderFb(); });
+
+  // admin tools
+  $("#fbPostBtn")?.addEventListener("click", () => {
+    if (!isAdmin) return;
+    $("#fbTitle").value = fb ? fb.title : ""; $("#fbUrl").value = fb ? fb.url : "";
+    $("#fbForm").hidden = false;
+  });
+  $("#fbCancel")?.addEventListener("click", () => { $("#fbForm").hidden = true; });
+  $("#fbClear")?.addEventListener("click", async () => {
+    if (!isAdmin || !confirm("Remove the Facebook notice for everyone?")) return;
+    try { await deleteDoc(fbRef); $("#fbForm").hidden = true; toast("Notice removed"); }
+    catch (err) { console.error(err); toast("Couldn't remove it"); }
+  });
+  $("#fbForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const url = fbClean($("#fbUrl").value);
+    if (!url) return toast("Paste a valid link");
+    try {
+      await setDoc(fbRef, { title: $("#fbTitle").value.trim(), url, postedAt: serverTimestamp() });
+      $("#fbForm").hidden = true;
+      toast("Everyone will see the notice now");
+    } catch (err) { console.error(err); toast("Couldn't post. Check the Firestore rules."); }
+  });
+}
+
   buildChips();
 
 
@@ -1958,12 +2023,25 @@ for (let i = 0; i < 14; i++){
   <div id="moodboardBanner" hidden style="width:350px; max-width:100%; margin-top:10px; background-color:#f6f0e2; background-image:repeating-linear-gradient(0deg, rgba(43,38,32,0.04) 0px, rgba(43,38,32,0.04) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(43,38,32,0.04) 0px, rgba(43,38,32,0.04) 1px, transparent 1px, transparent 4px); border:2px solid #2b2620; border-radius:10px; padding:18px; box-shadow:6px 6px 0px #2b2620; text-align:left; max-height:70vh; overflow-y:auto;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px dashed #8c7f6a; padding-bottom:10px; margin-bottom:12px;">
       <span id="bannerTag" style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:600; text-transform:uppercase; color:#7a1c1c;">PUP CADBE • BSID 1-2</span>
+      <button type="button" id="fbPostBtn" class="mini" style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">📣 FB update</button>
       <button type="button" id="editBannerBtn" class="mini" style="font-family:'IBM Plex Mono', monospace; cursor:pointer;">✎ Edit</button>
     </div>
 
     <h3 id="bannerHeadline" style="margin:0 0 6px; font-family:'Fraunces', serif; font-size:1.15rem; color:#2b2620;">Welcome to BSID 1-2 Studio Wall!</h3>
     <p id="bannerDesc" style="margin:0 0 14px; font-size:0.86rem; line-height:1.5; color:#3d362e;">Your central moodboard for PUP CADBE announcements, plate deadlines, class memories, and shared study resources.</p>
 
+    <div id="fbLatest"></div>
+    <form id="fbForm" hidden style="margin:0 0 12px; padding:10px; border:1.5px solid #1877f2; border-radius:8px; display:flex; flex-direction:column; gap:8px;">
+      <label style="font-size:.72rem; font-weight:600;">What is the new Facebook post about?</label>
+      <input class="field" type="text" id="fbTitle" maxlength="140" placeholder="e.g., Plate 3 schedule posted" required>
+      <label style="font-size:.72rem; font-weight:600;">Link to the post</label>
+      <input class="field" type="text" id="fbUrl" placeholder="Paste the Facebook post link" required>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="submit" class="btn primary">Notify everyone</button>
+        <button type="button" class="btn" id="fbClear">Remove notice</button>
+        <button type="button" class="btn" id="fbCancel">Cancel</button>
+      </div>
+    </form>
     <div id="bannerGroups" style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;"></div>
 
     <form id="bannerEditForm" hidden style="margin-top:14px; padding-top:12px; border-top:1.5px solid #2b2620; display:flex; flex-direction:column; gap:8px;"></form>
