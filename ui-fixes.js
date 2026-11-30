@@ -1,60 +1,136 @@
 /* Progressive UI fixes for the BSID noticeboard. */
 (() => {
   const styles = `
-    /* Keep class comments out of the announcement banner and expose them only on Partners. */
-    .chat-fab { left: max(16px, env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; }
-    body:not([data-active-tab="partners"]) .chat-fab { display: none !important; }
-    body[data-active-tab="partners"] .chat-fab { display: flex !important; }
-    #chatBack { z-index: 1499; }
-    .chat { z-index: 1500; }
+    /* The block bulletin / links drawer belongs only on the Home tab. */
+    body:not([data-active-tab="home"]) #swatchDock,
+    body:not([data-active-tab="home"]) #moodboardBanner { display:none !important; }
 
-    /* The notification token belongs to this browser/device; make its copy action public. */
-    body:not(.admin) .js-pushcopy { display: inline-flex !important; }
+    /* Class comments are available only on Partners. */
+    body:not([data-active-tab="partners"]) #chatFab,
+    body:not([data-active-tab="partners"]) #chat,
+    body:not([data-active-tab="partners"]) #chatBack { display:none !important; }
+    body[data-active-tab="partners"] #chatFab {
+      display:flex !important; left:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:60;
+    }
+    body[data-active-tab="partners"] #chatBack { z-index:1499; }
+    body[data-active-tab="partners"] .chat { z-index:1500; left:0; right:auto; }
+    body[data-active-tab="partners"] .pgrid,
+    body[data-active-tab="partners"] .stats,
+    body[data-active-tab="partners"] .pcourses,
+    body[data-active-tab="partners"] .pbar { position:relative; z-index:1; }
 
-    /* A calmer, social-feed layout for the Suggestions wall. */
-    [data-panel="feedback"] { max-width: 860px; margin-inline: auto; }
-    [data-panel="feedback"] > .section-title { margin-top: 24px; }
-    [data-panel="feedback"] > .note { max-width: 720px !important; margin: 0 0 18px; }
-    #sgForm.fbox { max-width: 760px; margin: 0 0 22px; border-radius: 14px; padding: 18px; border-color: #c9d5e6; box-shadow: 0 4px 16px rgba(34,55,85,.09); }
-    #sgForm textarea { min-height: 100px; border-radius: 12px; background: #fff; }
-    #sgForm .sg-opts { border-top: 1px solid var(--line); padding-top: 8px; }
-    #sgList { display: flex; flex-direction: column; gap: 14px; }
-    #sgList .card { width: 100%; max-width: 760px; border: 1px solid #d5deea; border-top: 1px solid #d5deea; border-radius: 14px; padding: 17px 18px; background: #fff; background-image: none; box-shadow: 0 4px 14px rgba(34,55,85,.08); }
-    #sgList .card::before { display: none; }
-    #sgList .card .tagrow { margin-bottom: 5px; }
-    #sgList .card p { font-size: 1rem; line-height: 1.6; }
+    /* Public notification token copy action. */
+    body:not(.admin) .js-pushcopy { display:inline-flex !important; }
 
-    /* Keep the bulletin banner in normal flow; reserve room for partner controls. */
-    #fbTopBar { position: relative; z-index: 31; }
-    .tabpanel[data-panel="partners"] { padding-bottom: 100px; }
-    .pgrid { align-items: start; }
-    @media (max-width: 760px) {
-      #sgForm.fbox, #sgList .card { border-radius: 10px; }
-      .chat-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+    /* Social / freedom-wall style Suggestions feed. */
+    [data-panel="feedback"] { max-width:860px; margin-inline:auto; }
+    [data-panel="feedback"] > .section-title { margin-top:24px; }
+    [data-panel="feedback"] > .note { max-width:720px !important; margin:0 0 18px; }
+    #sgForm.fbox {
+      width:100%; max-width:760px; margin:0 0 22px; border-radius:14px; padding:18px;
+      border-color:#c9d5e6; box-shadow:0 4px 16px rgba(34,55,85,.09);
+    }
+    #sgForm textarea { min-height:100px; border-radius:12px; background:#fff; }
+    #sgForm .sg-opts { border-top:1px solid var(--line); padding-top:8px; }
+    #sgList { display:flex; flex-direction:column; gap:14px; }
+    #sgList .card {
+      width:100%; max-width:760px; border:1px solid #d5deea; border-top:1px solid #d5deea;
+      border-radius:14px; padding:17px 18px; background:#fff; background-image:none;
+      box-shadow:0 4px 14px rgba(34,55,85,.08);
+    }
+    #sgList .card::before { display:none; }
+    #sgList .card p { font-size:1rem; line-height:1.6; }
+
+    /* Cleaner subject grouping and prevent floating controls covering the banner. */
+    [data-panel="announcement"] .card.stack { border-radius:12px; }
+    [data-panel="announcement"] .srow { border-radius:8px; border-left-width:5px; background:rgba(255,255,255,.72); }
+    #fbTopBar { position:relative; z-index:31; }
+    .tabpanel[data-panel="partners"] { padding-bottom:100px; }
+    .pgrid { align-items:start; }
+
+    /* Phone layout: scrollable nav, full-width controls, less cramped forms/cards. */
+    @media (max-width:760px) {
+      :root { --nav-h:132px; }
+      html { scroll-padding-top:var(--nav-h); }
+      .nav { gap:8px; padding:10px 12px 14px; }
+      .brand { font-size:1.2rem; gap:8px; }
+      .brand .logo { width:40px; height:40px; }
+      .tabs { order:3; flex:1 0 100%; width:100%; justify-content:flex-start; gap:4px; padding:2px 0 6px; }
+      .tabs button { padding:9px 11px; font-size:.72rem; }
+      .admin-btn { padding:8px 11px; font-size:.72rem; letter-spacing:.04em; }
+      .pres { margin-right:0; }
+      .wrap { padding-inline:14px; }
+      .controls { top:var(--nav-h); padding-top:10px; }
+      .grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+      .card { padding:23px 15px 13px; }
+      .stats { gap:7px; }
+      .stat { padding:9px 8px; }
+      .stat b { font-size:1.45rem; }
+      .stat span { font-size:.75rem; }
+      .pgrid { grid-template-columns:minmax(0,1fr); gap:12px; }
+      .pbox { padding:11px; }
+      .phead { align-items:flex-start; flex-wrap:wrap; }
+      .psearch { max-width:none; width:100%; }
+      .pbar { position:static; padding:12px; }
+      .radd { flex-wrap:wrap; }
+      .radd .field { min-width:0; }
+      .two { grid-template-columns:minmax(0,1fr); gap:0; }
+      .actions { flex-wrap:wrap; }
+      .actions .btn { flex:1 1 auto; }
+      dialog { max-height:calc(100dvh - 20px); overflow:auto; }
+      .dlg { padding:16px; }
+      .chat { width:min(390px,100vw); }
+      .chat-fab { bottom:calc(14px + env(safe-area-inset-bottom)); }
+      [data-panel="feedback"] { max-width:100%; }
+      #sgForm.fbox { padding:14px; border-radius:10px; }
+      #sgList .card { padding:14px; border-radius:10px; }
+      #swatchDock { left:10px !important; right:10px !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; max-width:none !important; }
+    }
+
+    @media (max-width:420px) {
+      .pres { padding:5px 7px; }
+      .admin-btn { padding:7px 8px; }
+      .nav { gap:6px; }
+      .tabs button { padding:8px 9px; font-size:.68rem; }
+      .chat-row { align-items:stretch; flex-direction:column; }
+      .chat-row .btn { align-self:flex-end; }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      #sgList .card, #sgForm.fbox { scroll-behavior:auto; }
     }
   `;
 
-  function install() {
-    if (!document.getElementById("blockwall-ui-fixes")) {
-      const style = document.createElement("style");
-      style.id = "blockwall-ui-fixes";
-      style.textContent = styles;
-      document.head.append(style);
+  function syncActiveTab() {
+    const selected = document.querySelector('.tabs [role="tab"][aria-selected="true"]');
+    const tab = selected?.dataset.tab || location.hash.slice(1) || 'home';
+    document.body.dataset.activeTab = tab;
+    if (tab !== 'partners') {
+      document.body.classList.remove('chat-open');
+      document.getElementById('chat')?.classList.remove('open');
+      document.getElementById('chat')?.setAttribute('aria-hidden', 'true');
     }
-
-    const activeTab = () => {
-      const selected = document.querySelector('.tabs [role="tab"][aria-selected="true"]');
-      document.body.dataset.activeTab = selected?.dataset.tab || location.hash.slice(1) || "home";
-    };
-    activeTab();
-    document.addEventListener("click", (event) => {
-      if (event.target.closest(".tabs [data-tab], [data-go]")) setTimeout(activeTab, 0);
-    });
-    window.addEventListener("hashchange", activeTab);
-    const tabs = document.querySelector(".tabs");
-    if (tabs) new MutationObserver(activeTab).observe(tabs, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install, { once: true });
+  function install() {
+    let style = document.getElementById('blockwall-ui-fixes');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'blockwall-ui-fixes';
+      style.textContent = styles;
+      document.head.appendChild(style);
+    }
+    syncActiveTab();
+    document.addEventListener('click', event => {
+      if (event.target.closest('.tabs [data-tab], [data-go]')) setTimeout(syncActiveTab, 0);
+    });
+    window.addEventListener('hashchange', syncActiveTab);
+    const tabs = document.querySelector('.tabs');
+    if (tabs) new MutationObserver(syncActiveTab).observe(tabs, {
+      subtree:true, attributes:true, attributeFilter:['aria-selected']
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});
   else install();
 })();
