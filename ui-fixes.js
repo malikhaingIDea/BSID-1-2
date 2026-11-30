@@ -1,7 +1,7 @@
 /* Progressive UI fixes for the BSID noticeboard. */
 (() => {
   const styles = `
-    /* Password-only P.R.O. login: hide the Firebase account email field. */
+    /* Password-only P.R.O. login: hide Firebase account email fields. */
     #loginDlg label[for="email"], #loginDlg #email { display:none !important; }
 
     /* The block bulletin / links drawer belongs only on Home. */
@@ -45,15 +45,12 @@
       :root { --nav-h:132px; }
       html { scroll-padding-top:var(--nav-h); }
       .nav { gap:8px; padding:10px 12px 14px; }
-      .brand { font-size:1.2rem; gap:8px; }
-      .brand .logo { width:40px; height:40px; }
+      .brand { font-size:1.2rem; gap:8px; } .brand .logo { width:40px; height:40px; }
       .tabs { order:3; flex:1 0 100%; width:100%; justify-content:flex-start; gap:4px; padding:2px 0 6px; }
       .tabs button { padding:9px 11px; font-size:.72rem; }
       .admin-btn { padding:8px 11px; font-size:.72rem; letter-spacing:.04em; }
-      .wrap { padding-inline:14px; }
-      .controls { top:var(--nav-h); padding-top:10px; }
-      .grid { grid-template-columns:minmax(0,1fr); gap:14px; }
-      .card { padding:23px 15px 13px; }
+      .wrap { padding-inline:14px; } .controls { top:var(--nav-h); padding-top:10px; }
+      .grid { grid-template-columns:minmax(0,1fr); gap:14px; } .card { padding:23px 15px 13px; }
       .stats { gap:7px; } .stat { padding:9px 8px; } .stat b { font-size:1.45rem; } .stat span { font-size:.75rem; }
       .pgrid { grid-template-columns:minmax(0,1fr); gap:12px; } .pbox { padding:11px; }
       .phead { align-items:flex-start; flex-wrap:wrap; } .psearch { max-width:none; width:100%; }
@@ -64,7 +61,6 @@
       [data-panel="feedback"] { max-width:100%; } #sgForm.fbox { padding:14px; border-radius:10px; } #sgList .card { padding:14px; border-radius:10px; }
       #swatchDock { left:10px !important; right:10px !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; max-width:none !important; }
     }
-
     @media (max-width:420px) {
       .pres { padding:5px 7px; } .admin-btn { padding:7px 8px; } .nav { gap:6px; }
       .tabs button { padding:8px 9px; font-size:.68rem; }
@@ -74,13 +70,8 @@
 
   function syncActiveTab() {
     const selected = document.querySelector('.tabs [role="tab"][aria-selected="true"]');
-    const tab = selected?.dataset.tab || location.hash.slice(1) || 'home';
-    document.body.dataset.activeTab = tab;
-
-    const email = document.getElementById('email');
-    if (email) email.value = window.BLOCKWALL?.adminEmail || '';
-
-    if (tab !== 'partners') {
+    document.body.dataset.activeTab = selected?.dataset.tab || location.hash.slice(1) || 'home';
+    if (document.body.dataset.activeTab !== 'partners') {
       document.body.classList.remove('chat-open');
       document.getElementById('chat')?.classList.remove('open');
       document.getElementById('chat')?.setAttribute('aria-hidden', 'true');
@@ -99,9 +90,50 @@
     syncActiveTab();
 
     const loginForm = document.getElementById('loginForm');
-    loginForm?.addEventListener('submit', () => {
-      const email = document.getElementById('email');
-      if (email) email.value = window.BLOCKWALL?.adminEmail || '';
+    loginForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      const password = document.getElementById('password')?.value || '';
+      const error = document.getElementById('loginErr');
+      const button = document.getElementById('loginGo');
+      const emails = window.BLOCKWALL?.adminEmails || [];
+      if (!password) { if (error) error.textContent = 'Enter the P.R.O. password.'; return; }
+      if (!emails.length) { if (error) error.textContent = 'Admin accounts are not configured.'; return; }
+
+      if (button) button.disabled = true;
+      if (error) error.textContent = '';
+
+      try {
+        const [{getAuth, signInWithEmailAndPassword}, {getApp}] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js')
+        ]);
+        const auth = getAuth(getApp());
+        let signedIn = null;
+
+        for (const email of emails) {
+          try {
+            signedIn = await signInWithEmailAndPassword(auth, email, password);
+            break;
+          } catch (_) {}
+        }
+
+        if (!signedIn) {
+          if (error) error.textContent = 'Incorrect P.R.O. password.';
+          return;
+        }
+
+        const emailInput = document.getElementById('email');
+        if (emailInput) emailInput.value = signedIn.user.email || '';
+        document.getElementById('password').value = '';
+        document.getElementById('loginDlg')?.close();
+      } catch (cause) {
+        console.error(cause);
+        if (error) error.textContent = 'Could not sign in. Try again.';
+      } finally {
+        if (button) button.disabled = false;
+      }
     }, true);
 
     document.addEventListener('click', event => {
