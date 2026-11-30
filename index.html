@@ -496,7 +496,7 @@ body:not(.admin) #fbPostBtn{display:none !important}
 #fbTopBar a{background:#fff; color:#1877f2; font-weight:600; text-decoration:none; padding:5px 12px; border-radius:6px}
 #fbTopBar button{background:transparent; border:0; color:#fff; font-size:1.1rem; cursor:pointer; padding:2px 8px}
 #toggleSwatchBtn.hasnew::after{content:""; display:inline-block; width:9px; height:9px; margin-left:8px; border-radius:50%; background:#1877f2; box-shadow:0 0 0 2px #fdfbf7}
-body:not(.admin) .js-pushcopy{display:none !important}
+
 </style>
 <script src="config.js"></script>
 </head>
@@ -518,7 +518,12 @@ body:not(.admin) .js-pushcopy{display:none !important}
 </nav>
 <div id="fbTopBar" hidden></div>
 <div class="wrap">
-
+<div id="fbTopBar" hidden></div>
+<div class="wrap">
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">
+    <button type="button" class="js-push">🔔 Turn on notifications</button>
+    <button type="button" class="js-pushcopy">Copy my test token</button>
+  </div>
 <section class="tabpanel hero" data-panel="home">
   <img src="assets/pens.png" alt="" aria-hidden="true" class="left-tools">
   <div class="halftone" aria-hidden="true"></div>
