@@ -1,6 +1,6 @@
 // Block Wall service worker: network-first updates, versioned app cache.
-const CACHE_VERSION = '1.0.18';
-const CACHE = 'blockwall-v1.0.18';
+const CACHE_VERSION = '1.0.19';
+const CACHE = 'blockwall-v1.0.19';
 const SHELL = ['./','./index.html','./config.js','./ui-fixes.js','./manifest.json','./assets/logo.png','./assets/pens.png','./assets/icon-192.png','./assets/icon-512.png'];
 
 self.addEventListener('install', event => {
