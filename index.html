@@ -569,11 +569,13 @@ body:not(.admin) #editBannerBtn{display:none !important}
 <section class="tabpanel" data-panel="officers" hidden>
   <h2 class="section-title">Officers</h2>
   <form class="admin-panel" id="officerForm">
-    <h3>Add officer</h3>
+    <h3 id="officerHead">Add officer</h3>
     <input class="field" type="text" id="officerName" placeholder="Full name" required>
     <input class="field" type="text" id="officerRole" placeholder="Position (e.g., President)" required>
     <input class="field" type="file" id="officerPhoto" accept="image/*" required>
     <button class="btn primary" type="submit" id="officerGo">Save Officer</button>
+    <button class="btn" type="button" id="officerCancel" hidden>Cancel</button>
+    <p class="note" id="officerHint" hidden style="margin:6px 0 0">Leave the photo empty to keep the current one.</p>
   </form>
   <div class="grid" id="officersGrid"></div>
   <p class="note" id="officersEmpty">Officer list coming soon.</p>
@@ -1069,25 +1071,58 @@ $("#galleryForm").addEventListener("submit", async (e) => {
   } finally { btn.disabled = false; }
 });
 
+let editingOfficer = null, officersList = [];
+function resetOfficerForm(){
+  editingOfficer = null;
+  $("#officerForm").reset();
+  $("#officerHead").textContent = "Add officer";
+  $("#officerGo").textContent = "Save Officer";
+  $("#officerPhoto").required = true;
+  $("#officerCancel").hidden = true;
+  $("#officerHint").hidden = true;
+}
+$("#officerCancel").addEventListener("click", resetOfficerForm);
 $("#officerForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!isAdmin || !storage) return;
   const name = $("#officerName").value.trim();
   const role = $("#officerRole").value.trim();
   const file = $("#officerPhoto").files[0];
-  if (!file) return;
+  if (!editingOfficer && !file) return;
   const btn = $("#officerGo"); btn.disabled = true;
   try {
-    const photoUrl = await uploadFile("officers", file);
-    await addDoc(collection(db, "officers"), { name, role, photoUrl, createdAt: serverTimestamp() });
-    e.target.reset();
-    toast("Officer saved");
+    if (editingOfficer) {
+      const data = { name, role, updatedAt: serverTimestamp() };
+      if (file) { toast("Uploading photo..."); data.photoUrl = await uploadFile("officers", file); }
+      await updateDoc(doc(db, "officers", editingOfficer), data);
+      resetOfficerForm();
+      toast("Officer updated");
+    } else {
+      const photoUrl = await uploadFile("officers", file);
+      await addDoc(collection(db, "officers"), { name, role, photoUrl, createdAt: serverTimestamp() });
+      e.target.reset();
+      toast("Officer saved");
+    }
   } catch (err) {
     console.error(err);
     toast("Couldn't save officer");
   } finally { btn.disabled = false; }
 });
-
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-edit-officer]");
+  if (!b || !isAdmin) return;
+  const o = officersList.find(x => x.id === b.dataset.editOfficer); if (!o) return;
+  editingOfficer = o.id;
+  $("#officerName").value = o.name || "";
+  $("#officerRole").value = o.role || "";
+  $("#officerPhoto").value = "";
+  $("#officerPhoto").required = false;
+  $("#officerHead").textContent = "Edit officer";
+  $("#officerGo").textContent = "Save changes";
+  $("#officerCancel").hidden = false;
+  $("#officerHint").hidden = false;
+  $("#officerForm").scrollIntoView({ behavior: "smooth", block: "center" });
+});
 function fileBadge(file){
   const n = (file.name || "").toLowerCase(), t = file.type || "";
   if (t === "application/pdf" || n.endsWith(".pdf")) return "PDF";
@@ -1163,13 +1198,14 @@ if (configured) {
     onSnapshot(query(collection(db, "officers"), orderBy("createdAt", "asc")), (snap) => {
     const grid = $("#officersGrid");
     $("#officersEmpty").hidden = !snap.empty;
+    officersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     grid.innerHTML = snap.docs.map(d => {
       const item = d.data();
       return `<article class="card">
         <img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy" style="width:96px; height:96px; object-fit:cover; border-radius:50%">
         <h2 style="max-width:100%; overflow:hidden; white-space:nowrap;">${esc(item.name)}</h2>
         <span class="tag">${esc(item.role)}</span>
-        ${isAdmin ? `<div class="admin-row"><button class="mini danger" data-del-col="officers" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
+        ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(d.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
       </article>`;
     }).join("");
 
