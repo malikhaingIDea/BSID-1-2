@@ -71,3 +71,11 @@ window.BLOCKWALL = {
     { id: "general",  name: "General",            color: "#6b7c87" }
   ]
 };
+
+/* Small, isolated UI overrides for the existing noticeboard. */
+(function loadBlockwallUIFixes(){
+  var script = document.createElement("script");
+  script.src = "ui-fixes.js";
+  script.defer = true;
+  document.head.appendChild(script);
+})();
