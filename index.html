@@ -288,7 +288,7 @@ footer{padding:28px 0 90px; text-align:center; color:var(--muted); font-family:v
 @media (max-width:760px){
   .nav{flex-wrap:wrap; padding-bottom:14px}
   .tabs{order:3; width:100%}
-  .controls{top:118px}
+  .controls{top:var(--nav-h)}
   .tsquare{width:44vw; right:-60px; opacity:.85}
 }
 @media (prefers-reduced-motion:reduce){
@@ -352,14 +352,6 @@ body.admin .radmin{display:flex}
     display: none;
   }
   /* Fix top navbar alignment & clipping on laptop screens */
-  header, .topbar {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding-left: max(20px, env(safe-area-inset-left));
-    padding-right: max(20px, env(safe-area-inset-right));
-    overflow: visible;
-  }
 
   /* Only enable horizontal tab scroll on small phones, never on laptop */
   @media (max-width: 768px) {
@@ -371,20 +363,7 @@ body.admin .radmin{display:flex}
     }
   }
   /* Make top navbar and ruler border stretch full edge-to-edge on laptop */
-  header, .topbar, .navwrap {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 28px !important;
-    padding-right: 28px !important;
-    box-sizing: border-box !important;
-  }
 
-  header > *, .topbar > * {
-    max-width: 100% !important;
-    width: 100% !important;
-  }
 
 /* ---------- refresh: full-width header, roomier layout ---------- */
 :root{--nav-h:92px}
@@ -489,17 +468,31 @@ body:not(.admin) .js-pushcopy{display:none !important}
 @keyframes rise{from{opacity:0; transform:translateY(24px) scale(.97)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1} .reveal.in{animation:none}}
 
-/* ===== Officers: immersive photo cards ===== */
-#officersGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:20px}
-.ofc{position:relative; aspect-ratio:3/4; border-radius:18px; overflow:hidden; background:#2b2620; box-shadow:0 16px 32px -16px rgba(40,25,10,.65); isolation:isolate; transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s}
-.ofc img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-.ofc::after{content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to top, rgba(20,12,6,.9) 0%, rgba(20,12,6,.35) 40%, transparent 66%)}
-.ofc:hover{transform:translateY(-6px); box-shadow:0 24px 40px -16px rgba(40,25,10,.75)}
-.ofc:hover img{transform:scale(1.08)}
-.ofc-info{position:absolute; left:0; right:0; bottom:0; padding:20px 16px 16px; color:#fff; pointer-events:none; display:flex; flex-direction:column; gap:4px}
-.ofc-info h2{font-family:var(--display); font-size:1.3rem; line-height:1.15; margin:0; text-shadow:0 2px 8px rgba(0,0,0,.5); overflow-wrap:anywhere}
-.ofc-info span{font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:#f1d9a8}
-.ofc .admin-row{position:absolute; top:10px; right:10px; z-index:2; display:flex; gap:6px}
+/* ===== Officers: pinned photo board ===== */
+.of-kicker{font:500 .78rem var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:-6px 0 6px}
+#officersGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:38px 24px; padding:22px 4px 34px; align-items:start}
+.ofc{position:relative; background:#fbf8f1; padding:12px 12px 0; border-radius:3px; --tilt:0deg; transform:rotate(var(--tilt)); transition:transform .45s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; box-shadow:0 16px 26px -16px rgba(40,25,10,.65), 0 0 0 1px rgba(40,30,20,.08)}
+.ofc:nth-child(3n+1){--tilt:-1.7deg} .ofc:nth-child(3n+2){--tilt:1.3deg} .ofc:nth-child(3n){--tilt:-.5deg}
+.ofc:hover,.ofc:focus-within{transform:rotate(0deg) translateY(-8px) scale(1.025); box-shadow:0 28px 36px -18px rgba(40,25,10,.7), 0 0 0 1px rgba(40,30,20,.1); z-index:2}
+.ofc .ph{position:relative; aspect-ratio:4/5; overflow:hidden; background:#2b2620}
+.ofc .ph img{width:100%; height:100%; object-fit:cover; display:block; transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.ofc:hover .ph img{transform:scale(1.08)}
+.ofc .ph::after{content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(20,12,6,.35), transparent 40%); pointer-events:none}
+.ofc .tape{position:absolute; top:-13px; left:50%; width:88px; height:26px; margin-left:-44px; background:rgba(163,69,43,.55); transform:rotate(-3deg); clip-path:polygon(0 12%,3% 0,7% 14%,11% 0,15% 12%,85% 12%,89% 0,93% 14%,97% 0,100% 12%,100% 88%,97% 100%,93% 86%,89% 100%,85% 88%,15% 88%,11% 100%,7% 86%,3% 100%,0 88%); pointer-events:none}
+.ofc:nth-child(2n) .tape{background:rgba(79,103,125,.5); transform:rotate(2.5deg)}
+.ofc:nth-child(3n) .tape{background:rgba(35,138,98,.45); transform:rotate(-1deg)}
+.ofc .plate{padding:14px 6px 18px; text-align:center}
+.ofc h2{font-family:var(--display); font-size:1.18rem; line-height:1.2; margin:0; overflow-wrap:anywhere}
+.ofc .role{display:inline-block; margin-top:8px; font:600 .66rem var(--mono); letter-spacing:.12em; text-transform:uppercase; color:#fff; background:var(--rb,var(--maroon)); padding:4px 10px; border-radius:999px}
+.ofc.r-pres{--rb:var(--maroon)} .ofc.r-vp{--rb:var(--rust)} .ofc.r-sec{--rb:#4f677d} .ofc.r-tre{--rb:#238a62} .ofc.r-pro{--rb:#c78100} .ofc.r-aud{--rb:#6b5b95}
+.ofc.lead{grid-column:span 2}
+.ofc.lead .ph{aspect-ratio:16/11}
+.ofc.lead h2{font-size:1.5rem}
+.ofc .admin-row{position:absolute; top:18px; right:18px; z-index:3; display:flex; gap:6px}
+.ofc.reveal.in{animation:ofcDrop .75s cubic-bezier(.2,.9,.3,1.15) var(--d,0ms) backwards}
+@keyframes ofcDrop{from{opacity:0; transform:translateY(-34px) rotate(calc(var(--tilt) + 9deg)) scale(1.07)} to{opacity:1; transform:rotate(var(--tilt))}}
+@media (max-width:640px){#officersGrid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 14px} .ofc{padding:8px 8px 0} .ofc h2{font-size:.98rem} .ofc.lead h2{font-size:1.2rem} .ofc .role{font-size:.6rem; padding:3px 8px}}
+@media (prefers-reduced-motion:reduce){.ofc.reveal.in{animation:none}}
 
 /* ===== Gallery: masonry ===== */
 #galleryGrid{display:block !important; column-width:240px; column-gap:16px}
@@ -747,8 +740,8 @@ body.arranging .collage{background-image:linear-gradient(rgba(255,255,255,.18) 1
 .ci:hover .ci-by,.ci.sel .ci-by{opacity:1}
 .ci-play{position:absolute; left:calc(var(--u) * 16px); top:calc(var(--u) * 16px); font:600 calc(var(--u) * 10px) var(--mono); color:#fff; background:rgba(163,69,43,.85); padding:calc(var(--u) * 3px) calc(var(--u) * 7px); border-radius:99px; pointer-events:none; letter-spacing:.06em; text-transform:uppercase}
 .ci.sound .ci-play{background:rgba(35,138,98,.9)}
-.ci-note{position:relative; background:var(--nc); padding:calc(var(--u) * 20px) calc(var(--u) * 16px) calc(var(--u) * 26px); min-height:calc(var(--w) * var(--u) * .8px); clip-path:polygon(0 0,100% 0,100% 92%,92% 100%,0 100%)}
-.ci-note::after{content:""; position:absolute; right:0; bottom:0; width:8%; height:8%; background:linear-gradient(135deg, rgba(0,0,0,.18), rgba(0,0,0,.05))}
+.ci > .ci-note{position:relative; background:var(--nc); padding:calc(var(--u) * 20px) calc(var(--u) * 16px) calc(var(--u) * 26px); min-height:calc(var(--w) * var(--u) * .8px); clip-path:polygon(0 0,100% 0,100% 92%,92% 100%,0 100%)}
+.ci > .ci-note::after{content:""; position:absolute; right:0; bottom:0; width:8%; height:8%; background:linear-gradient(135deg, rgba(0,0,0,.18), rgba(0,0,0,.05))}
 .ci-note p{margin:0; font-family:"Fraunces", Georgia, serif; font-size:calc(var(--u) * 17px); line-height:1.3; color:#2c3440; white-space:pre-wrap; overflow-wrap:anywhere}
 .ci-note .ci-by{top:auto; bottom:calc(var(--u) * 6px); right:calc(var(--u) * 10px); background:transparent; color:rgba(44,52,64,.65); opacity:1}
 .ci-stk svg{display:block; width:100%; height:auto; overflow:visible}
@@ -811,6 +804,79 @@ dialog[open]{animation:dlgIn .3s cubic-bezier(.2,.9,.3,1.15)}
   .tabpanel:not([hidden]) .section-title::after,.cal-top::after,.sumrow i{animation:none}
   .cgrid .cday,.lchip,.ci.drop,.ci.gone,.ci.settle > :first-child,.ci.drop .dec-pin{animation:none!important}
   .compass circle{animation:none; stroke-dashoffset:0}
+}
+
+/* ===== gallery: remove button on every item you own ===== */
+.ci-x{display:none; position:absolute; top:-13px; right:-13px; z-index:6; width:28px; height:28px; border-radius:50%; border:2px solid #fff; background:#d23b3b; color:#fff; font-size:.85rem; line-height:1; cursor:pointer; place-items:center; box-shadow:0 4px 10px -3px rgba(0,0,0,.5)}
+body.arranging .ci-x{display:grid}
+.ci-x:hover{background:#a82727}
+
+/* ===== threads inbox ===== */
+.th-back{border:0; background:transparent; font-size:2rem; line-height:1; cursor:pointer; padding:0 8px 0 0}
+.chat .chat-head b{margin-right:auto}
+.th-row{display:block; width:100%; text-align:left; border:1px solid var(--line); background:rgba(255,255,255,.7); border-radius:12px; padding:10px 12px; cursor:pointer; transition:transform .15s, box-shadow .15s, border-color .15s}
+.th-row:hover{transform:translateY(-2px); box-shadow:0 8px 16px -10px rgba(40,25,10,.5); border-color:var(--accent)}
+.th-row.pin{border-color:var(--accent); background:var(--accent-soft)}
+.th-row.unread{border-left:4px solid #d23b3b}
+.th-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.85rem}
+.th-top .cm-t{margin-left:auto}
+.th-prev{margin:4px 0 6px; font-size:.9rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere}
+.th-meta{display:flex; gap:12px; flex-wrap:wrap; font-size:.75rem; color:var(--muted)}
+.th-new{background:#d23b3b; color:#fff; border-radius:999px; padding:0 8px; font-weight:700}
+.cm.op{border-width:1.5px; background:#fff}
+.th-sep{font:600 .7rem var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); text-align:center; margin:6px 0}
+.cm.reply{margin-left:0; border-left:3px solid var(--line)}
+.qt{display:block; width:100%; text-align:left; border:0; border-left:3px solid var(--accent); background:rgba(0,0,0,.04); border-radius:4px; padding:3px 8px; margin:4px 0; font-size:.76rem; color:var(--muted); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cm.flash{animation:cmFlash 1.2s ease-out}
+@keyframes cmFlash{0%,40%{background:var(--accent-soft); box-shadow:0 0 0 3px var(--accent)} 100%{}}
+.th-pill{position:absolute; left:50%; transform:translateX(-50%); bottom:150px; z-index:3; border:0; background:var(--ink); color:var(--paper); border-radius:999px; padding:7px 14px; font-size:.8rem; cursor:pointer; box-shadow:0 8px 16px -8px rgba(0,0,0,.6)}
+
+/* ===== phones: smaller, tighter, nothing overlapping ===== */
+@media (max-width:760px){
+  html{font-size:15px}
+  .wrap{padding:0 12px}
+  .nav{padding:8px 12px 12px; gap:6px 8px; align-items:center}
+  .brand{font-size:1.1rem; gap:8px}
+  .brand .logo{width:34px; height:34px; border-width:2px}
+  .nav .admin-btn{padding:6px 10px; font-size:.66rem; letter-spacing:.06em; margin:0}
+  #signBtn{margin-left:auto !important; margin-right:6px !important}
+  .tabs{order:3; width:100%; flex:none; gap:4px; justify-content:flex-start; overflow-x:auto}
+  .tabs button{padding:6px 10px; font-size:.68rem; letter-spacing:.05em}
+  .pres{order:2; padding:4px 8px; margin:0 4px 0 auto; font-size:.7rem}
+  .pres + #signBtn{margin-left:0 !important}
+  .hero{min-height:auto; padding:22px 0 34px; gap:10px}
+  .eyebrow{font-size:.66rem; padding:5px 12px 5px 7px; text-align:left}
+  .lens{width:128px; border-width:6px; margin:2px 0}
+  .hero h1{font-size:2.5rem}
+  .dim{width:min(300px,80vw); font-size:.68rem}
+  .hero .sub{font-size:.95rem}
+  .cta .btn{padding:10px 18px; font-size:.74rem}
+  .live{font-size:.62rem; padding:4px 10px}
+  .tsquare{width:30vw; right:-34px; bottom:-10px; opacity:.45}
+  .halftone{width:130px; height:130px}
+  .section-title{font-size:.78rem}
+  .card{padding:14px}
+  .btn{padding:9px 14px}
+  .fab{right:12px !important; bottom:64px !important; padding:10px 14px !important; font-size:.8rem !important}
+  .chat-fab{left:auto; right:12px; bottom:14px; padding:9px 12px; font-size:.8rem}
+  #swatchDock{left:12px !important; bottom:14px !important; max-width:calc(100vw - 150px) !important}
+  #toggleSwatchBtn{padding:8px 10px !important; font-size:.66rem !important}
+  .pbar{bottom:62px; padding:8px 10px}
+  .chat{width:100vw}
+  #moodboardBanner{width:min(330px,calc(100vw - 24px)) !important}
+}
+@media (max-width:380px){ html{font-size:14px} .brand{font-size:1rem} }
+
+/* ===== never wider than the screen (this made phones zoom out and scroll sideways) ===== */
+html,body{overflow-x:clip; max-width:100%}
+.construct{overflow:hidden}
+.construct svg{width:100%; max-width:760px}
+
+@media (max-width:760px){
+  .legend-bar{gap:6px}
+  .lchip{padding:4px 8px !important; font-size:.74rem !important; gap:5px !important}
+  .lchip i{font-size:.8rem}
+  .cal-top .mini,.cal-nav .mini{padding:5px 10px}
 }
 </style>
 <script src="config.js"></script>
@@ -948,6 +1014,7 @@ dialog[open]{animation:dlgIn .3s cubic-bezier(.2,.9,.3,1.15)}
 
 <section class="tabpanel" data-panel="officers" hidden>
   <h2 class="section-title">Officers</h2>
+  <p class="of-kicker">The people behind BSID 1-2 · S.Y. 2026–2027</p>
   <form class="admin-panel" id="officerForm">
     <h3 id="officerHead">Add officer</h3>
     <input class="field" type="text" id="officerName" placeholder="Full name" required>
@@ -1079,17 +1146,18 @@ dialog[open]{animation:dlgIn .3s cubic-bezier(.2,.9,.3,1.15)}
 <button class="fab" id="fab" type="button">+ New announcement</button>
 <div class="toast" id="toast" role="status"></div>
 
-<button class="chat-fab" id="chatFab" type="button" aria-label="Open class comments">💬 <span>Comments</span><i id="chatDot" hidden></i></button>
+<button class="chat-fab" id="chatFab" type="button" aria-label="Open class threads">💬 <span>Threads</span><i id="chatDot" hidden></i></button>
 <div id="chatBack"></div>
-<aside class="chat" id="chat" aria-label="Class comments">
-  <div class="chat-head"><b>Class comments</b><button type="button" id="chatClose" aria-label="Close comments">✕</button></div>
+<aside class="chat" id="chat" aria-label="Class threads">
+  <div class="chat-head"><button type="button" id="thBack" class="th-back" hidden aria-label="Back to all threads">‹</button><b id="thTitle">Class threads</b><button type="button" id="chatClose" aria-label="Close">✕</button></div>
   <div class="chat-list" id="chatList"></div>
+  <button type="button" class="th-pill" id="thPill" hidden>↓ New replies</button>
   <form class="chat-form" id="chatForm" autocomplete="off">
     <div id="chatReplyTo" hidden><span></span><button type="button" id="chatCancelReply" aria-label="Cancel reply">✕</button></div>
     <select class="field" id="chatName" aria-label="Your name"><option value="">Your name</option></select>
     <div class="chat-row">
-      <textarea class="field" id="chatText" maxlength="500" rows="2" placeholder="Drop a thought..."></textarea>
-      <button class="btn primary" type="submit" id="chatSend">Send</button>
+      <textarea class="field" id="chatText" maxlength="500" rows="2" placeholder="Start a new thread..."></textarea>
+      <button class="btn primary" type="submit" id="chatSend">Post</button>
     </div>
   </form>
 </aside>
@@ -1099,7 +1167,7 @@ dialog[open]{animation:dlgIn .3s cubic-bezier(.2,.9,.3,1.15)}
 <dialog id="loginDlg">
   <form class="dlg" id="loginForm" method="dialog" novalidate>
     <h3>P.R.O. login</h3>
-    <p class="note" style="margin-top:0">Each admin has <b>their own</b> account and password. Tap your account, then type <b>your</b> password.</p>
+    <p class="note" style="margin-top:0">The 3 main admins each have <b>their own</b> account and password. Other officers tap <b>Officers</b> and type the officers password. Tap your account, then type its password.</p>
     <div class="admin-picks" id="adminPicks" role="group" aria-label="Choose your admin account"></div>
     <label for="email">Email</label>
     <input class="field" id="email" type="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
@@ -1524,9 +1592,13 @@ enableIndexedDbPersistence(db).catch(() => {});
     curUser = user; isAdmin = false; member = null;
     if (user){
       try { isAdmin = (await getDoc(doc(db, "admins", user.uid))).exists(); } catch {}
-      const adminList = (Array.isArray(CFG.adminEmails) ? CFG.adminEmails : []).map((e) => String(e).trim().toLowerCase());
-      if (!isAdmin && adminList.includes(String(user.email || "").toLowerCase())) isAdmin = true;
       if (!isAdmin){
+        const em = String(user.email || "").toLowerCase();
+        const staff = [...(Array.isArray(CFG.adminEmails) ? CFG.adminEmails : []), CFG.officerEmail || ""].map((e) => String(e).trim().toLowerCase()).filter(Boolean);
+        if (staff.includes(em)){
+          toast("This P.R.O./officer account isn't on the admin list yet. Add its UID to the admins collection in Firestore.");
+          signOut(auth); return;
+        }
         // classmates can use any personal email; the class-list name claim is what grants access
         try { const m = await getDoc(doc(db, "members", user.uid)); member = m.exists() ? m.data() : null; } catch {}
       }
@@ -1578,7 +1650,30 @@ $("#resourceType").addEventListener("change", (e) => {
   $("#resLinkBox").hidden = isFile;
 });
 
-let editingOfficer = null, officersList = [];
+let editingOfficer = null, officersList = [], officerDocs = [];
+const roleClass = (r) => { r = String(r || "").toLowerCase();
+  if (/vice|\bvp\b/.test(r)) return "r-vp";
+  if (/president|chair|head/.test(r)) return "r-pres";
+  if (/secretar/.test(r)) return "r-sec";
+  if (/treasur/.test(r)) return "r-tre";
+  if (/p\.?r\.?o|public relation|information/.test(r)) return "r-pro";
+  if (/audit|represent|muse|escort/.test(r)) return "r-aud";
+  return ""; };
+function renderOfficers(){
+  const grid = $("#officersGrid"); if (!grid) return;
+  $("#officersEmpty").hidden = officerDocs.length > 0;
+  grid.innerHTML = officerDocs.map((item, i) => {
+    const rc = roleClass(item.role);
+    return `<article class="ofc ${rc} ${rc === "r-pres" ? "lead" : ""} reveal" style="--d:${Math.min(i, 8) * 80}ms">
+      <span class="tape"></span>
+      <div class="ph"><img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy"></div>
+      <div class="plate"><h2>${esc(item.name)}</h2><span class="role">${esc(item.role)}</span></div>
+      ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(item.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
+    </article>`;
+  }).join("");
+  reveal(grid);
+}
+window.addEventListener("blockwall-auth", renderOfficers);
 function resetOfficerForm(){
   editingOfficer = null;
   $("#officerForm").reset();
@@ -1690,18 +1785,9 @@ document.addEventListener("click", async (e) => {
 
 if (configured) {
     onSnapshot(query(collection(db, "officers"), orderBy("createdAt", "asc")), (snap) => {
-    const grid = $("#officersGrid");
-    $("#officersEmpty").hidden = !snap.empty;
-    officersList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    grid.innerHTML = snap.docs.map((d, i) => {
-      const item = d.data();
-      return `<article class="ofc reveal" style="--d:${Math.min(i, 8) * 70}ms">
-        <img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy">
-        <div class="ofc-info"><h2>${esc(item.name)}</h2><span>${esc(item.role)}</span></div>
-        ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(d.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(d.id)}">Delete</button></div>` : ""}
-      </article>`;
-    }).join("");
-    reveal(grid);
+    officerDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    officersList = officerDocs;
+    renderOfficers();
   });
 
      let openFolder = null;
@@ -2201,16 +2287,18 @@ if (true) {
 
 /* ---------- login / logout (each admin has their OWN Firebase account + password) ---------- */
 const ADMIN_EMAILS = (Array.isArray(CFG.adminEmails) ? CFG.adminEmails : []).map((e) => String(e).trim().toLowerCase()).filter(Boolean);
+const OFFICER_EMAIL = String(CFG.officerEmail || "").trim().toLowerCase();
 const maskEmail = (e) => { const [u, d] = e.split("@"); return (u.length <= 3 ? u[0] + "…" : u.slice(0, 3) + "…" + u.slice(-1)) + "@" + d; };
 function paintAdminPicks(){
   const box = $("#adminPicks"); if (!box) return;
   const cur = $("#email").value.trim().toLowerCase();
-  box.innerHTML = ADMIN_EMAILS.map((e, i) => `<button type="button" class="apick" data-ae="${i}" aria-pressed="${cur === e}"><i>${i + 1}</i>${esc(maskEmail(e))}</button>`).join("");
-  box.hidden = !ADMIN_EMAILS.length;
+  box.innerHTML = ADMIN_EMAILS.map((e, i) => `<button type="button" class="apick" data-ae="${i}" aria-pressed="${cur === e}"><i>${i + 1}</i>${esc(maskEmail(e))}</button>`).join("")
+    + (OFFICER_EMAIL ? `<button type="button" class="apick officer" data-ae="off" aria-pressed="${cur === OFFICER_EMAIL}"><i>★</i>Officers (shared account)</button>` : "");
+  box.hidden = !ADMIN_EMAILS.length && !OFFICER_EMAIL;
 }
 $("#adminPicks").addEventListener("click", (e) => {
   const b = e.target.closest("[data-ae]"); if (!b) return;
-  $("#email").value = ADMIN_EMAILS[Number(b.dataset.ae)] || "";
+  $("#email").value = b.dataset.ae === "off" ? OFFICER_EMAIL : (ADMIN_EMAILS[Number(b.dataset.ae)] || "");
   $("#password").value = "";                       // never reuse another admin's password
   $("#loginErr").textContent = ""; $("#loginOk").textContent = "";
   paintAdminPicks(); $("#password").focus();
@@ -2263,7 +2351,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
   }catch(err){
     console.error(err);
     $("#loginErr").textContent = bad.includes(err.code)
-      ? `That password isn't right for ${email ? maskEmail(email) : "this email"}. Each admin has a different password, so make sure you tapped YOUR account. Still stuck? Tap "Forgot password?" to set a new one.`
+      ? `That password isn't right for ${email ? maskEmail(email) : "this email"}. Each main admin has a different password, and the Officers account has its own, so make sure you tapped the right account. Still stuck? Tap "Forgot password?" to set a new one.`
       : err.code === "auth/too-many-requests" ? "Too many attempts, so Firebase paused this account for a few minutes. Wait, or tap \"Forgot password?\" to reset it."
       : err.code === "auth/user-disabled" ? "This admin account was disabled in Firebase. Re-enable it under Authentication, Users."
       : err.code === "auth/unauthorized-domain" ? "This website address isn't approved in Firebase yet. Add it under Authentication, Settings, Authorized domains."
@@ -2595,73 +2683,129 @@ if (configured) {
     sel.value = cur;
   }
 
-  /* ----- comments ----- */
+  /* ----- threads inbox: every post is a thread; replies stay inside it, in order ----- */
   const R = [["heart", "❤️"], ["haha", "😂"], ["cry", "😢"]];
-  const SEEN = "blockwall-chatseen";
-  let cList = [], cLimit = 150, replyTo = null, cUnsub = null, lastSend = 0;
+  const TH_KEY = "blockwall-thseen", TH_BASE = "blockwall-thbase";
+  let cList = [], cLimit = 300, cUnsub = null, lastSend = 0, openThread = null, quote = null, lastReplyCount = 0, stick = false;
   const chat = $("#chat");
-  const newestC = () => cList.length ? Math.max(...cList.map((c) => c.createdAt ? toDate(c.createdAt).getTime() : 0)) : 0;
+  const msOf = (c) => c.createdAt ? toDate(c.createdAt).getTime() : Date.now();
+  let thSeen = {}; try { thSeen = JSON.parse(localStorage.getItem(TH_KEY) || "{}") || {}; } catch {}
+  let thBase = Date.now(); try { const b = localStorage.getItem(TH_BASE); if (b) thBase = Number(b); else localStorage.setItem(TH_BASE, String(thBase)); } catch {}
+  const saveSeen = () => { try { localStorage.setItem(TH_KEY, JSON.stringify(thSeen)); } catch {} };
 
-  function updateDot(){
-    let seen = null; try { seen = localStorage.getItem(SEEN); } catch {}
-    if (seen === null){ if (cList.length){ try { localStorage.setItem(SEEN, String(newestC())); } catch {} } $("#chatDot").hidden = true; return; }
-    $("#chatDot").hidden = chat.classList.contains("open") || newestC() <= Number(seen);
+  function threads(){
+    const kids = {};
+    cList.filter((c) => c.parentId).forEach((c) => { (kids[c.parentId] = kids[c.parentId] || []).push(c); });
+    Object.values(kids).forEach((a) => a.sort((x, y) => msOf(x) - msOf(y)));
+    return cList.filter((c) => !c.parentId).map((t) => { const r = kids[t.id] || []; return { t, r, last: Math.max(msOf(t), ...r.map(msOf)) }; });
   }
-  function commentHTML(c, isReply){
-    const t = toDate(c.createdAt);
-    const rx = R.map(([k, e]) => {
-      const arr = c["r_" + k] || [];
-      return `<button type="button" class="rx-btn ${arr.includes(DEV) ? "on" : ""}" data-react="${k}" data-cid="${esc(c.id)}">${e}${arr.length ? " " + arr.length : ""}</button>`;
+  const unreadOf = (th) => { const seen = thSeen[th.t.id] || thBase; return [th.t, ...th.r].filter((x) => msOf(x) > seen && x.dev !== DEV).length; };
+  function updateDot(){
+    const open = chat.classList.contains("open");
+    const n = threads().reduce((a, th) => a + ((open && openThread === th.t.id) ? 0 : unreadOf(th)), 0);
+    $("#chatDot").hidden = !n;
+  }
+  const rxLine = (c) => R.map(([k, e]) => { const n = (c["r_" + k] || []).length; return n ? e + " " + n : ""; }).filter(Boolean).join("  ");
+  function rxButtons(c){
+    return R.map(([k, e]) => { const arr = c["r_" + k] || []; return `<button type="button" class="rx-btn ${arr.includes(DEV) ? "on" : ""}" data-react="${k}" data-cid="${esc(c.id)}">${e}${arr.length ? " " + arr.length : ""}</button>`; }).join("");
+  }
+  const whoHTML = (c) => `<b>${esc(c.name || "Someone")}</b>${c.admin ? '<span class="pmark">P.R.O.</span>' : ""}<span class="cm-t">${esc(ago(toDate(c.createdAt)) || fmt.format(toDate(c.createdAt)))}</span>`;
+
+  function inboxHTML(all){
+    const rows = all.sort((a, b) => (b.t.pinned ? 1 : 0) - (a.t.pinned ? 1 : 0) || b.last - a.last).map((th) => {
+      const un = unreadOf(th), n = th.r.length, rx = rxLine(th.t);
+      return `<button type="button" class="th-row ${un ? "unread" : ""} ${th.t.pinned ? "pin" : ""}" data-open="${esc(th.t.id)}">
+        <div class="th-top">${th.t.pinned ? "📌 " : ""}<b>${esc(th.t.name || "Someone")}</b>${th.t.admin ? '<span class="pmark">P.R.O.</span>' : ""}<span class="cm-t">${esc(ago(new Date(th.last)) || fmt.format(new Date(th.last)))}</span></div>
+        <p class="th-prev">${esc(th.t.text || "")}</p>
+        <div class="th-meta"><span>💬 ${n} ${n === 1 ? "reply" : "replies"}</span>${rx ? `<span>${esc(rx)}</span>` : ""}${un ? `<span class="th-new">${un} new</span>` : ""}</div>
+      </button>`;
     }).join("");
-    return `<div class="cm ${isReply ? "reply" : ""} ${c.admin ? "pro" : ""}">
-      <div class="cm-h"><b>${esc(c.name || "Someone")}</b>${c.admin ? '<span class="pmark">P.R.O.</span>' : ""}<span class="cm-t">${esc(ago(t) || fmt.format(t))}</span>${isAdmin ? `<button type="button" class="cm-x" data-cdel="${esc(c.id)}">Delete</button>` : ""}</div>
-      <p>${linkify(esc(c.text || ""))}</p>
-      <div class="cm-a">${rx}${isReply ? "" : `<button type="button" class="rx-btn" data-creply="${esc(c.id)}" data-cname="${esc(c.name || "")}">Reply</button>`}</div>
+    return (rows || '<p class="note">No threads yet. Start one below.</p>') + (cList.length >= cLimit ? '<button type="button" class="btn" id="chatMore">Load older threads</button>' : "");
+  }
+  function opHTML(t){
+    return `<div class="cm op ${t.admin ? "pro" : ""}">
+      <div class="cm-h">${whoHTML(t)}${isAdmin ? `<button type="button" class="cm-x" data-pin="${esc(t.id)}">${t.pinned ? "Unpin" : "Pin"}</button><button type="button" class="cm-x" data-cdel="${esc(t.id)}" data-op="1">Delete</button>` : ""}</div>
+      <p>${linkify(esc(t.text || ""))}</p>
+      <div class="cm-a">${rxButtons(t)}</div>
     </div>`;
+  }
+  function replyHTML(c){
+    return `<div class="cm reply ${c.admin ? "pro" : ""}" id="r-${esc(c.id)}">
+      <div class="cm-h">${whoHTML(c)}${isAdmin ? `<button type="button" class="cm-x" data-cdel="${esc(c.id)}">Delete</button>` : ""}</div>
+      ${c.replyToId ? `<button type="button" class="qt" data-jump="${esc(c.replyToId)}">↪ <b>${esc(c.replyToName || "")}</b> ${esc(c.replyToText || "")}</button>` : ""}
+      <p>${linkify(esc(c.text || ""))}</p>
+      <div class="cm-a">${rxButtons(c)}<button type="button" class="rx-btn" data-qreply="${esc(c.id)}">Reply</button></div>
+    </div>`;
+  }
+  function paintHead(){
+    $("#thBack").hidden = !openThread;
+    $("#thTitle").textContent = openThread ? "Thread" : "Class threads";
+    $("#chatText").placeholder = !meName() ? "Sign in to join the conversation..." : openThread ? (quote ? "Reply to " + quote.name + "..." : "Reply to this thread...") : "Start a new thread...";
+    $("#chatSend").textContent = openThread ? "Reply" : "Post";
+    $("#chatReplyTo").hidden = !(openThread && quote);
+    if (openThread && quote) $("#chatReplyTo span").textContent = "Replying to " + quote.name;
   }
   function renderChat(){
     const list = $("#chatList"); if (!list) return;
+    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
     const keep = list.scrollTop;
-    const tops = cList.filter((c) => !c.parentId);
-    const kids = {};
-    cList.filter((c) => c.parentId).sort((a, b) => toDate(a.createdAt) - toDate(b.createdAt)).forEach((c) => { (kids[c.parentId] = kids[c.parentId] || []).push(c); });
-    list.innerHTML = tops.length
-      ? tops.map((c) => `<div class="cm-thread">${commentHTML(c, false)}${(kids[c.id] || []).map((r) => commentHTML(r, true)).join("")}</div>`).join("") +
-        (cList.length >= cLimit ? '<button type="button" class="btn" id="chatMore">Load older comments</button>' : "")
-      : '<p class="note">No comments yet. Be the first to drop a thought.</p>';
-    list.scrollTop = keep;
-    $("#chatText").placeholder = meName() ? "Drop a thought..." : "Sign in to join the conversation...";
+    const all = threads();
+    paintHead();
+    if (!openThread){
+      list.innerHTML = inboxHTML(all); list.scrollTop = keep; $("#thPill").hidden = true;
+    } else {
+      const th = all.find((x) => x.t.id === openThread);
+      if (!th){ list.innerHTML = '<p class="note">This thread was removed.</p>'; }
+      else {
+        const added = th.r.length - lastReplyCount;
+        list.innerHTML = opHTML(th.t) + `<div class="th-sep">${th.r.length} ${th.r.length === 1 ? "reply" : "replies"}</div>` + th.r.map(replyHTML).join("");
+        if (stick || nearBottom){ list.scrollTop = list.scrollHeight; $("#thPill").hidden = true; }
+        else { list.scrollTop = keep; if (added > 0) $("#thPill").hidden = false; }
+        stick = false; lastReplyCount = th.r.length;
+        if (chat.classList.contains("open")){ thSeen[th.t.id] = Math.max(thSeen[th.t.id] || 0, th.last); saveSeen(); }
+      }
+    }
+    updateDot();
   }
   function subscribeChat(){
     if (cUnsub) cUnsub();
     cUnsub = onSnapshot(query(collection(db, "comments"), orderBy("createdAt", "desc"), limit(cLimit)), (snap) => {
       cList = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
-      renderChat(); updateDot();
-    }, (err) => { console.error(err); $("#chatList").innerHTML = '<p class="note">Couldn’t load comments. Check the Firestore rules.</p>'; });
+      renderChat();
+    }, (err) => { console.error(err); $("#chatList").innerHTML = '<p class="note">Couldn’t load the threads. Check the Firestore rules.</p>'; });
   }
-  function setReply(id, name){
-    replyTo = id || null;
-    $("#chatReplyTo").hidden = !replyTo;
-    if (replyTo) $("#chatReplyTo span").textContent = "Replying to " + (name || "a comment");
-  }
+  function showThread(id){ openThread = id; quote = null; stick = true; lastReplyCount = (threads().find((x) => x.t.id === id) || { r: [] }).r.length; renderChat(); }
   function openChat(){
-    fillNames($("#chatName"));
     chat.classList.add("open"); document.body.classList.add("chat-open"); chat.removeAttribute("aria-hidden");
-    try { localStorage.setItem(SEEN, String(newestC())); } catch {}
-    updateDot();
+    renderChat();
   }
-  function closeChat(){ chat.classList.remove("open"); document.body.classList.remove("chat-open"); chat.setAttribute("aria-hidden", "true"); }
+  function closeChat(){ chat.classList.remove("open"); document.body.classList.remove("chat-open"); chat.setAttribute("aria-hidden", "true"); updateDot(); }
   $("#chatFab").addEventListener("click", openChat);
   $("#chatClose").addEventListener("click", closeChat);
   $("#chatBack").addEventListener("click", closeChat);
+  $("#thBack").addEventListener("click", () => { openThread = null; quote = null; renderChat(); $("#chatList").scrollTop = 0; });
+  $("#thPill").addEventListener("click", () => { const l = $("#chatList"); l.scrollTop = l.scrollHeight; $("#thPill").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.classList.contains("open")) closeChat(); });
-  $("#chatCancelReply").addEventListener("click", () => setReply(null));
+  $("#chatCancelReply").addEventListener("click", () => { quote = null; renderChat(); });
   $("#chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 700){ e.preventDefault(); $("#chatForm").requestSubmit(); } });
 
   chat.addEventListener("click", async (e) => {
-    if (e.target.closest("#chatMore")){ cLimit += 150; subscribeChat(); return; }
-    const rp = e.target.closest("[data-creply]");
-    if (rp){ setReply(rp.dataset.creply, rp.dataset.cname); $("#chatText").focus(); return; }
+    if (e.target.closest("#chatMore")){ cLimit += 300; subscribeChat(); return; }
+    const op = e.target.closest("[data-open]");
+    if (op){ showThread(op.dataset.open); return; }
+    const qr = e.target.closest("[data-qreply]");
+    if (qr){
+      const c = cList.find((x) => x.id === qr.dataset.qreply); if (!c) return;
+      quote = { id: c.id, name: c.name || "", text: String(c.text || "").slice(0, 80) };
+      paintHead(); $("#chatText").focus(); return;
+    }
+    const jp = e.target.closest("[data-jump]");
+    if (jp){
+      const el = document.getElementById("r-" + jp.dataset.jump);
+      if (el){ el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+      else toast("That message is further up or was removed");
+      return;
+    }
     const rc = e.target.closest("[data-react]");
     if (rc){
       if (!meName()) return needSignIn();
@@ -2671,14 +2815,22 @@ if (configured) {
       catch (err) { console.error(err); toast("Couldn't react. Try again"); }
       return;
     }
+    const pn = e.target.closest("[data-pin]");
+    if (pn && isAdmin){
+      const c = cList.find((x) => x.id === pn.dataset.pin); if (!c) return;
+      try { await updateDoc(doc(db, "comments", c.id), { pinned: !c.pinned }); } catch (err) { console.error(err); toast("Couldn't pin. Check the Firestore rules."); }
+      return;
+    }
     const dl = e.target.closest("[data-cdel]");
     if (dl && isAdmin){
-      if (!confirm("Delete this comment and its replies?")) return;
+      const isOp = !!dl.dataset.op;
+      if (!confirm(isOp ? "Delete this whole thread and its replies?" : "Delete this reply?")) return;
       try {
         const batch = writeBatch(db);
         batch.delete(doc(db, "comments", dl.dataset.cdel));
-        cList.filter((c) => c.parentId === dl.dataset.cdel).forEach((c) => batch.delete(doc(db, "comments", c.id)));
-        await batch.commit(); toast("Comment removed");
+        if (isOp) cList.filter((c) => c.parentId === dl.dataset.cdel).forEach((c) => batch.delete(doc(db, "comments", c.id)));
+        await batch.commit(); toast("Removed");
+        if (isOp){ openThread = null; renderChat(); }
       } catch (err) { console.error(err); toast("Couldn't delete. Check the Firestore rules."); }
     }
   });
@@ -2687,13 +2839,15 @@ if (configured) {
     const text = $("#chatText").value.trim(); if (!text) return;
     const name = meName();
     if (!name) return needSignIn();
-    if (Date.now() - lastSend < 3000) return toast("Slow down a little");
+    if (Date.now() - lastSend < 2000) return toast("Slow down a little");
     lastSend = Date.now();
+    const data = { text, name, admin: !!isAdmin, parentId: openThread || null, dev: DEV, r_heart: [], r_haha: [], r_cry: [], createdAt: serverTimestamp() };
+    if (openThread && quote){ data.replyToId = quote.id; data.replyToName = quote.name; data.replyToText = quote.text; }
     try {
-      await addDoc(collection(db, "comments"), { text, name, admin: !!isAdmin, parentId: replyTo || null, dev: DEV, r_heart: [], r_haha: [], r_cry: [], createdAt: serverTimestamp() });
-      if (!isAdmin) { try { localStorage.setItem("blockwall-me", name); } catch {} }
-      $("#chatText").value = ""; setReply(null);
-      $("#chatList").scrollTop = 0;
+      const ref = await addDoc(collection(db, "comments"), data);
+      $("#chatText").value = ""; quote = null;
+      if (openThread) { stick = true; renderChat(); }
+      else showThread(ref.id);
     } catch (err) { console.error(err); toast("Couldn't send. Check your connection and the Firestore rules."); }
   });
   subscribeChat();
@@ -3020,7 +3174,7 @@ function renderCal(){
   const anim = calFirst ? "first" : calDir > 0 ? "slide-next" : calDir < 0 ? "slide-prev" : "";
   const freshDay = calSel !== calLastSel; calLastSel = calSel;
   host.innerHTML = `<div class="cal-sheet ${calPaint ? "painting" : ""} ${anim}">
-    <header class="cal-top">
+    <div class="cal-top">
       <div class="cal-title">
         <span class="cal-kicker">Sheet A-${pad(m + 1)} · Scale 1 day = 1 cell</span>
         <h2><span>${esc(new Intl.DateTimeFormat(undefined, { month: "long" }).format(calMonth))}</span> <small>${y}</small></h2>
@@ -3030,7 +3184,7 @@ function renderCal(){
         <button class="mini" type="button" data-act="caltoday">Today</button>
         <button class="mini" type="button" data-act="calnext" aria-label="Next month">›</button>
       </div>
-    </header>
+    </div>
     <div class="legend-bar" role="group" aria-label="Calendar legends">${chips}</div>
     ${tools}
     <div class="cgrid ${anim}" id="calGrid">${cells}</div>
@@ -3288,7 +3442,7 @@ function itemInner(it){
   else if (k === "video") body = `<div class="ci-frame"><video src="${esc(it.videoUrl)}" muted loop playsinline preload="metadata"></video><span class="ci-play" aria-hidden="true">▶ clip · tap for sound</span>${it.caption ? `<span class="ci-cap">${esc(it.caption)}</span>` : ""}${by}</div>${decorHTML(it.frame || "tape")}`;
   else if (k === "note") body = `<div class="ci-note" style="--nc:${esc(it.color || NOTE_COLORS[0])}"><p>${esc(it.text || "")}</p>${by}</div><span class="dec dec-tape"></span>`;
   else body = `<div class="ci-stk" role="img" aria-label="${esc(STICKER_NAMES[it.kind] || "Sticker")}">${STICKERS[it.kind] || STICKERS.star}</div>`;
-  return body + `<span class="h-rot" data-h="rot" title="Drag to rotate"></span><span class="h-size" data-h="size" title="Drag to resize"></span>
+  return body + (own ? `<button type="button" class="ci-x" data-ci="del" title="Remove this" aria-label="Remove this">✕</button>` : "") + `<span class="h-rot" data-h="rot" title="Drag to rotate"></span><span class="h-size" data-h="size" title="Drag to resize"></span>
     <div class="ci-bar"><button type="button" data-ci="front" title="Bring to front">⬆</button><button type="button" data-ci="back" title="Send to back">⬇</button><button type="button" data-ci="level" title="Straighten">⟲</button>${own && k !== "sticker" ? `<button type="button" data-ci="edit" title="Edit">✎</button>` : ""}${own ? `<button type="button" data-ci="del" title="Delete" class="danger">🗑</button>` : ""}</div>`;
 }
 function applyPos(el, p){
@@ -3460,7 +3614,7 @@ cBoard.addEventListener("pointerdown", (e) => {
   if (!arranging || e.button > 0) return;
   const el = e.target.closest(".ci");
   if (!el){ selectItem(null); return; }
-  if (e.target.closest(".ci-bar")) return;
+  if (e.target.closest(".ci-bar, .ci-x")) return;
   e.preventDefault();
   selectItem(el.dataset.id);
   const hEl = e.target.closest("[data-h]"), mode = hEl ? hEl.dataset.h : "move";
@@ -3494,6 +3648,7 @@ cBoard.addEventListener("keydown", (e) => {
   const el = e.target.closest(".ci"); if (!el) return;
   const step = e.shiftKey ? 40 : 10, p = { ...el._pos };
   const k = e.key;
+  if (k === "Delete" || k === "Backspace"){ e.preventDefault(); const b = el.querySelector('[data-ci="del"]'); if (b) b.click(); return; }
   if (k === "ArrowLeft") p.x -= step; else if (k === "ArrowRight") p.x += step; else if (k === "ArrowUp") p.y = Math.max(-20, p.y - step); else if (k === "ArrowDown") p.y += step;
   else if (k === "[") p.rot -= 5; else if (k === "]") p.rot += 5; else if (k === "+" || k === "=") p.w = clamp(p.w + 20, 50, 760); else if (k === "-") p.w = clamp(p.w - 20, 50, 760);
   else return;
@@ -3520,9 +3675,11 @@ cBoard.addEventListener("click", async (e) => {
         try { await updateDoc(doc(db, "gallery", it.id), { caption: c.trim().slice(0, 140) }); } catch (err) { console.error(err); toast("Couldn't save the caption"); }
       }
     }
-    else if (a === "del" && canEditItem(it)){
+    else if (a === "del"){
+      if (!canEditItem(it)) return toast("Only the person who added this, or an officer, can remove it.");
       if (!confirm("Remove this from the board?")) return;
-      try { await deleteDoc(doc(db, "gallery", it.id)); toast("Removed"); } catch (err) { console.error(err); toast("Couldn't remove it"); }
+      try { await deleteDoc(doc(db, "gallery", it.id)); toast("Removed"); }
+      catch (err) { console.error(err); toast(err.code === "permission-denied" ? "Not allowed. Update the Firestore rules for the gallery." : "Couldn't remove it"); }
     }
     return;
   }
@@ -3571,7 +3728,7 @@ window.addEventListener("pagehide", () => { if (annViewed) markSeen(); });
 // floating orange dots
 for (let i = 0; i < 14; i++){
   const s = document.createElement("span"); s.className = "spark";
-  s.style.left = Math.random()*100 + "%"; s.style.top = Math.random()*100 + "%";
+  s.style.left = Math.random()*92 + "%"; s.style.top = Math.random()*100 + "%";
   s.style.animationDelay = -Math.random()*8 + "s"; s.style.setProperty("--r", (Math.random()*60-30) + "deg");
   document.body.appendChild(s);
 }
@@ -3698,7 +3855,14 @@ for (let i = 0; i < 14; i++){
   });
 })();
 </script>
+<script>
+(function(){
+  var nav = document.querySelector('.nav'); if (!nav) return;
+  function sync(){ document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px'); }
+  sync();
+  if ('ResizeObserver' in window) new ResizeObserver(sync).observe(nav); else window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+})();
+</script>
 </body>
 </html>
-<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b0d9de0629a8c4717a48160" data-netlify-site-id="8f8e7801-4b12-4807-88f8-65ac733d8e0b" data-agent-runner-id="6b0d9abe08664aa07e14e40b"></script>
-<script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="8f8e7801-4b12-4807-88f8-65ac733d8e0b" data-app-host="app.netlify.com"></script>

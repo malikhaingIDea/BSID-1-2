@@ -12,12 +12,15 @@ window.BLOCKWALL = {
     cloudName: "cxtwbs5w",
     uploadPreset: "BSID1-2"
   },
-  /* Phone notifications: paste your Web Push key here (Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Generate key pair) */
-adminEmails: [
-  "johnmichaelelepano@gmail.com",
-  "archimedes.agj@gmail.com",
-  "ljestrella847@gmail.com"
-],
+  /* The 3 main admins: each has their OWN Firebase account and password. These emails only fill the login picker; real access is the "admins" list in Firestore. */
+  adminEmails: [
+    "johnmichaelelepano@gmail.com",
+    "archimedes.agj@gmail.com",
+    "ljestrella847@gmail.com"
+  ],
+  /* Shared account for the other officers (create this user in Firebase > Authentication > Users > Add user; the password is typed at login, never stored here). */
+  officerEmail: "officers@bsid-1-2-wall.firebaseapp.com",
+  /* Phone notifications: Web Push key (Firebase Console > Project settings > Cloud Messaging > Web Push certificates) */
   vapidKey: "BCsQ_HXkA4fLUdd6W6zsLxWCjrKdLS96OEfjgoousW9NgdW2O_IW88GQkp7lBtYNsbhxb_JA8j9H49BTkNMqMOU",
   roster: [
     "Abendaño, Diana Jane",
@@ -76,8 +79,3 @@ adminEmails: [
     { id: "general",  name: "General",            color: "#6b7c87" }
   ]
 };
-(function loadBlockwallUIFixes() {
-  const script = document.createElement("script");
-  script.src = "ui-fixes.js?v=4";
-  document.head.appendChild(script);
-})();
