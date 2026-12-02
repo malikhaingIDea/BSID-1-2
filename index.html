@@ -481,33 +481,36 @@ body:not(.admin) #fbPostBtn{display:none !important}
 @keyframes ofSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.of-frame::before{animation:none}}
 
-/* ===== iOS-style grouped cards for Officers (cross-device UI) ===== */
+/* ===== Balanced Vertical Rectangle Photo-Grid for Officers ===== */
 body.ios-officers-ui #officersGrid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  max-width: 780px;
 }
-@media (min-width: 760px) {
+@media (min-width: 680px) {
   body.ios-officers-ui #officersGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (min-width: 1024px) {
+  body.ios-officers-ui #officersGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
   }
 }
 body.ios-officers-ui #officersGrid > .card {
   display: flex;
-  flex-direction: row;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   text-align: left;
-  gap: 14px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 12px;
   border-radius: 18px;
   border: 1px solid var(--line);
   border-top: 1px solid var(--line);
-  background: rgba(248, 243, 231, 0.92);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  box-shadow: 0 8px 20px -12px rgba(44, 52, 64, 0.25);
+  background: var(--paper);
+  box-shadow: 0 8px 18px -12px rgba(44, 52, 64, 0.25);
   background-image: none;
   container-type: normal;
 }
@@ -515,30 +518,38 @@ body.ios-officers-ui #officersGrid > .card::before {
   display: none;
 }
 body.ios-officers-ui #officersGrid .of-frame {
-  width: 64px;
-  height: 64px;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  height: auto;
   margin: 0;
-  flex: none;
-  border-width: 3px;
-  box-shadow: 0 4px 10px -4px rgba(40, 25, 10, 0.35);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  background: var(--board-2);
+  overflow: hidden;
 }
 body.ios-officers-ui #officersGrid .of-frame::before,
 body.ios-officers-ui #officersGrid .of-frame::after {
   display: none;
 }
 body.ios-officers-ui #officersGrid .of-frame img {
-  width: 54px;
-  height: 54px;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center top;
+  border: 0;
 }
 body.ios-officers-ui #officersGrid .ios-of-meta {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding: 0 2px;
 }
 body.ios-officers-ui #officersGrid h2 {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -546,11 +557,12 @@ body.ios-officers-ui #officersGrid h2 {
   max-width: 100%;
 }
 body.ios-officers-ui #officersGrid .tag {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   opacity: 0.85;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 body.ios-officers-ui #officersGrid .admin-row {
   border-top: 0;
