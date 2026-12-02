@@ -342,16 +342,6 @@ body.admin .radmin{display:flex}
 .pform label{display:block; font-weight:600; font-size:.9rem; margin:10px 0 4px}
 .pform .opt{font-weight:400; color:var(--muted)}
 .prev{font-weight:600; margin:6px 0 0}
-  /* Smooth horizontal scroll for navbar tabs on phones */
-  nav, .tabs, .nav-links {
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  nav::-webkit-scrollbar, .tabs::-webkit-scrollbar, .nav-links::-webkit-scrollbar {
-    display: none;
-  }
   /* Fix top navbar alignment & clipping on laptop screens */
 
   /* Only enable horizontal tab scroll on small phones, never on laptop */
@@ -4244,7 +4234,7 @@ for (let i = 0; i < 14; i++){
     bar.querySelector('#instGo').onclick = how;
     bar.querySelector('#instNo').onclick = function(){ set('bw_install_later', String(Date.now() + 3*86400000)); bar.remove(); bar = null; };
   }
-  function ready(){ if (installed) return; if (btn) btn.hidden = false; setTimeout(showBar, 2500); }
+  function ready(){ if (installed) return; if (btn) btn.hidden = false; setTimeout(showBar, 10000); }
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; ready(); });
   window.addEventListener('appinstalled', function(){ set('bw_installed','1'); installed = true; deferred = null; hideAll(); });
   if (deferred) ready();

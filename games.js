@@ -12,7 +12,7 @@ const PAL=['#a3452b','#6b2b3a','#4f677d','#3f7a5c','#c78100','#b99b6b'];
 const st=document.createElement('style');
 st.textContent=`
 #gmBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--maroon);border:1.5px solid var(--maroon);border-radius:6px;padding:8px 14px;font:600 .78rem var(--mono);letter-spacing:.06em;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-#gmBtn img{display:none;width:28px;height:28px;object-fit:contain}
+#gmBtn img{display:none;width:28px;height:28px;aspect-ratio:1/1;object-fit:cover;border-radius:6px;flex:none}
 body.decorating #gmBtn{display:none!important}
 #gmOv{position:fixed;inset:0;z-index:4000;background:var(--board);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #gmOv[hidden]{display:none!important}
@@ -31,12 +31,12 @@ body.decorating #gmBtn{display:none!important}
 .gm-note{font-size:.82rem;color:var(--muted);text-align:center;margin:6px 0}
 /* block blast */
 .bb{display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none}
-.bb-grid{--cs:min(11vw,44px);display:grid;grid-template-columns:repeat(8,var(--cs));grid-auto-rows:var(--cs);gap:2px;padding:6px;background:var(--wood-2);border:2px solid var(--ink);border-radius:8px;position:relative}
+.bb-grid{--cs:min(calc((100vw - 108px)/8),44px);display:grid;grid-template-columns:repeat(8,var(--cs));grid-auto-rows:var(--cs);gap:2px;padding:6px;background:var(--wood-2);border:2px solid var(--ink);border-radius:8px;position:relative}
 .bb-grid div{background:var(--paper);border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
 .bb-grid div.pv{background:rgba(79,103,125,.35)}
 .bb-grid div.bad{background:rgba(163,69,43,.3)}
-.bb-tray{display:flex;gap:18px;justify-content:center;align-items:center;min-height:110px;margin-top:14px;width:100%}
-.bb-slot{min-width:84px;min-height:84px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.bb-tray{display:flex;gap:clamp(8px,3vw,18px);justify-content:center;align-items:center;min-height:110px;margin-top:14px;width:100%}
+.bb-slot{min-width:min(84px,26vw);min-height:min(84px,26vw);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .bb-p{display:grid;gap:2px}
 .bb-p div,.bb-ghost div{border-radius:3px}
 .bb-ghost{position:fixed;left:0;top:0;z-index:5000;pointer-events:none;display:grid;gap:2px;opacity:.9}
@@ -141,8 +141,8 @@ body.decorating #gmBtn{display:none!important}
 .gm-wrap{width:min(1080px,100%);display:flex;flex-direction:column;align-items:center}
 .bento{width:100%;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"bb cw" "ds ds" "rail rail"}
 @media (min-width:860px){.bento{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,minmax(230px,1fr));grid-template-areas:"bb bb bb bb cw cw cw cw rail rail rail rail" "ds ds ds ds ds ds ds ds rail rail rail rail"}}
-.bt-bb{grid-area:bb}.bt-cw{grid-area:cw}.bt-ds{grid-area:ds}.rail{grid-area:rail;display:flex;flex-direction:column;gap:16px;min-width:0}
-.rail .lbp{flex:1}
+.bt-bb{grid-area:bb}.bt-cw{grid-area:cw}.bt-ds{grid-area:ds}.gm-brail{grid-area:rail;display:flex;flex-direction:column;gap:16px;min-width:0}
+.gm-brail .lbp{flex:1}
 .bt{position:relative;isolation:isolate;overflow:hidden;text-align:left;color:var(--paper);background:var(--c);border:1.5px solid var(--ink);border-radius:16px;padding:18px;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:4px 5px 0 var(--ink);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;animation:gmIn .5s both;animation-delay:calc(var(--i,0)*90ms)}
 .bt::before{content:"";position:absolute;z-index:-1;right:-44px;top:-44px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .bt::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease}
@@ -194,7 +194,7 @@ body.decorating #gmBtn{display:none!important}
 
 /* ===== v1.4: tile icons, presence, lock, swatch book ===== */
 .bt .ic{display:grid;place-items:center;width:64px;height:64px;font-size:2.8rem;right:14px;top:12px}
-.bt .ic img{display:none;width:64px;height:64px;object-fit:contain}
+.bt .ic img{display:none;width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;border-radius:14px}
 .bt .chip.lock{background:rgba(0,0,0,.28)}
 .bt-ds .d{max-width:40ch}
 @media (min-width:860px){.bt{padding:22px}.bt .ttl{font-size:1.7rem}.bt .d{font-size:.9rem}}
@@ -420,7 +420,7 @@ function menu(){
   <button class="bt bt-bb" data-g="bb" style="--c:#a3452b;--i:0"><i class="sq"></i><i class="sq"></i>${icn('bb','🧱')}<span><span class="tag">PLATE 01</span><span class="ttl">Block Blast</span><span class="d">Drag furniture tiles into the room and clear the lines.</span></span><span class="foot">${ok?`<span class="chip">★ Best ${ls('bbBest',0)}</span>`:lk}<span class="go">→</span></span></button>
   <button class="bt bt-cw" data-g="cw" style="--c:#4f677d;--i:1"><i class="sq"></i><i class="sq"></i>${icn('cw','📐')}<span><span class="tag">PLATE 02</span><span class="ttl">Crossword</span><span class="d">A fresh daily puzzle of design terms.</span></span><span class="foot">${ok?`<span class="chip">🔥 ${s.n} day streak</span>`:lk}<span class="go">→</span></span></button>
   <button class="bt bt-ds" data-g="ds" style="--c:#3f7a5c;--i:2"><i class="sq"></i><i class="sq"></i><i class="run"></i>${icn('ds','✏️')}<span><span class="tag">PLATE 03</span><span class="ttl">Design Dash</span><span class="d">Run the studio, dodge furniture, collect swatches to rank up your Swatch Book: new pencil colours, longer Moodboard bonus and a title on the leaderboard.</span></span><span class="foot">${ok?`<span class="chip">${RANKS[rankIdx(ls('swTotal',0))][4]} ${RANKS[rankIdx(ls('swTotal',0))][1]} · ★ ${ls('dsBest',0)}</span>`:lk}<span class="go">→</span></span></button>
-  <div class="rail"><section class="lbp" id="lbMenu"></section><section class="lbp who" id="whMenu"></section></div>
+  <div class="gm-brail"><section class="lbp" id="lbMenu"></section><section class="lbp who" id="whMenu"></section></div>
   </div></div>`;
   const a=lbView($('#lbMenu',body),{tab:'bb'}),b=whoView($('#whMenu',body));
   cur={stop:()=>{a();b();}};
