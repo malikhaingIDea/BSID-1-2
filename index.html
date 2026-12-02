@@ -1046,6 +1046,70 @@ body.decorating .deco.nophone{display:block; opacity:.4}
 .rail-ind{position:absolute; z-index:2; height:4px; border-radius:4px; background:rgba(43,38,32,.14); pointer-events:none; display:none}
 .rail-ind.on{display:block}
 .rail-ind b{position:absolute; top:0; bottom:0; left:0; border-radius:4px; background:var(--accent-2,#4f677d)}
+
+/* ===== Poll tab: interactive vote + live results window (desktop, tablet, phone) ===== */
+.pollpanel .opt{font-weight:400; color:var(--muted)}
+.poll-hero{background:var(--paper); border:1.5px solid var(--ink); border-radius:10px; box-shadow:6px 6px 0 var(--ink); padding:clamp(18px,4vw,36px) clamp(14px,3vw,32px); margin:0 0 24px; text-align:center}
+.poll-kicker{font:600 .72rem var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--rust)}
+.poll-headline{font-family:var(--display); font-weight:700; font-size:clamp(1.7rem,6.4vw,3.3rem); line-height:1.1; margin:10px auto 0; color:var(--maroon); max-width:22ch; overflow-wrap:anywhere}
+.poll-adminonly{display:none}
+body.admin .poll-adminonly{display:inline-block}
+.poll-hero .mini{margin-top:16px}
+.poll-headform{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px}
+.poll-headform[hidden]{display:none}
+.poll-headform .field{flex:1 1 260px; max-width:520px; width:auto}
+.poll-new{margin-bottom:22px}
+.poll-list{display:grid; gap:24px; grid-template-columns:minmax(0,1fr)}
+.poll-card{display:grid; grid-template-columns:minmax(0,1fr); background:var(--paper); border:1.5px solid var(--ink); border-radius:10px; box-shadow:5px 5px 0 var(--ink); overflow:hidden}
+.poll-q{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding:16px 18px; border-bottom:1.5px solid var(--ink); grid-column:1/-1}
+.poll-q h3{flex:1 1 240px; min-width:0; margin:0; font-family:var(--display); font-size:clamp(1.15rem,3.8vw,1.55rem); line-height:1.2; overflow-wrap:anywhere}
+.poll-state{font:600 .7rem var(--mono); letter-spacing:.1em; text-transform:uppercase; border:1.5px solid currentColor; border-radius:999px; padding:3px 10px; white-space:nowrap}
+.poll-state.open{color:#238a62}
+.poll-state.closed{color:var(--muted)}
+.poll-vote,.poll-res{padding:16px 18px; min-width:0}
+.poll-hint{margin:0 0 12px; font-size:.86rem; color:var(--muted)}
+.poll-opt{display:flex; align-items:center; gap:12px; width:100%; min-height:48px; text-align:left; border:1.5px solid var(--ink); background:#fffdf7; color:var(--ink); border-radius:8px; padding:10px 14px; margin:0 0 10px; cursor:pointer; font:inherit; font-weight:600; transition:transform .12s, background .15s, box-shadow .15s}
+.poll-opt span{flex:1; min-width:0; overflow-wrap:anywhere}
+.poll-opt i{flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--c); background:transparent; transition:.15s}
+.poll-opt:hover:not(:disabled){transform:translate(-2px,-2px); box-shadow:3px 3px 0 var(--ink)}
+.poll-opt[aria-checked="true"]{background:var(--c); color:#fff; border-color:var(--ink)}
+.poll-opt[aria-checked="true"] i{background:#fff; border-color:#fff; box-shadow:inset 0 0 0 4px var(--c)}
+.poll-opt:disabled{cursor:not-allowed; opacity:.75}
+.poll-opt:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.poll-res{background:var(--board); border-top:1.5px dashed var(--line)}
+.poll-resTop{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px}
+.poll-live{display:inline-flex; align-items:center; gap:7px; font:600 .72rem var(--mono); letter-spacing:.14em; color:#238a62}
+.poll-live::before{content:""; width:9px; height:9px; border-radius:50%; background:#238a62; animation:pollPulse 1.6s ease-out infinite}
+@keyframes pollPulse{0%{box-shadow:0 0 0 0 rgba(35,138,98,.55)}100%{box-shadow:0 0 0 10px rgba(35,138,98,0)}}
+.poll-total{font:600 .78rem var(--mono); color:var(--muted)}
+.poll-donut{--size:clamp(120px,30vw,160px); width:var(--size); height:var(--size); border-radius:50%; margin:0 auto 18px; background:conic-gradient(var(--line) 0 100%); border:1.5px solid var(--ink); display:grid; place-items:center; transition:background .6s}
+.poll-hole{width:62%; height:62%; border-radius:50%; background:var(--board); border:1.5px solid var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1}
+.poll-hole b{font:700 clamp(1.3rem,4vw,1.8rem) var(--display)}
+.poll-hole small{font:600 .62rem var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:3px}
+.poll-bar{margin:0 0 13px}
+.poll-bar .lbl{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:.9rem; font-weight:600; margin-bottom:5px}
+.poll-bar .lbl span{min-width:0; overflow-wrap:anywhere}
+.poll-bar .lbl b{font:700 .8rem var(--mono); white-space:nowrap}
+.poll-track{height:18px; border-radius:9px; background:#fffdf7; border:1.5px solid var(--ink); overflow:hidden}
+.poll-fill{height:100%; width:0; background:var(--c); transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.poll-bar.lead .lbl span::after{content:" \1F451"}
+.poll-bar.bump .poll-track{animation:pollBump .6s}
+@keyframes pollBump{30%{transform:scaleY(1.35)}100%{transform:none}}
+.poll-card .admin-row{margin-top:14px}
+@media (min-width:700px){
+  .poll-card{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .poll-res{border-top:0; border-left:1.5px solid var(--ink)}
+}
+@media (min-width:1100px){
+  .poll-vote,.poll-res{padding:22px 26px}
+}
+@media (max-width:380px){
+  .poll-vote,.poll-res,.poll-q{padding-left:12px; padding-right:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .poll-fill,.poll-donut,.poll-opt{transition:none}
+  .poll-live::before,.poll-bar.bump .poll-track{animation:none}
+}
 </style>
 <script src="config.js"></script>
 </head>
@@ -1062,6 +1126,7 @@ body.decorating .deco.nophone{display:block; opacity:.4}
     <button role="tab" data-tab="officers">Officers</button>
     <button role="tab" data-tab="resources">Resources</button>
     <button role="tab" data-tab="partners">Partners</button>
+    <button role="tab" data-tab="poll">Poll</button>
     <button role="tab" data-tab="feedback">Suggestions</button>
   </div>
    <button class="pres" id="pres" type="button" hidden aria-label="People online now"><i></i><b id="presN">1</b><span class="w">online</span></button>
@@ -1307,6 +1372,30 @@ body.decorating .deco.nophone{display:block; opacity:.4}
       <button class="btn primary" type="submit" id="pgo" disabled>Confirm team</button>
     </div>
   </form>
+</section>
+
+<section class="tabpanel pollpanel" data-panel="poll" hidden>
+  <h2 class="section-title">Class poll</h2>
+  <div class="poll-hero">
+    <span class="poll-kicker">BSID 1-2 &middot; Live poll</span>
+    <h3 class="poll-headline" id="pollHeadline">Ano? Hindi ka magvvote?</h3>
+    <button class="mini poll-adminonly" id="pollHeadEdit" type="button">&#9998; Edit headline</button>
+    <form class="poll-headform" id="pollHeadForm" hidden autocomplete="off">
+      <input class="field" id="pollHeadInput" maxlength="120" placeholder="Ano? Hindi ka magvvote?" aria-label="Poll headline">
+      <button class="btn primary" type="submit">Save</button>
+      <button class="btn" type="button" id="pollHeadReset">Use default</button>
+      <button class="btn" type="button" id="pollHeadCancel">Cancel</button>
+    </form>
+  </div>
+  <form class="admin-panel poll-new" id="pollNew" autocomplete="off">
+    <h3>Create a poll</h3>
+    <label for="pollQ">Question</label>
+    <input class="field" id="pollQ" maxlength="140" required placeholder="e.g., Saan tayo mag-a-outing?">
+    <label for="pollOpts">Choices <span class="opt">(one per line, 2 to 8)</span></label>
+    <textarea class="field" id="pollOpts" rows="4" required placeholder="Tagaytay&#10;Batangas&#10;Antipolo"></textarea>
+    <button class="btn primary" type="submit" id="pollGo">Publish poll</button>
+  </form>
+  <div class="poll-list" id="pollList"><p class="note">Loading polls...</p></div>
 </section>
 
 <section class="tabpanel" data-panel="feedback" hidden>
@@ -3874,7 +3963,7 @@ if (configured){
                 back, float, phone } */
 if (configured) {
   const decoRef = doc(db, "site_settings", "decorations");
-  const TAB_NAMES = { home:"Home", announcement:"Announcements", calendar:"Calendar", gallery:"Gallery", officers:"Officers", resources:"Resources", partners:"Partners", feedback:"Suggestion box" };
+  const TAB_NAMES = { home:"Home", announcement:"Announcements", calendar:"Calendar", gallery:"Gallery", officers:"Officers", resources:"Resources", partners:"Partners", poll:"Poll", feedback:"Suggestion box" };
   const MAX_DECO = 40;
   let decos = [], selId = null, dragging = null, saveTimer = null, decorating = false, lastPtr = null, scrollTimer = null;
   const num = (v, d) => Number.isFinite(+v) ? +v : d;
@@ -4044,7 +4133,156 @@ if (configured) {
   });
 }
 
-const TABS = ["home","announcement","calendar","gallery","officers","resources","partners","feedback"];
+/* ---------- poll tab: vote + live results ----------
+   Firestore: polls/{id} = { question, options:[{id,text}], closed, createdAt }
+              poll_votes/{pollId_voterId} = { pollId, optionId, voter, at }
+              site_settings/poll_headline = { text }  (the admin-editable headline) */
+(function pollTab(){
+  const listEl = $("#pollList"), headEl = $("#pollHeadline");
+  const DEFAULT_HEAD = "Ano? Hindi ka magvvote?";
+  const PCOL = ["#a3452b","#4f677d","#3f7a5c","#c78100","#6b2b3a","#b99b6b","#2f6fdb","#238a62"];
+  if (!configured){
+    listEl.innerHTML = '<div class="empty"><b>Polls are almost ready</b>Add your Firebase settings to config.js to switch them on.</div>';
+    return;
+  }
+  const SESSION = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const DEVID = (() => {
+    try {
+      let d = localStorage.getItem("blockwall-dev");
+      if (!d){ d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now(); localStorage.setItem("blockwall-dev", d); }
+      return d;
+    } catch { return SESSION; }
+  })();
+  const myId = () => curUser ? curUser.uid : DEVID;
+  let polls = [], voteMap = new Map();
+
+  /* the vote this person already has on a poll (signed-in id first, then this device) */
+  const myDocId = (pid) => [pid + "_" + (curUser ? curUser.uid : DEVID), pid + "_" + DEVID].find((k) => voteMap.has(k)) || "";
+  const myChoice = (pid) => { const k = myDocId(pid); return k ? voteMap.get(k).optionId : ""; };
+
+  function cardHTML(p){
+    const open = !p.closed;
+    return `<article class="poll-card" data-pid="${esc(p.id)}">
+      <header class="poll-q"><h3>${esc(p.question)}</h3><span class="poll-state ${open ? "open" : "closed"}">${open ? "Open" : "Closed"}</span></header>
+      <div class="poll-vote" role="radiogroup" aria-label="${esc(p.question)}">
+        <p class="poll-hint">${open ? "Pick one. You can change your answer until the poll closes." : "This poll is closed. Final results are on the right."}</p>
+        ${p.options.map((o, i) => `<button type="button" class="poll-opt" role="radio" aria-checked="false" data-opt="${esc(o.id)}" style="--c:${PCOL[i % PCOL.length]}"${open ? "" : " disabled"}><i></i><span>${esc(o.text)}</span></button>`).join("")}
+        ${isAdmin ? `<div class="admin-row"><button type="button" class="mini" data-act="toggle">${open ? "Close poll" : "Reopen poll"}</button><button type="button" class="mini" data-act="reset">Reset votes</button><button type="button" class="mini danger" data-act="del">Delete</button></div>` : ""}
+      </div>
+      <div class="poll-res" aria-live="polite">
+        <div class="poll-resTop"><span class="poll-live">LIVE RESULTS</span><span class="poll-total"><span class="poll-n">0</span> votes</span></div>
+        <div class="poll-donut" aria-hidden="true"><div class="poll-hole"><b class="poll-n">0</b><small>votes</small></div></div>
+        ${p.options.map((o, i) => `<div class="poll-bar" data-bar="${esc(o.id)}" style="--c:${PCOL[i % PCOL.length]}"><div class="lbl"><span>${esc(o.text)}</span><b>0 &middot; 0%</b></div><div class="poll-track"><div class="poll-fill"></div></div></div>`).join("")}
+      </div>
+    </article>`;
+  }
+  function renderPolls(){
+    if (!polls.length){
+      listEl.innerHTML = `<div class="empty"><b>No polls yet</b>${isAdmin ? "Use “Create a poll” above to post the first one." : "Check back soon. Polls show up here the moment they're published."}</div>`;
+      return;
+    }
+    listEl.innerHTML = polls.map(cardHTML).join("");
+    requestAnimationFrame(updateResults);   /* bars grow from 0 on first paint */
+  }
+  function updateResults(){
+    const counts = {};
+    polls.forEach((p) => { counts[p.id] = {}; p.options.forEach((o) => { counts[p.id][o.id] = 0; }); });
+    voteMap.forEach((v) => { const c = counts[v.pollId]; if (c && v.optionId in c) c[v.optionId]++; });
+    listEl.querySelectorAll(".poll-card").forEach((card) => {
+      const p = polls.find((x) => x.id === card.dataset.pid); if (!p) return;
+      const c = counts[p.id], vals = Object.values(c);
+      const total = vals.reduce((a, b) => a + b, 0), max = Math.max(0, ...vals);
+      let acc = 0; const segs = [];
+      p.options.forEach((o, i) => {
+        const n = c[o.id], pct = total ? n / total * 100 : 0;
+        const bar = card.querySelector(`[data-bar="${CSS.escape(o.id)}"]`); if (!bar) return;
+        bar.querySelector(".poll-fill").style.width = pct + "%";
+        bar.querySelector("b").textContent = n + " · " + Math.round(pct) + "%";
+        bar.classList.toggle("lead", total > 0 && n === max);
+        if (bar.dataset.n !== undefined && bar.dataset.n !== String(n)){ bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
+        bar.dataset.n = n;
+        segs.push(`${PCOL[i % PCOL.length]} ${acc}% ${acc + pct}%`); acc += pct;
+      });
+      card.querySelector(".poll-donut").style.background = total ? `conic-gradient(${segs.join(",")})` : "conic-gradient(var(--line) 0 100%)";
+      card.querySelectorAll(".poll-n").forEach((el) => { el.textContent = total; });
+      const mine = myChoice(p.id);
+      card.querySelectorAll(".poll-opt").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.opt === mine)));
+    });
+  }
+
+  /* voting */
+  listEl.addEventListener("click", async (e) => {
+    const card = e.target.closest(".poll-card"); if (!card) return;
+    const p = polls.find((x) => x.id === card.dataset.pid); if (!p) return;
+    const opt = e.target.closest(".poll-opt");
+    if (opt){
+      if (p.closed) return toast("This poll is closed");
+      if (myChoice(p.id) === opt.dataset.opt) return;
+      const id = myDocId(p.id) || (p.id + "_" + myId());
+      try { await setDoc(doc(db, "poll_votes", id), { pollId: p.id, optionId: opt.dataset.opt, voter: id.slice(p.id.length + 1), at: serverTimestamp() }); toast("Vote counted"); }
+      catch (err) { console.error(err); toast("Couldn't save your vote. Check the Firestore rules for poll_votes."); }
+      return;
+    }
+    const act = e.target.closest("[data-act]"); if (!act || !isAdmin) return;
+    try {
+      if (act.dataset.act === "toggle"){ await updateDoc(doc(db, "polls", p.id), { closed: !p.closed }); toast(p.closed ? "Poll reopened" : "Poll closed"); }
+      else if (act.dataset.act === "reset" || act.dataset.act === "del"){
+        const del = act.dataset.act === "del";
+        if (!confirm(del ? "Delete this poll and all of its votes?" : "Reset all votes on this poll?")) return;
+        const snap = await getDocs(query(collection(db, "poll_votes"), where("pollId", "==", p.id)));
+        const docs = snap.docs;
+        for (let i = 0; i < docs.length; i += 400){ const b = writeBatch(db); docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+        if (del) await deleteDoc(doc(db, "polls", p.id));
+        toast(del ? "Poll deleted" : "Votes reset");
+      }
+    } catch (err) { console.error(err); toast("Couldn't do that. Check the Firestore rules for polls."); }
+  });
+
+  /* admin: create a poll */
+  $("#pollNew").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (!isAdmin) return;
+    const question = $("#pollQ").value.trim().slice(0, 140);
+    const texts = [...new Set($("#pollOpts").value.split("\n").map((t) => t.trim().slice(0, 80)).filter(Boolean))];
+    if (!question) return toast("Write the question first");
+    if (texts.length < 2 || texts.length > 8) return toast("Add 2 to 8 different choices, one per line");
+    const go = $("#pollGo"); go.disabled = true;
+    try {
+      await addDoc(collection(db, "polls"), { question, options: texts.map((t, i) => ({ id: "o" + i, text: t })), closed: false, createdAt: serverTimestamp() });
+      $("#pollQ").value = ""; $("#pollOpts").value = ""; toast("Poll published");
+    } catch (err) { console.error(err); toast("Couldn't publish. Check the Firestore rules for polls."); }
+    go.disabled = false;
+  });
+
+  /* admin: editable headline */
+  const headRef = doc(db, "site_settings", "poll_headline"), headForm = $("#pollHeadForm"), headIn = $("#pollHeadInput");
+  $("#pollHeadEdit").addEventListener("click", () => { headIn.value = headEl.textContent; headForm.hidden = false; headIn.focus(); headIn.select(); });
+  $("#pollHeadCancel").addEventListener("click", () => { headForm.hidden = true; });
+  async function saveHead(text){
+    if (!isAdmin) return;
+    try { await setDoc(headRef, { text, updatedAt: serverTimestamp() }); headForm.hidden = true; toast("Headline saved"); }
+    catch (err) { console.error(err); toast("Couldn't save the headline. Check the Firestore rules for site_settings."); }
+  }
+  headForm.addEventListener("submit", (e) => { e.preventDefault(); saveHead(headIn.value.trim().slice(0, 120)); });
+  $("#pollHeadReset").addEventListener("click", () => saveHead(""));
+
+  /* live data */
+  onSnapshot(headRef, (snap) => {
+    const t = snap.exists() && typeof snap.data().text === "string" ? snap.data().text.trim() : "";
+    headEl.textContent = t || DEFAULT_HEAD;
+  }, (err) => console.error(err));
+  onSnapshot(query(collection(db, "polls"), orderBy("createdAt", "desc")), (snap) => {
+    polls = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p && typeof p.question === "string" && Array.isArray(p.options) && p.options.length >= 2)
+      .map((p) => ({ ...p, options: p.options.filter((o) => o && o.id && typeof o.text === "string") }));
+    renderPolls();
+  }, (err) => {
+    console.error(err);
+    listEl.innerHTML = '<div class="empty"><b>Couldn\'t load the polls</b>Check your connection and the Firestore rules for polls.</div>';
+  });
+  onSnapshot(collection(db, "poll_votes"), (snap) => { voteMap = new Map(snap.docs.map((d) => [d.id, d.data()])); updateResults(); }, (err) => console.error(err));
+  window.addEventListener("blockwall-auth", () => { renderPolls(); });
+})();
+
+const TABS = ["home","announcement","calendar","gallery","officers","resources","partners","poll","feedback"];
 function showTab(name){
   if (!TABS.includes(name)) name = "home";
   const panel = name;
