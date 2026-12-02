@@ -1002,17 +1002,33 @@ html,body{overflow-x:clip; max-width:100%}
 .construct svg{width:100%; max-width:760px}
 
 
-/* ===== Partners: class list | comments side by side ===== */
-.pwrap{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr); grid-template-areas:"list cmt" "teams cmt"; gap:16px; align-items:start}
-.pwrap > .plistbox{grid-area:list} .pwrap > .teamsbox{grid-area:teams}
-#cmtBox{grid-area:cmt; position:sticky; top:calc(var(--nav-h,100px) + 12px)}
-@media (max-width:900px){.pwrap{grid-template-columns:minmax(0,1fr); grid-template-areas:"list" "cmt" "teams"} #cmtBox{position:static}}
+/* ===== Partners layout: comments (left) | class list (middle) | teams (right) =====
+   To move a box, change the words inside grid-template-areas below.
+   Phones (<=760px) stack as: class list, teams, then comments. */
+.pwrap{--colh:max(340px, min(580px, calc(100vh - var(--nav-h,100px) - 240px)));
+  display:grid; gap:16px; align-items:start;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
+  grid-template-areas:"cmt list teams"}
+.pwrap > #cmtBox{grid-area:cmt}
+.pwrap > .plistbox{grid-area:list}
+.pwrap > .teamsbox{grid-area:teams}
+.pwrap .plist{max-height:var(--colh)}
+/* tablets: comments on the left, class list and teams stacked on the right */
+@media (max-width:1000px){
+  .pwrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-areas:"cmt list" "cmt teams"}
+  #cmtBox{position:sticky; top:calc(var(--nav-h,100px) + 12px)}
+}
+/* phones: one column, shorter scroll areas so the page itself stays easy to scroll */
+@media (max-width:760px){
+  .pwrap{--colh:400px; grid-template-columns:minmax(0,1fr); grid-template-areas:"list" "teams" "cmt"}
+  #cmtBox{position:static}
+}
 .cmt-n{font:600 .72rem var(--mono); color:var(--muted)}
 .cmt-new{display:flex; gap:8px; align-items:flex-end; margin-bottom:12px}
 .cmt-new textarea,.fc-rf textarea{flex:1; min-width:0; min-height:40px; max-height:120px; resize:none; border:1px solid var(--line); background:#fffdf7; border-radius:20px; padding:10px 14px; font:inherit; font-size:.92rem}
 .cmt-new textarea:focus,.fc-rf textarea:focus{outline:0; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.cmt-list{max-height:min(580px, calc(100vh - var(--nav-h,100px) - 200px)); overflow-y:auto; overscroll-behavior:contain; padding-right:4px; display:flex; flex-direction:column; gap:14px}
-@media (max-width:900px){.cmt-list{max-height:520px}}
+.cmt-list{max-height:var(--colh,480px); overflow-y:auto; overscroll-behavior:contain; padding-right:4px; display:flex; flex-direction:column; gap:14px}
+@media (max-width:760px){.cmt-list{max-height:460px}}
 .fc-thread{display:flex; flex-direction:column}
 .fc{display:flex; gap:8px; align-items:flex-start}
 .fc-av{flex:none; width:34px; height:34px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font:700 .85rem var(--mono)}
@@ -1267,6 +1283,14 @@ html,body{overflow-x:clip; max-width:100%}
     <div class="stat" style="--c:var(--look)"><b id="nLook">0</b><span>Still looking</span></div>
   </div>
   <div class="pwrap">
+    <section class="pbox cmt" id="cmtBox" aria-label="Class comments">
+      <div class="phead"><h3>Class comments</h3><span class="cmt-n" id="cmtCount"></span></div>
+      <form class="cmt-new" id="cmtForm" autocomplete="off">
+        <textarea id="cmtText" maxlength="500" rows="1" placeholder="Write a comment..." aria-label="Write a comment"></textarea>
+        <button class="btn primary" type="submit" id="cmtSend">Post</button>
+      </form>
+      <div class="cmt-list" id="cmtList"></div>
+    </section>
     <div class="pbox plistbox">
       <div class="phead"><h3>Class list</h3><input class="field psearch" id="psearch" type="search" placeholder="Find a name" aria-label="Find a name"></div>
       <p class="plegend"><span><i style="background:var(--look)"></i>No team yet</span><span><i style="background:var(--pair)"></i>Pair</span><span><i style="background:var(--group)"></i>Group</span></p>
@@ -1277,14 +1301,6 @@ html,body{overflow-x:clip; max-width:100%}
         <button class="btn" type="button" id="rimport" hidden>Import the class list from config.js</button>
       </div>
     </div>
-    <section class="pbox cmt" id="cmtBox" aria-label="Class comments">
-      <div class="phead"><h3>Class comments</h3><span class="cmt-n" id="cmtCount"></span></div>
-      <form class="cmt-new" id="cmtForm" autocomplete="off">
-        <textarea id="cmtText" maxlength="500" rows="1" placeholder="Write a comment..." aria-label="Write a comment"></textarea>
-        <button class="btn primary" type="submit" id="cmtSend">Post</button>
-      </form>
-      <div class="cmt-list" id="cmtList"></div>
-    </section>
     <div class="pbox teamsbox">
       <div class="phead"><h3>Teams</h3></div>
       <div class="plist" id="pteams"></div>
