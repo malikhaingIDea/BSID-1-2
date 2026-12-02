@@ -12,14 +12,9 @@ window.BLOCKWALL = {
     cloudName: "cxtwbs5w",
     uploadPreset: "BSID1-2"
   },
-  /* The 3 main admins: each has their OWN Firebase account and password. These emails only fill the login picker; real access is the "admins" list in Firestore. */
-  adminEmails: [
-    "johnmichaelelepano@gmail.com",
-    "archimedes.agj@gmail.com",
-    "ljestrella847@gmail.com"
-  ],
-  /* Shared account for the other officers (create this user in Firebase > Authentication > Users > Add user; the password is typed at login, never stored here). */
-  officerEmail: "officers@bsid-1-2-wall.firebaseapp.com",
+  /* The ONE shared admin login. Create this user in Firebase > Authentication > Users > Add user, with the admin password.
+     The password is typed at login and is never stored in this file. */
+  adminEmail: "admin@bsid-1-2-wall.firebaseapp.com",
   /* Phone notifications: Web Push key (Firebase Console > Project settings > Cloud Messaging > Web Push certificates) */
   vapidKey: "BCsQ_HXkA4fLUdd6W6zsLxWCjrKdLS96OEfjgoousW9NgdW2O_IW88GQkp7lBtYNsbhxb_JA8j9H49BTkNMqMOU",
   roster: [
