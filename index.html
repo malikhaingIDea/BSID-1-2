@@ -1058,6 +1058,45 @@ html,body{overflow-x:clip; max-width:100%}
   #signBtn{margin-right:4px !important}
   .pres{padding:6px 8px; margin:0 2px 0 auto; font-size:.72rem}
 }
+
+/* ===== Decorations: graphics the admin places on any tab (see "decorations" in the script) ===== */
+.deco-host{position:relative; isolation:isolate}
+.deco-layer{position:absolute; inset:0; pointer-events:none}
+.deco{position:absolute; left:calc(var(--x) * 1%); top:calc(var(--y) * 1px); width:calc(var(--w) * 1%);
+  transform:rotate(calc(var(--r) * 1deg)); opacity:var(--o,1); z-index:6; pointer-events:none; user-select:none; -webkit-user-select:none}
+.deco img{display:block; width:100%; height:auto; pointer-events:none; user-select:none; -webkit-user-drag:none}
+.deco.back{z-index:-1}
+.deco.float img{animation:decoFloat 7s ease-in-out infinite}
+@keyframes decoFloat{0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){.deco.float img{animation:none}}
+@media (max-width:760px){
+  .deco{width:calc(var(--pw, var(--w)) * 1%)}
+  .deco.nophone{display:none}
+}
+/* edit mode */
+#decoBtn{position:fixed; right:18px; bottom:calc(78px + env(safe-area-inset-bottom,0px)); z-index:20; display:none; background:var(--paper); color:var(--maroon);
+  border:1.5px solid var(--maroon); border-radius:6px; padding:10px 16px; font:600 .78rem var(--mono); letter-spacing:.06em; cursor:pointer; box-shadow:0 10px 22px -10px rgba(40,25,10,.5)}
+body.admin #decoBtn{display:block}
+@media (max-width:760px){#decoBtn{right:14px; bottom:calc(124px + env(safe-area-inset-bottom,0px))}}
+body.decorating{padding-bottom:48vh}
+body.decorating .fab, body.decorating #swatchDock, body.decorating #decoBtn, body.decorating .pbar{display:none!important}
+body.decorating .deco{pointer-events:auto; z-index:50; cursor:grab; touch-action:none; outline:1.5px dashed rgba(79,103,125,.8); outline-offset:3px}
+body.decorating .deco.sel{outline:2.5px solid var(--rust)}
+body.decorating .deco.nophone{display:block; opacity:.4}
+#decoBar{position:fixed; left:0; right:0; bottom:0; z-index:3500; background:var(--paper); border-top:1.5px solid var(--ink);
+  box-shadow:0 -12px 30px -14px rgba(40,25,10,.5); padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)); max-height:46vh; overflow-y:auto; overscroll-behavior:contain}
+.db-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.db-top b{font-family:var(--display); font-size:1rem; margin-right:auto}
+.db-hint{margin:6px 0 0; font-size:.82rem; color:var(--muted)}
+.db-ctl{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px 18px; margin-top:8px}
+.db-ctl label{display:flex; flex-direction:column; gap:2px; font-size:.78rem; font-weight:600}
+.db-ctl label em{font-style:normal; font-weight:500; color:var(--muted); margin-left:6px}
+.db-ctl input[type=range]{width:100%; min-height:28px; accent-color:var(--accent)}
+.db-ctl select{padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fffdf7}
+.db-chk{grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px 18px}
+.db-chk label{flex-direction:row; align-items:center; gap:6px; font-weight:500; font-size:.84rem}
+.db-btns{grid-column:1/-1; display:flex; gap:8px; flex-wrap:wrap}
+.btn.danger{color:#d23b3b; border-color:#d23b3b}
 </style>
 <script src="config.js"></script>
 </head>
@@ -1341,6 +1380,33 @@ html,body{overflow-x:clip; max-width:100%}
 </div>
 
 <button class="fab" id="fab" type="button">+ New announcement</button>
+
+<button id="decoBtn" type="button">🎨 Decorate</button>
+<div id="decoBar" hidden role="region" aria-label="Decorate this page">
+  <div class="db-top">
+    <b id="dbTitle">🎨 Decorating</b>
+    <button class="btn primary" type="button" id="dbAdd">＋ Add graphic</button>
+    <button class="btn" type="button" id="dbDone">Done</button>
+  </div>
+  <p class="db-hint" id="dbHint"></p>
+  <div class="db-ctl" id="dbCtl" hidden>
+    <label>Size <em id="dbWv"></em><input type="range" id="dbW" min="3" max="100" step="1"></label>
+    <label>Size on phones <em id="dbPWv"></em><input type="range" id="dbPW" min="3" max="100" step="1"></label>
+    <label>Turn <em id="dbRv"></em><input type="range" id="dbR" min="-180" max="180" step="1"></label>
+    <label>Opacity <em id="dbOv"></em><input type="range" id="dbO" min="10" max="100" step="5"></label>
+    <label>Show on page<select id="dbTab"></select></label>
+    <div class="db-chk">
+      <label><input type="checkbox" id="dbBack"> Behind the content</label>
+      <label><input type="checkbox" id="dbFloat"> Gentle float</label>
+      <label><input type="checkbox" id="dbPhone"> Show on phones</label>
+    </div>
+    <div class="db-btns">
+      <button class="btn" type="button" id="dbDup">Duplicate</button>
+      <button class="btn danger" type="button" id="dbDel">Delete</button>
+    </div>
+  </div>
+  <input type="file" id="dbFile" accept="image/png,image/webp,image/svg+xml,image/gif,image/jpeg" hidden>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -3815,6 +3881,184 @@ if (configured){
 }
 
 /* ---------- tabs ---------- */
+
+/* ---------- decorations: graphics the admin places on any tab ----------
+   Saved in Firestore at site_settings/decorations as { items: [...] }.
+   Each item: { id, url, tab, x (% across the page), y (px from the top of the tab),
+                w (% width), pw (% width on phones), r (rotation), o (opacity %),
+                back, float, phone } */
+if (configured) {
+  const decoRef = doc(db, "site_settings", "decorations");
+  const TAB_NAMES = { home:"Home", announcement:"Announcements", calendar:"Calendar", gallery:"Gallery", officers:"Officers", resources:"Resources", partners:"Partners", feedback:"Suggestion box" };
+  const MAX_DECO = 40;
+  let decos = [], selId = null, dragging = null, saveTimer = null, decorating = false, lastPtr = null, scrollTimer = null;
+  const num = (v, d) => Number.isFinite(+v) ? +v : d;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const activeTab = () => (document.querySelector(".tabpanel:not([hidden])") || { dataset: {} }).dataset.panel || "home";
+
+  document.querySelectorAll(".tabpanel").forEach((p) => {
+    p.classList.add("deco-host");
+    const layer = document.createElement("div");
+    layer.className = "deco-layer"; layer.dataset.layer = p.dataset.panel; layer.setAttribute("aria-hidden", "true");
+    p.appendChild(layer);
+  });
+  $("#dbTab").innerHTML = Object.entries(TAB_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+
+  function cleanItems(arr){
+    return (Array.isArray(arr) ? arr : []).filter((d) => d && typeof d.url === "string" && /^https:\/\//.test(d.url) && TAB_NAMES[d.tab]).slice(0, MAX_DECO).map((d) => ({
+      id: String(d.id || ("d" + Math.random().toString(36).slice(2, 8))), url: d.url, tab: d.tab,
+      x: clamp(num(d.x, 30), -30, 100), y: Math.max(0, Math.round(num(d.y, 100))),
+      w: clamp(num(d.w, 24), 3, 100), pw: clamp(num(d.pw, num(d.w, 24)), 3, 100),
+      r: clamp(num(d.r, 0), -180, 180), o: clamp(num(d.o, 100), 10, 100),
+      back: !!d.back, float: !!d.float, phone: d.phone !== false
+    }));
+  }
+  function paintEl(el, d){
+    el.className = "deco" + (d.back ? " back" : "") + (d.float ? " float" : "") + (d.phone === false ? " nophone" : "") + (d.id === selId ? " sel" : "");
+    el.style.cssText = `--x:${d.x};--y:${d.y};--w:${d.w};--pw:${d.pw};--r:${d.r};--o:${d.o / 100}`;
+  }
+  function renderDecos(){
+    document.querySelectorAll(".deco-layer").forEach((l) => { l.innerHTML = ""; });
+    decos.forEach((d) => {
+      const layer = document.querySelector(`.deco-layer[data-layer="${d.tab}"]`); if (!layer) return;
+      const el = document.createElement("div"); el.dataset.id = d.id; paintEl(el, d);
+      const img = document.createElement("img"); img.src = cld(d.url, 1200); img.alt = ""; img.draggable = false; img.loading = "lazy";
+      el.appendChild(img); layer.appendChild(el);
+    });
+  }
+  const selected = () => decos.find((x) => x.id === selId);
+  const elOf = (id) => document.querySelector(`.deco[data-id="${id}"]`);
+
+  function queueSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); }
+  async function saveNow(){
+    clearTimeout(saveTimer); saveTimer = null;
+    if (!isAdmin) return;
+    try { await setDoc(decoRef, { items: decos, updatedAt: serverTimestamp() }); }
+    catch (err) { console.error(err); toast("Couldn't save the decorations. Check the Firestore rules for site_settings."); }
+  }
+
+  onSnapshot(decoRef, (snap) => {
+    if (snap.metadata.hasPendingWrites || dragging || saveTimer) return;   // our own edit: already on screen
+    decos = cleanItems(snap.exists() ? snap.data().items : []);
+    renderDecos(); syncBar();
+  }, (err) => console.error("decorations", err));
+
+  /* ----- toolbar ----- */
+  function syncBar(){
+    if (!decorating) return;
+    const tab = activeTab(), d = selected();
+    $("#dbTitle").textContent = "🎨 Decorating: " + (TAB_NAMES[tab] || tab);
+    $("#dbCtl").hidden = !d; $("#dbHint").hidden = !!d;
+    const n = decos.filter((x) => x.tab === tab).length;
+    $("#dbHint").textContent = n
+      ? "Tap a graphic to edit it, and drag it to move it. Use the tabs at the top to decorate other pages."
+      : "Tap “＋ Add graphic” and pick a PNG with a transparent background. Then drag it into place.";
+    if (!d) return;
+    $("#dbW").value = d.w; $("#dbPW").value = d.pw; $("#dbR").value = d.r; $("#dbO").value = d.o;
+    $("#dbWv").textContent = d.w + "%"; $("#dbPWv").textContent = d.pw + "%"; $("#dbRv").textContent = d.r + "°"; $("#dbOv").textContent = d.o + "%";
+    $("#dbTab").value = d.tab; $("#dbBack").checked = d.back; $("#dbFloat").checked = d.float; $("#dbPhone").checked = d.phone;
+  }
+  function select(id){
+    selId = id;
+    document.querySelectorAll(".deco").forEach((el) => el.classList.toggle("sel", el.dataset.id === id));
+    syncBar();
+  }
+  function setDecorating(on){
+    if (on && !isAdmin) return;
+    decorating = !!on; document.body.classList.toggle("decorating", decorating);
+    $("#decoBar").hidden = !decorating; selId = null;
+    if (!decorating){ clearInterval(scrollTimer); if (saveTimer) saveNow(); }
+    renderDecos(); syncBar();
+  }
+  $("#decoBtn").addEventListener("click", () => setDecorating(true));
+  $("#dbDone").addEventListener("click", () => setDecorating(false));
+  window.addEventListener("blockwall-auth", () => { if (decorating && !isAdmin) setDecorating(false); });
+  window.addEventListener("blockwall-tab", () => { selId = null; syncBar(); });
+
+  /* ----- add (upload) ----- */
+  $("#dbAdd").addEventListener("click", () => {
+    if (decos.length >= MAX_DECO) return toast("That's the limit (" + MAX_DECO + " graphics). Delete one first.");
+    $("#dbFile").click();
+  });
+  $("#dbFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+    if (!/^image\//.test(file.type)) return toast("Please choose an image file");
+    if (file.size > 10 * 1024 * 1024) return toast("That image is over 10 MB. Please use a smaller one.");
+    const btn = $("#dbAdd"); btn.disabled = true; btn.textContent = "Uploading...";
+    try {
+      const fd = new FormData();           // sent as-is (no compression) so transparent PNGs stay transparent
+      fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET); fd.append("folder", "bsid12/decor");
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
+      if (!res.ok) throw new Error("upload failed");
+      const url = (await res.json()).secure_url;
+      const tab = activeTab(), panel = document.querySelector(`.tabpanel[data-panel="${tab}"]`).getBoundingClientRect();
+      const d = { id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), url, tab,
+        x: 35, y: Math.max(0, Math.round(-panel.top + innerHeight * 0.2)), w: 28, pw: 44, r: 0, o: 100, back: false, float: false, phone: true };
+      decos.push(d); renderDecos(); select(d.id); queueSave();
+    } catch (err) { console.error(err); toast("Couldn't upload that image. Check your connection and try again."); }
+    btn.disabled = false; btn.textContent = "＋ Add graphic";
+  });
+
+  /* ----- drag to move ----- */
+  function moveTo(cx, cy){
+    if (!dragging) return;
+    const r = dragging.panel.getBoundingClientRect(), d = dragging.d;
+    d.x = clamp(Math.round(((cx - r.left) / r.width * 100 - dragging.gx) * 10) / 10, -30, 100);
+    d.y = Math.max(0, Math.round(cy - r.top - dragging.gy));
+    dragging.moved = true;
+    const el = elOf(d.id); if (el){ el.style.setProperty("--x", d.x); el.style.setProperty("--y", d.y); }
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!decorating) return;
+    const el = e.target.closest(".deco"); if (!el) return;
+    const d = decos.find((x) => x.id === el.dataset.id); if (!d) return;
+    e.preventDefault(); select(d.id);
+    const panel = el.closest(".tabpanel"), r = panel.getBoundingClientRect();
+    dragging = { d, panel, gx: (e.clientX - r.left) / r.width * 100 - d.x, gy: e.clientY - r.top - d.y, moved: false };
+    lastPtr = { x: e.clientX, y: e.clientY };
+    clearInterval(scrollTimer);
+    scrollTimer = setInterval(() => {                    // nudge the page when dragging near the top or the toolbar
+      if (!dragging || !lastPtr) return;
+      const barTop = $("#decoBar").getBoundingClientRect().top;
+      if (lastPtr.y > barTop - 50) scrollBy(0, 14); else if (lastPtr.y < 120) scrollBy(0, -14); else return;
+      moveTo(lastPtr.x, lastPtr.y);
+    }, 30);
+  });
+  window.addEventListener("pointermove", (e) => { if (!dragging) return; lastPtr = { x: e.clientX, y: e.clientY }; moveTo(e.clientX, e.clientY); });
+  const endDrag = () => { if (!dragging) return; clearInterval(scrollTimer); const moved = dragging.moved; dragging = null; if (moved) queueSave(); };
+  window.addEventListener("pointerup", endDrag); window.addEventListener("pointercancel", endDrag);
+  document.addEventListener("click", (e) => {            // tapping empty space deselects; a tap on a graphic is not a click on the page
+    if (!decorating) return;
+    if (e.target.closest(".deco")) { e.preventDefault(); e.stopPropagation(); return; }
+    if (!e.target.closest("#decoBar, .tabs, .nav, dialog, #toast")) select(null);
+  }, true);
+
+  /* ----- controls for the selected graphic ----- */
+  function edit(fn){ const d = selected(); if (!d) return; fn(d); const el = elOf(d.id); if (el) paintEl(el, d); syncBar(); queueSave(); }
+  $("#dbW").addEventListener("input", (e) => edit((d) => { d.w = +e.target.value; }));
+  $("#dbPW").addEventListener("input", (e) => edit((d) => { d.pw = +e.target.value; }));
+  $("#dbR").addEventListener("input", (e) => edit((d) => { d.r = +e.target.value; }));
+  $("#dbO").addEventListener("input", (e) => edit((d) => { d.o = +e.target.value; }));
+  $("#dbBack").addEventListener("change", (e) => edit((d) => { d.back = e.target.checked; }));
+  $("#dbFloat").addEventListener("change", (e) => edit((d) => { d.float = e.target.checked; }));
+  $("#dbPhone").addEventListener("change", (e) => edit((d) => { d.phone = e.target.checked; }));
+  $("#dbTab").addEventListener("change", (e) => {
+    const d = selected(); if (!d) return;
+    d.tab = e.target.value; selId = null; renderDecos(); syncBar(); queueSave();
+    toast("Moved to " + TAB_NAMES[d.tab] + ". Open that tab to keep editing it.");
+  });
+  $("#dbDup").addEventListener("click", () => {
+    const d = selected(); if (!d) return;
+    if (decos.length >= MAX_DECO) return toast("That's the limit (" + MAX_DECO + " graphics).");
+    const c = { ...d, id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x: clamp(d.x + 4, -30, 100), y: d.y + 30 };
+    decos.push(c); renderDecos(); select(c.id); queueSave();
+  });
+  $("#dbDel").addEventListener("click", () => {
+    const d = selected(); if (!d || !confirm("Delete this graphic?")) return;
+    decos = decos.filter((x) => x.id !== d.id); selId = null; renderDecos(); syncBar(); queueSave();
+  });
+}
+
 const TABS = ["home","announcement","calendar","gallery","officers","resources","partners","feedback"];
 function showTab(name){
   if (!TABS.includes(name)) name = "home";
@@ -3827,6 +4071,7 @@ function showTab(name){
   if (panel === "announcement" && !annViewed){ annViewed = true; renderExtras(); setTimeout(markSeen, 3000); }
   history.replaceState(null, "", "#" + name);
   scrollTo(0, 0);
+  window.dispatchEvent(new Event("blockwall-tab"));
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-tab],[data-go]"); if (!t) return;
