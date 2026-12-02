@@ -2796,6 +2796,8 @@ function renderTeams(){
   });
   $("#plist").innerHTML = rows.join("") || `<p class="note">${ROSTER.length ? "No match." : "The class list is empty. The admin can add names below."}</p>`;
   $("#rimport").hidden = rosterDocs.length > 0 || !FALLBACK_ROSTER.length;
+  window.BW_PARTNERS = { roster: [...ROSTER], free: ROSTER.filter(n => !owner.has(normN(n))), course: curCourse };
+  window.dispatchEvent(new Event("bw-partners"));
 
   const sorted = [...teams].sort((x, y) => x.members[0].localeCompare(y.members[0]));
   $("#pteams").innerHTML = sorted.length ? sorted.map(t => {
@@ -4627,6 +4629,7 @@ for (let i = 0; i < 14; i++){
   window.addEventListener('resize', function(){ if (!ov.hidden) apply(); });
 })();
 </script>
+<script src="picker.js"></script>
 <script src="games.js"></script>
 </body>
 </html>

@@ -12,7 +12,8 @@ const PAL=['#a3452b','#6b2b3a','#4f677d','#3f7a5c','#c78100','#b99b6b'];
 const st=document.createElement('style');
 st.textContent=`
 #gmBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--maroon);border:1.5px solid var(--maroon);border-radius:6px;padding:8px 14px;font:600 .78rem var(--mono);letter-spacing:.06em;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-#gmBtn img{display:none;width:34px;height:34px;aspect-ratio:1/1;object-fit:cover;border-radius:6px;flex:none}
+#gmBtn{width:64px;height:64px;padding:0;gap:0;justify-content:center;border-radius:12px;overflow:hidden;font-size:1.9rem;line-height:1}
+#gmBtn img{display:none;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:0;flex:none}
 body.decorating #gmBtn{display:none!important}
 #gmOv{position:fixed;inset:0;z-index:4000;background:var(--board);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #gmOv[hidden]{display:none!important}
@@ -223,7 +224,7 @@ document.head.appendChild(st);
 /* ---------- launcher + overlay ---------- */
 const btn=document.createElement('button');btn.id='gmBtn';btn.type='button';btn.setAttribute('aria-label','Open games');
 /* ICON: assets/game-icon-512.png (512 x 512). It replaces the emoji once it loads. */
-btn.innerHTML='<img src="assets/game-icon-512.png" width="512" height="512" alt="" decoding="async" onload="this.style.display=\'block\';this.nextElementSibling.style.display=\'none\'"><span>🧩</span> Games';
+btn.innerHTML='<img src="assets/game-icon-512.png" width="512" height="512" alt="" decoding="async" onload="this.style.display=\'block\';this.nextElementSibling.style.display=\'none\'"><span>🧩</span>';
 document.body.appendChild(btn);
 const ov=document.createElement('div');ov.id='gmOv';ov.hidden=true;
 ov.innerHTML='<div class="gm-top"><button class="gm-back" hidden>‹ Games</button><b class="gm-title">Studio Games</b><small class="gm-ver"></small><button class="gm-snd" aria-label="Sound on/off">🔊</button><button class="gm-x" aria-label="Close">✕</button></div><div class="gm-body"></div>';

@@ -4,9 +4,9 @@
 // Bump CACHE only if you ever want to wipe everyone's saved copy.
 // >>> EVERY TIME you update the website, change this number (1.0.1, 1.0.2 ...).
 // That makes everyone's app show the "Update now" bar.
-const VERSION = '1.4.5';
+const VERSION = '1.4.6';
 const CACHE = 'blockwall-v1';
-const SHELL = ['./', './index.html', './config.js', './games.js', './manifest.json',
+const SHELL = ['./', './index.html', './config.js', './games.js', './picker.js', './manifest.json',
   './assets/logo.png', './assets/pens.png', './assets/icon-192.png', './assets/icon-512.png',
   './assets/game-icon.png', './assets/game-icon-512.png', './assets/game-bb.png', './assets/game-cw.png', './assets/game-ds.png'];
 
