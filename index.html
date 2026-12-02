@@ -481,6 +481,84 @@ body:not(.admin) #fbPostBtn{display:none !important}
 @keyframes ofSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.of-frame::before{animation:none}}
 
+/* ===== iOS-style grouped cards for Officers (cross-device UI) ===== */
+body.ios-officers-ui #officersGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  max-width: 780px;
+}
+@media (min-width: 760px) {
+  body.ios-officers-ui #officersGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+body.ios-officers-ui #officersGrid > .card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  background: rgba(248, 243, 231, 0.92);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: 0 8px 20px -12px rgba(44, 52, 64, 0.25);
+  background-image: none;
+  container-type: normal;
+}
+body.ios-officers-ui #officersGrid > .card::before {
+  display: none;
+}
+body.ios-officers-ui #officersGrid .of-frame {
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  flex: none;
+  border-width: 3px;
+  box-shadow: 0 4px 10px -4px rgba(40, 25, 10, 0.35);
+}
+body.ios-officers-ui #officersGrid .of-frame::before,
+body.ios-officers-ui #officersGrid .of-frame::after {
+  display: none;
+}
+body.ios-officers-ui #officersGrid .of-frame img {
+  width: 54px;
+  height: 54px;
+}
+body.ios-officers-ui #officersGrid .ios-of-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+body.ios-officers-ui #officersGrid h2 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+body.ios-officers-ui #officersGrid .tag {
+  font-size: 0.72rem;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.ios-officers-ui #officersGrid .admin-row {
+  border-top: 0;
+  padding-top: 6px;
+  margin-top: 2px;
+  gap: 6px;
+}
+
 /* ===== Gallery: masonry ===== */
 #galleryGrid{display:block !important; column-width:240px; column-gap:16px}
 .gcard{position:relative; break-inside:avoid; margin:0 0 16px; border-radius:14px; overflow:hidden; background:#2b2620; box-shadow:0 12px 26px -14px rgba(40,25,10,.6)}
@@ -1025,6 +1103,15 @@ html,body{overflow-x:clip; max-width:100%}
 
 <section class="tabpanel" data-panel="officers" hidden>
   <h2 class="section-title">Officers</h2>
+
+  <!-- Paste the toggle button right here -->
+  <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+    <button type="button" class="mini" id="toggleOfficerStyleBtn" aria-pressed="true">iOS Card View: On</button>
+  </div>
+
+  <div id="officersGrid"></div>
+</section>
+
   <form class="admin-panel" id="officerForm">
     <h3 id="officerHead">Add officer</h3>
     <input class="field" type="text" id="officerName" placeholder="Full name" required>
@@ -1662,9 +1749,11 @@ function renderOfficers(){
   $("#officersEmpty").hidden = officerDocs.length > 0;
   grid.innerHTML = officerDocs.map((item) => `<article class="card">
       <span class="of-frame"><img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy"></span>
-      <h2>${esc(item.name)}</h2>
-      <span class="tag">${esc(item.role)}</span>
-      ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(item.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
+      <div class="ios-of-meta">
+        <h2>${esc(item.name)}</h2>
+        <span class="tag">${esc(item.role)}</span>
+        ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(item.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
+      </div>
     </article>`).join("");
   // only shrink names that actually overflow past the card's width
   grid.querySelectorAll("h2").forEach((h2) => {
@@ -1673,8 +1762,19 @@ function renderOfficers(){
   });
 }
 window.addEventListener("blockwall-auth", renderOfficers);
+
+document.body.classList.add("ios-officers-ui");
+$("#toggleOfficerStyleBtn")?.addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  const on = document.body.classList.toggle("ios-officers-ui");
+  btn.setAttribute("aria-pressed", String(on));
+  btn.textContent = on ? "iOS Card View: On" : "iOS Card View: Off";
+  renderOfficers();
+});
+
 function resetOfficerForm(){
-  editingOfficer = null;
+
+editingOfficer = null;
   $("#officerForm").reset();
   $("#officerHead").textContent = "Add officer";
   $("#officerGo").textContent = "Save Officer";
