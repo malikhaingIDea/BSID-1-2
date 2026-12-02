@@ -965,6 +965,69 @@ body.decorating .deco.nophone{display:block; opacity:.4}
 .db-chk label{flex-direction:row; align-items:center; gap:6px; font-weight:500; font-size:.84rem}
 .db-btns{grid-column:1/-1; display:flex; gap:8px; flex-wrap:wrap}
 .btn.danger{color:#d23b3b; border-color:#d23b3b}
+
+/* ===== v1.2.3: swipe rails, archive folder, sound toggle ===== */
+/* Rails: tab bar, filter chips and segmented switches slide sideways with a thumb or the mouse wheel.
+   Soft edge fades show there is more to reveal. (JS adds .rail, .fade-l and .fade-r.) */
+.rail{overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  scroll-snap-type:x proximity; max-width:100%}
+.rail::-webkit-scrollbar{display:none}
+.rail > *{scroll-snap-align:center}
+.rail.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.rail.fade-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent); mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent)}
+.rail.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent); mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
+.tabs{justify-content:safe center; min-width:0}            /* "safe" = the first tab can never get stuck off-screen */
+.tabs button{scroll-margin-inline:24px}
+.seg.rail{display:flex; width:fit-content}
+@media (min-width:761px) and (max-width:1500px){
+  .nav{gap:10px}
+  .tabs{gap:2px}
+  .tabs button{padding:10px 9px; font-size:.74rem; letter-spacing:.04em}
+  .nav .admin-btn{padding:8px 12px; font-size:.74rem; letter-spacing:.06em}
+  .snd-btn{margin-left:2px}
+}
+@media (min-width:761px) and (max-width:1319px){        /* tablets / small laptops: tabs get their own full-width row */
+  .nav{flex-wrap:wrap; row-gap:8px}
+  .tabs{order:3; flex:1 1 100%; width:100%; margin:0; justify-content:safe center}
+  .tabs button{padding:10px 14px; font-size:.78rem}
+  .pres{margin-left:auto}
+  .pres + #signBtn{margin-left:0 !important}
+  #signBtn{margin-left:auto !important}
+}
+@media (max-width:760px){
+  .tabs{padding:2px 12px 4px; margin:0 -14px; width:calc(100% + 28px)}   /* run edge to edge so the fade sits at the screen edge */
+  .tabs button{scroll-margin-inline:16px}
+}
+
+/* Archive button: sits at the far right of the filter row, level with the search box edge */
+.toolrow .chips{flex:1 1 0}
+.arch-btn{flex:none; margin-left:auto; display:inline-flex; align-items:center; gap:8px; cursor:pointer; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink);
+  border-radius:8px; padding:7px 13px; font:600 .78rem var(--mono); letter-spacing:.08em; text-transform:uppercase; min-height:38px; transition:.15s}
+.arch-btn svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.arch-btn b{min-width:20px; padding:0 6px; border-radius:99px; background:var(--ink); color:var(--paper); font-size:.7rem; line-height:20px; text-align:center}
+.arch-btn:hover{background:rgba(255,255,255,.7); box-shadow:0 2px 0 var(--ink)}
+.arch-btn[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2)}
+.arch-btn[aria-pressed="true"] b{background:var(--accent-ink); color:var(--accent)}
+.arch-btn:focus-visible{outline:3px solid var(--accent-soft); outline-offset:2px}
+@media (max-width:520px){ .arch-btn{padding:6px 10px; gap:6px; font-size:.72rem; letter-spacing:.04em} }
+.arch-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 4px; padding:12px 14px; border:1.5px dashed var(--line); border-radius:var(--radius); background:rgba(255,253,247,.7)}
+.arch-head p{margin:0; flex:1 1 220px; font-size:.88rem; color:var(--muted)}
+.arch-head .mini{flex:none; font-weight:600}
+.card.archived{filter:saturate(.7)}
+.card.archived::before{opacity:.6}
+.tagrow .archmark{color:var(--muted); font-weight:600}
+.admin-row{flex-wrap:wrap}
+
+/* Sound toggle */
+.snd-btn{flex:none; width:40px; height:40px; display:inline-grid; place-items:center; margin-left:8px; background:transparent; color:var(--maroon); border:1.5px solid var(--maroon); border-radius:4px; cursor:pointer; transition:.15s}
+.snd-btn:hover{background:var(--maroon); color:var(--paper)}
+.snd-btn svg{width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.snd-btn .off{display:none}
+.snd-btn[aria-pressed="false"] .on{display:none}
+.snd-btn[aria-pressed="false"] .off{display:block}
+.snd-btn[aria-pressed="false"]{opacity:.65}
+@media (max-width:760px){ .snd-btn{width:40px; height:40px; margin:0 0 0 6px} }
+@media (max-width:430px){ .snd-btn{width:36px; height:38px; margin-left:4px} }
 </style>
 <script src="config.js"></script>
 </head>
@@ -986,6 +1049,10 @@ body.decorating .deco.nophone{display:block; opacity:.4}
    <button class="pres" id="pres" type="button" hidden aria-label="People online now"><i></i><b id="presN">1</b><span class="w">online</span></button>
    <button class="admin-btn" id="signBtn" type="button" style="margin-right:8px">Sign in</button>
    <button class="admin-btn" id="proBtn" type="button">Admin</button>
+   <button class="snd-btn" id="sndBtn" type="button" aria-pressed="true" aria-label="Click sounds: on" title="Click sounds on/off">
+     <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>
+     <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
+   </button>
 </nav>
 <div id="presPop" hidden role="status"></div>
 <div id="fbTopBar" hidden></div>
@@ -1054,6 +1121,10 @@ body.decorating .deco.nophone{display:block; opacity:.4}
     </div>
     <div class="toolrow">
       <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <button type="button" class="arch-btn" id="archBtn" aria-pressed="false" title="Past announcements are kept here">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/><path d="M9 13.5h6"/></svg>
+        <span>Archive</span><b id="archN">0</b>
+      </button>
     </div>
   </div>
   <main id="board" aria-live="polite"></main>
@@ -1436,7 +1507,7 @@ let posts = [];
 const SEEN_KEY = "blockwall-lastseen";
 let lastSeen = 0, annViewed = false, firstVisit = true;
 try { lastSeen = Number(localStorage.getItem(SEEN_KEY) || 0); firstVisit = !lastSeen; } catch {}
-const isNew = (p) => !!lastSeen && p.createdAt && toDate(p.createdAt).getTime() > lastSeen;
+const isNew = (p) => !p.archived && !!lastSeen && p.createdAt && toDate(p.createdAt).getTime() > lastSeen;
 function markSeen(){
   if (!posts.length) return;
   const newest = Math.max(...posts.map(p => p.createdAt ? toDate(p.createdAt).getTime() : 0));
@@ -1444,6 +1515,7 @@ function markSeen(){
 }
 let filterCat = "all";
 let searchText = "";
+let showArchive = false;   // true while the Archive folder is open on the Announcement tab
 let isAdmin = false;
 let curUser = null, member = null;
 const io = ("IntersectionObserver" in window)
@@ -1542,6 +1614,9 @@ $("#chips").addEventListener("click", (e) => {
   filterCat = b.dataset.cat; buildChips(); render();
 });
 $("#q").addEventListener("input", (e) => { searchText = e.target.value.trim().toLowerCase(); render(); });
+function setArchive(on){ showArchive = on; render(); if (on) scrollTo({ top: 0 }); }
+$("#archBtn").addEventListener("click", () => setArchive(!showArchive));
+$("#board").addEventListener("click", (e) => { if (e.target.closest("[data-arch-back]")) setArchive(false); });
 $("#pCat").innerHTML = CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
 
 /* ---------- card markup ---------- */
@@ -1564,24 +1639,20 @@ function cardHTML(p){
   const rel = ago(created);
   const due = dueText(p);
   return `
-  <article class="card ${p.pinned ? "pinned" : ""}" style="--c:${esc(cat.color)}">
-    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject ? `<span class="subj">${esc(p.subject)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+  <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     <h2>${esc(p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
     <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}</div>
-    ${isAdmin ? `<div class="admin-row">
-      <button class="mini" data-act="pin" data-id="${esc(p.id)}">${p.pinned ? "Unpin" : "Pin"}</button>
-      <button class="mini" data-act="edit" data-id="${esc(p.id)}">Edit</button>
-      <button class="mini danger" data-act="del" data-id="${esc(p.id)}">Delete</button>
-    </div>` : ""}
+    ${adminRow(p)}
   </article>`;
 }
 
 /* ---------- views ---------- */
 function filtered(){
-  let list = posts.filter(p => filterCat === "all" || p.category === filterCat);
+  let list = posts.filter(p => !!p.archived === showArchive && (filterCat === "all" || p.category === filterCat));
   if (searchText){
     list = list.filter(p => [p.title, p.body, p.subject, catOf(p).name, ...(p.checklist || [])].join(" ").toLowerCase().includes(searchText));
   }
@@ -1603,11 +1674,20 @@ function groupBySubject(arr){
   return out.map((g) => g.items && g.items.length === 1 ? { post: g.items[0] } : g);
 }
 function adminRow(p){
-  return isAdmin ? `<div class="admin-row">
-      <button class="mini" data-act="pin" data-id="${esc(p.id)}">${p.pinned ? "Unpin" : "Pin"}</button>
-      <button class="mini" data-act="edit" data-id="${esc(p.id)}">Edit</button>
-      <button class="mini danger" data-act="del" data-id="${esc(p.id)}">Delete</button>
-    </div>` : "";
+  if (!isAdmin) return "";
+  const id = esc(p.id);
+  return p.archived
+    ? `<div class="admin-row">
+      <button class="mini" data-act="restore" data-id="${id}">Restore</button>
+      <button class="mini" data-act="edit" data-id="${id}">Edit</button>
+      <button class="mini danger" data-act="del" data-id="${id}">Delete</button>
+    </div>`
+    : `<div class="admin-row">
+      <button class="mini" data-act="pin" data-id="${id}">${p.pinned ? "Unpin" : "Pin"}</button>
+      <button class="mini" data-act="edit" data-id="${id}">Edit</button>
+      <button class="mini" data-act="archive" data-id="${id}">Archive</button>
+      <button class="mini danger" data-act="del" data-id="${id}">Delete</button>
+    </div>`;
 }
 function stackHTML(g){
   const items = [...g.items].sort((a, b) => (a.eventDate || "9999").localeCompare(b.eventDate || "9999") || toDate(b.createdAt) - toDate(a.createdAt));
@@ -1632,6 +1712,7 @@ function renderCards(list){
   const pinned = list.filter(p => p.pinned);
   const rest = list.filter(p => !p.pinned);
   const cards = (arr) => groupBySubject(arr).map((x) => x.post ? cardHTML(x.post) : stackHTML(x)).join("");
+  if (showArchive) return `<div class="section-title">Archived announcements</div><div class="grid">${cards(list)}</div>`;
   let html = "";
   if (pinned.length) html += `<div class="section-title">Pinned</div><div class="grid">${cards(pinned)}</div>`;
   if (rest.length) html += `<div class="section-title">${pinned.length ? "Latest" : "Latest announcements"}</div><div class="grid">${cards(rest)}</div>`;
@@ -1639,12 +1720,13 @@ function renderCards(list){
 }
 
 function renderExtras(){
+  const live = posts.filter(p => !p.archived);   // archived posts stay out of the unread badge and the home "coming up" strip
   if (firstVisit && posts.length){ markSeen(); firstVisit = false; }
   // unread count on the Announcement tab
   const tabBtn = document.querySelector('.tabs [data-tab="announcement"]');
   if (tabBtn){
     let c = tabBtn.querySelector(".cnt");
-    const n = annViewed ? 0 : posts.filter(isNew).length;
+    const n = annViewed ? 0 : live.filter(isNew).length;
     if (n && !c){ c = document.createElement("span"); c.className = "cnt"; tabBtn.appendChild(c); }
     if (c){ c.textContent = n; c.hidden = !n; }
   }
@@ -1652,12 +1734,12 @@ function renderExtras(){
   const host = $("#weekStrip"); if (!host) return;
   const today = isoOf(new Date());
   const end = isoOf(new Date(Date.now() + 7 * 86400000));
-  const soon = posts.filter(p => p.eventDate && p.eventDate >= today && p.eventDate <= end)
+  const soon = live.filter(p => p.eventDate && p.eventDate >= today && p.eventDate <= end)
     .sort((a, b) => (a.eventDate + (a.eventTime || "")).localeCompare(b.eventDate + (b.eventTime || "")));
-  const nNew = posts.filter(isNew).length;
+  const nNew = live.filter(isNew).length;
   const tl = calReady ? dayLegends(today) : [];
   const todayRow = tl.length ? `<button type="button" class="wk-row wk-today" data-go="calendar" style="--c:${esc(tl[0].color)}"><b>Today: ${tl.map((l) => esc((l.icon ? l.icon + " " : "") + l.name)).join(" · ")}</b>${(calDays[today] || {}).note ? `<span>${esc(calDays[today].note)}</span>` : ""}</button>` : "";
-  if (!posts.length){ host.innerHTML = todayRow ? `<div class="wk-title">Today</div>${todayRow}` : ""; return; }
+  if (!live.length){ host.innerHTML = todayRow ? `<div class="wk-title">Today</div>${todayRow}` : ""; return; }
   host.innerHTML = `<div class="wk-title">Coming up this week</div>${todayRow}
     ${nNew ? `<button type="button" class="wk-row wk-new" data-go="announcement"><b>${nNew} new announcement${nNew === 1 ? "" : "s"}</b><span>since your last visit</span></button>` : ""}
     ${soon.length ? soon.slice(0, 5).map(p => `<button type="button" class="wk-row" data-go="announcement" style="--c:${esc(catOf(p).color)}"><b>${esc(p.title)}</b><span>${esc(dueText(p))}</span>${countdown(p) ? `<em>${esc(countdown(p))}</em>` : ""}</button>`).join("") : `<div class="wk-none">Nothing due in the next 7 days.</div>`}`;
@@ -1669,15 +1751,24 @@ function render(){
   const board = $("#board");
   if (!configured){ board.innerHTML = ""; return; }
   const list = filtered();
+  const nArch = posts.filter(p => p.archived).length;
+  $("#archN").textContent = nArch;
+  $("#archBtn").setAttribute("aria-pressed", String(showArchive));
+  $("#q").placeholder = showArchive ? "Search the archive" : "Search announcements";
+  const qLabel = document.querySelector('label[for="q"]'); if (qLabel) qLabel.textContent = $("#q").placeholder;
+  const head = showArchive ? `<div class="arch-head"><button type="button" class="mini" data-arch-back>← Back to announcements</button><p>Past announcements are kept here, safe and searchable.${isAdmin ? " Use Restore to bring one back to the board." : ""}</p></div>` : "";
   if (!posts.length){
-    board.innerHTML = `<div class="empty"><b>Nothing posted yet</b>${isAdmin ? "Tap “New announcement” to post the first one." : "Check back soon. Posts show up here the moment they're published."}</div>`;
+    board.innerHTML = head + `<div class="empty"><b>Nothing posted yet</b>${isAdmin ? "Tap “New announcement” to post the first one." : "Check back soon. Posts show up here the moment they're published."}</div>`;
     return;
   }
   if (!list.length){
-    board.innerHTML = `<div class="empty"><b>No matches</b>Try a different word or choose another category.</div>`;
+    const bare = !searchText && filterCat === "all";
+    board.innerHTML = head + (showArchive
+      ? `<div class="empty"><b>${bare ? "The archive is empty" : "No matches"}</b>${bare ? (isAdmin ? "Use Archive on any announcement to keep it here without cluttering the board." : "Old announcements will be kept here.") : "Try a different word or choose another category."}</div>`
+      : `<div class="empty"><b>${bare ? "All caught up" : "No matches"}</b>${bare ? "No active announcements right now. Older ones are in the Archive." : "Try a different word or choose another category."}</div>`);
     return;
   }
-  board.innerHTML = renderCards(list);
+  board.innerHTML = head + renderCards(list);
 }
 
 /* ---------- firebase ---------- */
@@ -2501,10 +2592,16 @@ document.addEventListener("click", async (e) => {
     if (act === "pin"){
       await updateDoc(doc(db, "announcements", p.id), { pinned: !p.pinned });
       toast(p.pinned ? "Unpinned" : "Pinned to top");
+    } else if (act === "archive"){
+      await updateDoc(doc(db, "announcements", p.id), { archived: true, archivedAt: serverTimestamp(), pinned: false });
+      toast("Moved to the Archive");
+    } else if (act === "restore"){
+      await updateDoc(doc(db, "announcements", p.id), { archived: false });
+      toast("Restored to the board");
     } else if (act === "edit"){
       openPost(p);
     } else if (act === "del"){
-      if (confirm(`Delete "${p.title}"? This can't be undone.`)){
+      if (confirm(`Delete "${p.title}"? This can't be undone.${p.archived ? "" : "\n\nTip: Cancel and use Archive to keep it."}`)){
         await deleteDoc(doc(db, "announcements", p.id)); toast("Deleted");
         }
     }
@@ -4085,6 +4182,99 @@ for (let i = 0; i < 14; i++){
     if (deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }); }
     else alert('To install on iPhone: open this page in Safari, tap the Share button, then choose "Add to Home Screen".');
   });
+})();
+</script>
+<script>
+/* ---------- v1.2.3: tab click sound (made in the browser, no audio file to load) ---------- */
+(function(){
+  var KEY = 'blockwall-sound', ctx = null, on = true;
+  try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+  var btn = document.getElementById('sndBtn');
+  function paint(){
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', 'Click sounds: ' + (on ? 'on' : 'off'));
+  }
+  function audio(){
+    if (!ctx){
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      try { ctx = new C(); } catch (e) { return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  // a pentatonic ladder: each tab has its own gentle pitch, so moving right sounds like climbing a scale
+  var NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+  function tick(i){
+    var c = audio(); if (!c) return;
+    var t = c.currentTime, f = NOTES[(i < 0 ? 0 : i) % NOTES.length];
+    var out = c.createGain(); out.gain.value = 0.9; out.connect(c.destination);
+    // 1) a soft wooden "tok" (pencil tapped on a drafting table)
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(f * 0.5, t); o.frequency.exponentialRampToValueAtTime(f * 0.25, t + 0.07);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.1);
+    // 2) a bright chime on top that carries the tab's note
+    var o2 = c.createOscillator(), g2 = c.createGain();
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f, t + 0.012);
+    g2.gain.setValueAtTime(0.0001, t + 0.012); g2.gain.exponentialRampToValueAtTime(0.1, t + 0.02); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o2.connect(g2); g2.connect(out); o2.start(t + 0.012); o2.stop(t + 0.22);
+    // 3) a tiny burst of paper-y noise for texture
+    var n = Math.floor(c.sampleRate * 0.03), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (var k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / n);
+    var ns = c.createBufferSource(), bp = c.createBiquadFilter(), g3 = c.createGain();
+    ns.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 3200; g3.gain.value = 0.05;
+    ns.connect(bp); bp.connect(g3); g3.connect(out); ns.start(t);
+  }
+  window.blockwallTick = tick;
+  var TABS = ['home','announcement','calendar','gallery','officers','resources','partners','feedback'];
+  document.addEventListener('click', function(e){
+    if (!on || document.hidden) return;
+    var t = e.target.closest('.tabs [data-tab], .brand[data-tab], [data-go]'); if (!t) return;
+    tick(TABS.indexOf(t.dataset.tab || t.dataset.go));
+  }, true);
+  if (btn) btn.addEventListener('click', function(){
+    on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
+    paint(); if (on) tick(4);
+  });
+  paint();
+})();
+</script>
+<script>
+/* ---------- v1.2.3: swipe rails (tab bar, filter chips, switches) ---------- */
+(function(){
+  var SEL = '.tabs, .chips, .seg';
+  function fades(el){
+    el.classList.toggle('fade-l', el.scrollLeft > 4);
+    el.classList.toggle('fade-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }
+  function wire(el){
+    if (el._rail) return; el._rail = 1;
+    el.classList.add('rail');
+    el.addEventListener('scroll', function(){ fades(el); }, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(function(){ fades(el); }).observe(el);
+    if ('MutationObserver' in window) new MutationObserver(function(){ fades(el); }).observe(el, { childList: true, subtree: true });
+    // mouse wheel / trackpad: a vertical wheel over the rail slides it sideways (until the end, then the page scrolls)
+    el.addEventListener('wheel', function(e){
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY) || el.scrollWidth <= el.clientWidth + 2) return;
+      var max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+      e.preventDefault(); el.scrollLeft += e.deltaY;
+    }, { passive: false });
+    fades(el);
+  }
+  function all(){ document.querySelectorAll(SEL).forEach(wire); }
+  all(); window.addEventListener('load', all);
+  // keep the open tab in view and centred when it is off-screen
+  function centreActive(smooth){
+    var bar = document.querySelector('.tabs'), a = bar && bar.querySelector('[aria-selected="true"]'); if (!a) return;
+    var bb = bar.getBoundingClientRect(), ab = a.getBoundingClientRect();
+    var left = bar.scrollLeft + (ab.left - bb.left) - (bar.clientWidth - ab.width) / 2;
+    bar.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+  }
+  window.addEventListener('blockwall-tab', function(){ centreActive(true); });
+  window.addEventListener('load', function(){ centreActive(false); });
+  window.addEventListener('resize', function(){ centreActive(false); });
 })();
 </script>
 </body>
