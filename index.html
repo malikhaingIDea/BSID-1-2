@@ -3862,6 +3862,35 @@ for (let i = 0; i < 14; i++){
   if ('ResizeObserver' in window) new ResizeObserver(sync).observe(nav); else window.addEventListener('resize', sync);
   window.addEventListener('load', sync);
 })();
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const tabSound = new Audio("assets/sounds/click.mp3");
+
+    const targetTabs = [
+      "HOME",
+      "ANNOUNCEMENT",
+      "CALENDAR",
+      "GALLERY",
+      "OFFICERS",
+      "RESOURCES",
+      "PARTNERS",
+      "SUGGESTIONS"
+    ];
+
+    document.querySelectorAll("a, button, [role='tab']").forEach((el) => {
+      const tabText = el.textContent.trim().toUpperCase();
+
+      if (targetTabs.includes(tabText)) {
+        el.addEventListener("click", () => {
+          tabSound.currentTime = 0;
+          tabSound.play();
+        });
+      }
+    });
+  });
+</script>
+
 </script>
 </body>
 </html>
