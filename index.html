@@ -467,173 +467,41 @@ body:not(.admin) #fbPostBtn{display:none !important}
 @keyframes rise{from{opacity:0; transform:translateY(24px) scale(.97)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1} .reveal.in{animation:none}}
 
-/* ===== Officers: original 4-column layout + a drafting-compass photo frame ===== */
-#officersGrid{display:grid; grid-template-columns:repeat(4,1fr); gap:20px}
-@media (max-width:900px){#officersGrid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:520px){#officersGrid{grid-template-columns:1fr}}
-#officersGrid > *{display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 20px 22px; container-type:inline-size}
-#officersGrid h2{font-size:clamp(.72rem,6.2cqi,1.15rem); line-height:1.25; white-space:nowrap; max-width:100%}
-.of-frame{position:relative; flex:none; width:118px; height:118px; border-radius:50%; display:grid; place-items:center; margin:6px 0 20px; background:radial-gradient(circle at 30% 25%, #fff, var(--paper)); border:5px solid var(--accent); box-shadow:0 0 0 3px var(--paper), 0 0 0 5px var(--maroon), 0 14px 20px -12px rgba(40,25,10,.6)}
-.of-frame::before{content:""; position:absolute; inset:-15px; border-radius:50%; border:1.5px dashed var(--accent-2); opacity:.55; animation:ofSpin 48s linear infinite; pointer-events:none}
-.of-frame::after{content:""; position:absolute; top:-21px; left:50%; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--maroon); box-shadow:0 0 0 3px var(--paper); pointer-events:none}
-#officersGrid .of-frame img{width:96px; height:96px; border-radius:50%; object-fit:cover; margin:0; border:2px solid #fff}
-#officersGrid > *:hover .of-frame::before{animation-duration:10s; opacity:.9}
-@keyframes ofSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.of-frame::before{animation:none}}
-
-/* ===== Full-Bleed Photo Tile for Officers + Hover Reveal/Colorize ===== */
-body.ios-officers-ui #officersGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+/* ===== Officers: frameless photo tiles, one calm style =====
+   Photo fills the tile (no ring or border). Names always wrap instead of being cut off,
+   and their size steps down with name length (classes n1..n4 are set in renderOfficers).
+   To change name sizes, edit the four .n1 .n2 .n3 .n4 lines below. */
+.off-intro{margin:-6px 2px 18px; max-width:56ch; color:var(--muted)}
+#officersGrid{--cols:2; --gap:14px; display:flex; flex-wrap:wrap; justify-content:center; gap:var(--gap)}
+@media (min-width:680px){#officersGrid{--cols:3; --gap:18px}}
+@media (min-width:1024px){#officersGrid{--cols:4}}
+.of-tile{position:relative; flex:0 0 auto; width:calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); aspect-ratio:4 / 5;
+  border-radius:18px; overflow:hidden; isolation:isolate; container-type:inline-size; background:var(--board-2);
+  box-shadow:0 12px 24px -14px rgba(44,30,24,.55); transition:transform .32s cubic-bezier(.22,1,.36,1), box-shadow .32s ease}
+.of-tile::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(to top, rgba(40,22,26,.93) 0%, rgba(40,22,26,.58) 38%, rgba(40,22,26,0) 70%)}
+.of-frame{position:absolute; inset:0; display:block}
+.of-frame::after{content:""; position:absolute; inset:0; background:rgba(107,43,58,.10); mix-blend-mode:multiply; pointer-events:none}  /* one soft tint so every photo feels like the same set */
+.of-frame img{display:block; width:100%; height:100%; object-fit:cover; object-position:center 20%; transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.of-meta{position:absolute; left:0; right:0; bottom:0; z-index:2; padding:6cqi 7cqi 7cqi; pointer-events:none}
+.of-bar{display:block; width:26px; height:3px; border-radius:2px; background:#d98763; margin-bottom:9px; transition:width .35s ease}
+.of-meta h2{margin:0; font-family:var(--display); font-weight:700; color:#fff8ea; line-height:1.08; letter-spacing:-.005em;
+  text-wrap:balance; overflow-wrap:break-word; hyphens:none; text-shadow:0 1px 10px rgba(20,10,10,.35)}
+.of-meta h2.n1{font-size:clamp(1.15rem, 11cqi, 1.9rem)}
+.of-meta h2.n2{font-size:clamp(1.02rem, 8.6cqi, 1.6rem)}
+.of-meta h2.n3{font-size:clamp(.92rem, 7cqi, 1.35rem)}
+.of-meta h2.n4{font-size:clamp(.84rem, 6cqi, 1.15rem)}
+.of-role{display:block; margin-top:7px; font:600 clamp(.62rem, 3.6cqi, .76rem)/1.35 var(--mono); letter-spacing:.09em; text-transform:uppercase;
+  color:rgba(255,248,234,.84); overflow-wrap:break-word}
+.of-meta .admin-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding:0; border:0; pointer-events:auto}
+.of-meta .admin-row .mini{background:rgba(255,248,234,.16); color:#fff8ea; border:1px solid rgba(255,248,234,.4)}
+.of-meta .admin-row .mini.danger{color:#ffb9a6}
+@media (hover:hover){
+  .of-tile:hover{transform:translateY(-4px); box-shadow:0 18px 30px -14px rgba(44,30,24,.6)}
+  .of-tile:hover .of-frame img{transform:scale(1.05)}
+  .of-tile:hover .of-bar{width:52px}
 }
-@media (min-width: 680px) {
-  body.ios-officers-ui #officersGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-  }
-}
-@media (min-width: 1024px) {
-  body.ios-officers-ui #officersGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-  }
-}
-body.ios-officers-ui #officersGrid > .card {
-  position: relative;
-  display: block;
-  padding: 0;
-  margin: 0;
-  aspect-ratio: 4 / 5;
-  border-radius: 18px;
-  border: 0;
-  border-top: 0;
-  background: var(--board-2);
-  background-image: none;
-  box-shadow: 0 10px 22px -12px rgba(44, 52, 64, 0.35);
-  overflow: hidden;
-  container-type: normal;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
-}
-body.ios-officers-ui #officersGrid > .card::before {
-  display: none;
-}
-body.ios-officers-ui #officersGrid > .card::after {
-  content: "";
-  display: block;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(18, 16, 14, 0.88) 0%,
-    rgba(18, 16, 14, 0.36) 45%,
-    rgba(18, 16, 14, 0) 72%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-body.ios-officers-ui #officersGrid .of-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  display: block;
-}
-body.ios-officers-ui #officersGrid .of-frame::before,
-body.ios-officers-ui #officersGrid .of-frame::after {
-  display: none;
-}
-body.ios-officers-ui #officersGrid .of-frame img {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  object-fit: cover;
-  object-position: center top;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-body.ios-officers-ui #officersGrid .ios-of-meta {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  padding: 14px 14px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: left;
-}
-body.ios-officers-ui #officersGrid h2 {
-  color: #fff8ea;
-  font-size: clamp(1.05rem, 1.35vw, 1.28rem);
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  transform-origin: left bottom;
-  transition: transform 0.28s ease, color 0.28s ease;
-}
-body.ios-officers-ui #officersGrid .tag {
-  color: rgba(255, 248, 234, 0.78);
-  font-size: 0.84rem;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  opacity: 0.82;
-  transform: translateY(4px);
-  transform-origin: left bottom;
-  transition: opacity 0.28s ease, transform 0.28s ease, color 0.28s ease, font-size 0.28s ease;
-}
-body.ios-officers-ui #officersGrid .admin-row {
-  border-top: 0;
-  padding-top: 6px;
-  margin-top: 2px;
-  gap: 6px;
-}
-
-body.ios-officers-ui #officersGrid > .card:hover,
-body.ios-officers-ui #officersGrid > .card:focus-within {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 28px -12px rgba(44, 52, 64, 0.45);
-}
-body.ios-officers-ui #officersGrid > .card:hover .of-frame img,
-body.ios-officers-ui #officersGrid > .card:focus-within .of-frame img {
-  transform: scale(1.05);
-}
-body.ios-officers-ui #officersGrid > .card:hover h2,
-body.ios-officers-ui #officersGrid > .card:focus-within h2 {
-  color: #ffd166;
-  transform: scale(1.04);
-}
-body.ios-officers-ui #officersGrid > .card:hover .tag,
-body.ios-officers-ui #officersGrid > .card:focus-within .tag {
-  color: #7ef9c7;
-  font-size: 0.95rem;
-  opacity: 1;
-  transform: translateY(0) scale(1.03);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.ios-officers-ui #officersGrid > .card,
-  body.ios-officers-ui #officersGrid .of-frame img,
-  body.ios-officers-ui #officersGrid h2,
-  body.ios-officers-ui #officersGrid .tag {
-    transition: none;
-  }
-}
+@media (prefers-reduced-motion:reduce){.of-tile,.of-frame img,.of-bar{transition:none}}
 
 /* ===== Gallery: masonry ===== */
 #galleryGrid{display:block !important; column-width:240px; column-gap:16px}
@@ -1234,14 +1102,7 @@ body.decorating .deco.nophone{display:block; opacity:.4}
 
 <section class="tabpanel" data-panel="officers" hidden>
   <h2 class="section-title">Officers</h2>
-
-  <!-- Paste the toggle button right here -->
-  <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
-    <button type="button" class="mini" id="toggleOfficerStyleBtn" aria-pressed="true">iOS Card View: On</button>
-  </div>
-
-  <div id="officersGrid"></div>
-</section>
+  <p class="note off-intro">Meet the officers of BSID 1-2. Tap a photo to see it larger.</p>
 
   <form class="admin-panel" id="officerForm">
     <h3 id="officerHead">Add officer</h3>
@@ -1252,7 +1113,7 @@ body.decorating .deco.nophone{display:block; opacity:.4}
     <button class="btn" type="button" id="officerCancel" hidden>Cancel</button>
     <p class="note" id="officerHint" hidden style="margin:6px 0 0">Leave the photo empty to keep the current one.</p>
   </form>
-  <div class="grid" id="officersGrid"></div>
+  <div id="officersGrid"></div>
   <p class="note" id="officersEmpty">Officer list coming soon.</p>
 </section>
 
@@ -1454,6 +1315,7 @@ body.decorating .deco.nophone{display:block; opacity:.4}
       <label for="signPick">Your name</label>
       <select class="field" id="signPick"><option value="">Choose your name</option></select>
       <p class="hint" id="signPickHint" hidden></p>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="signRemember" checked> Keep me signed in on this device</label>
       <p class="err" id="signErr"></p>
       <div class="actions">
         <button class="btn" type="button" data-close>Cancel</button>
@@ -1828,7 +1690,7 @@ if (!configured){
   db = getFirestore(app);
 enableIndexedDbPersistence(db).catch(() => {});
   auth = getAuth(app);
-  setPersistence(auth, browserLocalPersistence).catch(() => {});   // stay signed in on this device
+  // Firebase keeps people signed in on this device by default; the sign-in dialogs choose otherwise only when "Keep me signed in" is unticked.
   storage = getStorage(app);
 
   const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"));
@@ -1905,30 +1767,20 @@ let editingOfficer = null, officersList = [], officerDocs = [];
 function renderOfficers(){
   const grid = $("#officersGrid"); if (!grid) return;
   $("#officersEmpty").hidden = officerDocs.length > 0;
-  grid.innerHTML = officerDocs.map((item) => `<article class="card">
+  // longer names get a smaller type size (n1 = short ... n4 = very long); nothing is ever cut off
+  const tier = (n) => { const L = String(n || "").length; return L <= 13 ? "n1" : L <= 20 ? "n2" : L <= 28 ? "n3" : "n4"; };
+  grid.innerHTML = officerDocs.map((item, i) => `<article class="of-tile reveal" style="--d:${Math.min(i, 8) * 60}ms">
       <span class="of-frame"><img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy"></span>
-      <div class="ios-of-meta">
-        <h2>${esc(item.name)}</h2>
-        <span class="tag">${esc(item.role)}</span>
+      <div class="of-meta">
+        <i class="of-bar" aria-hidden="true"></i>
+        <h2 class="${tier(item.name)}">${esc(item.name)}</h2>
+        <span class="of-role">${esc(item.role)}</span>
         ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(item.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
       </div>
     </article>`).join("");
-  // only shrink names that actually overflow past the card's width
-  grid.querySelectorAll("h2").forEach((h2) => {
-    let size = parseFloat(getComputedStyle(h2).fontSize);
-    while (h2.scrollWidth > h2.clientWidth && size > 10) { size -= 0.5; h2.style.fontSize = size + "px"; }
-  });
+  reveal(grid);
 }
 window.addEventListener("blockwall-auth", renderOfficers);
-
-document.body.classList.add("ios-officers-ui");
-$("#toggleOfficerStyleBtn")?.addEventListener("click", (e) => {
-  const btn = e.currentTarget;
-  const on = document.body.classList.toggle("ios-officers-ui");
-  btn.setAttribute("aria-pressed", String(on));
-  btn.textContent = on ? "iOS Card View: On" : "iOS Card View: Off";
-  renderOfficers();
-});
 
 function resetOfficerForm(){
 
@@ -3276,7 +3128,7 @@ if (configured) {
     const btn = $("#googleSignBtn"); btn.disabled = true;
     try {
       lsSet(PENDING_KEY, name);
-      await setPersistence(auth, browserLocalPersistence);
+      await setPersistence(auth, $("#signRemember").checked ? browserLocalPersistence : browserSessionPersistence);
       await signInWithPopup(auth, googleProvider);
       if ($("#signDlg").open) $("#signDlg").close();
     } catch (err) {
