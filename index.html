@@ -8,6 +8,7 @@
 
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1131,6 +1132,7 @@ body.decorating .deco.nophone{display:block; opacity:.4}
   
   </div>
   <span class="live"><i></i> Real-time updates</span>
+  <span id="appVer" style="display:block;margin-top:6px;font:500 .72rem ui-monospace,monospace;opacity:.65" hidden></span>
   <div id="weekStrip" class="week"></div>
 
 </section>
@@ -4214,18 +4216,52 @@ for (let i = 0; i < 14; i++){
 })();
 </script>
 <script>
+/* v1.4: install prompt. Works on any tab, remembers "installed", explains iPhone / in-app browsers. */
 (function(){
-  var btn = document.getElementById('installBtn'); if (!btn) return;
+  var btn = document.getElementById('installBtn');
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  if (standalone) return;
-  var deferred = null, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; btn.hidden = false; });
-  window.addEventListener('appinstalled', function(){ btn.hidden = true; deferred = null; });
-  if (ios) btn.hidden = false;
-  btn.addEventListener('click', function(){
-    if (deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; btn.hidden = true; }); }
-    else alert('To install on iPhone: open this page in Safari, tap the Share button, then choose "Add to Home Screen".');
-  });
+  var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|Snapchat|; wv\)/i.test(ua);
+  var iosSafari = ios && !inApp && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+  var deferred = window.__bip || null, bar = null;
+  var get = function(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var set = function(k, v){ try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+  if (standalone){ set('bw_installed', '1'); return; }
+  var installed = get('bw_installed') === '1';
+  function hideAll(){ if (btn) btn.hidden = true; if (bar){ bar.remove(); bar = null; } }
+  function how(){
+    if (deferred){ deferred.prompt(); deferred.userChoice.then(function(r){ deferred = null; if (r && r.outcome === 'accepted'){ set('bw_installed','1'); hideAll(); } }); return; }
+    if (inApp) alert('You are inside another app\'s browser (Messenger, Facebook...). Tap the \u22EE or \u2026 menu and choose "Open in Chrome" (or Safari), then install from there.');
+    else if (ios) alert('To install on iPhone: open this page in Safari, tap the Share button, then choose "Add to Home Screen".');
+    else alert('Open your browser menu (\u22EE) and choose "Install app" or "Add to Home screen".');
+  }
+  function showBar(){
+    if (bar || installed || get('bw_install_later') > Date.now()) return;
+    bar = document.createElement('div'); bar.id = 'instBar';
+    bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--nav-h,56px) + 8px);z-index:900;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:8px 10px 8px 14px;border:1.5px solid #2c3440;border-radius:999px;background:#f8f3e7;color:#2c3440;font:600 .82rem system-ui,sans-serif;box-shadow:3px 3px 0 #2c3440';
+    bar.innerHTML = '<span>\uD83D\uDCF2 Install the BSID 1-2 app</span><button type="button" id="instGo" style="border:0;border-radius:999px;padding:6px 12px;background:#6b2b3a;color:#f8f3e7;font:inherit;cursor:pointer">Install</button><button type="button" id="instNo" aria-label="Not now" style="border:0;background:none;font:inherit;cursor:pointer;padding:4px">\u2715</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#instGo').onclick = how;
+    bar.querySelector('#instNo').onclick = function(){ set('bw_install_later', String(Date.now() + 3*86400000)); bar.remove(); bar = null; };
+  }
+  function ready(){ if (installed) return; if (btn) btn.hidden = false; setTimeout(showBar, 2500); }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; ready(); });
+  window.addEventListener('appinstalled', function(){ set('bw_installed','1'); installed = true; deferred = null; hideAll(); });
+  if (deferred) ready();
+  else if (ios || inApp) ready();   // no install event on iPhone / in-app browsers: show the how-to instead
+  if (btn) btn.addEventListener('click', how);
+})();
+</script>
+<script>
+/* v1.4.1: show the app version (read from sw.js so there is only ONE place to change it) */
+(function(){
+  function show(v){ window.BW_VERSION = v; var e = document.getElementById('appVer'); if (e){ e.textContent = 'v' + v; e.hidden = false; } window.dispatchEvent(new Event('bw-version')); }
+  var saved = ''; try { saved = localStorage.getItem('bw_ver') || ''; } catch (e) {}
+  if (saved) show(saved);
+  fetch('sw.js', { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+    var m = t.match(/VERSION\s*=\s*['"]([^'"]+)['"]/);
+    if (m){ show(m[1]); try { localStorage.setItem('bw_ver', m[1]); } catch (e) {} }
+  }).catch(function(){});
 })();
 </script>
 <script>
