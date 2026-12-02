@@ -1205,21 +1205,14 @@ html,body{overflow-x:clip; max-width:100%}
   <form class="dlg" id="signForm" method="dialog" novalidate>
     <h3 id="signHead">Sign in to BSID 1-2</h3>
     <div id="signStep1">
-      <p class="note">Pick <b>your name</b> from the class list, then enter <b>your personal email</b> (Gmail, Yahoo, Outlook, etc.). We'll email you a one-time sign-in link. No password needed. Each name can only be claimed once.</p>
+      <p class="note">Pick <b>your name</b> from the class list, then continue with your Google account. No password or email link needed. Each name can only be claimed once.</p>
       <label for="signPick">Your name</label>
       <select class="field" id="signPick"><option value="">Choose your name</option></select>
       <p class="hint" id="signPickHint" hidden></p>
-      <label for="signEmail">Personal email</label>
-      <input class="field" id="signEmail" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="yourname@gmail.com">
       <p class="err" id="signErr"></p>
       <div class="actions">
         <button class="btn" type="button" data-close>Cancel</button>
-        <button class="btn primary" type="button" id="signSend">Email me the link</button>
-      </div>
-      <div id="signSent" hidden style="margin-top:14px; padding-top:12px; border-top:1px solid var(--line)">
-        <p class="note"><b>Link sent!</b> Open your email inbox (check Spam and Promotions too) and tap the link. If it opens in another browser, copy the link and paste it here:</p>
-        <input class="field" id="signPaste" placeholder="Paste the link from the email">
-        <div class="actions"><button class="btn primary" type="button" id="signPasteGo">Sign in with this link</button></div>
+        <button class="btn primary" type="button" id="googleSignBtn">Continue with Google</button>
       </div>
     </div>
     <div id="signStep2" hidden>
@@ -1306,7 +1299,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
-  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, sendPasswordResetEmail,
+  GoogleAuthProvider, signInWithPopup,
   setPersistence, browserLocalPersistence, browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
@@ -2906,10 +2899,8 @@ if (configured) {
   window.addEventListener("pagehide", () => { try { deleteDoc(doc(db, "presence", pid)); } catch {} });
 }
 
-/* ---------- classmate sign-in (personal email link + claim a name from the class list) ---------- */
-const SIGNIN_KEY = "blockwall-signin-email";
+/* ---------- classmate sign-in (Google account + claim a name from the class list) ---------- */
 const PENDING_KEY = "blockwall-signin-name";
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const keyOf = (n) => normN(n).replace(/\s+/g, "_");
 const firstName = (n) => { const i = n.indexOf(","); return ((i > 0 ? n.slice(i + 1) : n).trim().split(/\s+/)[0]) || n; };
 let claimed = new Set();
@@ -2929,8 +2920,8 @@ function paintSign(){
   b.textContent = member ? "👤 " + firstName(member.name) : (curUser ? "Pick your name" : "Sign in");
 }
 function needSignIn(){
-  toast("Sign in first: pick your name and use your personal email");
-  openSignDlg(curUser ? "claim" : "email");
+  toast("Sign in first: pick your name and continue with Google");
+  openSignDlg(curUser ? "claim" : "google");
 }
 const lsGet = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
 const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
@@ -2945,7 +2936,7 @@ function signPickHint(){
   const n = $("#signPick").value, h = $("#signPickHint");
   const taken = n && claimed.has(keyOf(n));
   h.hidden = !taken;
-  h.textContent = taken ? "This name is already registered. If it's you, use the SAME email you signed up with. If someone else took your name, message the P.R.O. to reset it." : "";
+  h.textContent = taken ? "This name is already registered. If it's you, sign in with the SAME Google account you used before. If someone else took your name, message the P.R.O. to reset it." : "";
 }
 function openSignDlg(step){
   const dlg = $("#signDlg"); if (!dlg) return;
@@ -2960,8 +2951,6 @@ function openSignDlg(step){
   } else {
     $("#signPick").innerHTML = nameOptions(true);
     $("#signPick").value = lsGet(PENDING_KEY) || lsGet("blockwall-me") || "";
-    $("#signEmail").value = lsGet(SIGNIN_KEY);
-    $("#signSent").hidden = true;
     signPickHint();
   }
   if (!dlg.open) dlg.showModal();
@@ -2983,31 +2972,26 @@ async function claimName(name){
   toast("Welcome, " + firstName(name) + "!");
   return true;
 }
-/* after the email link signs someone in: claim the name they picked before the email was sent */
+/* after Google signs someone in: claim the name they picked before opening the popup */
 async function autoClaimOrAsk(){
   const want = lsGet(PENDING_KEY);
   if (want && !claimed.has(keyOf(want))){
     try { if (await claimName(want)) return; } catch (err) { console.error(err); toast("That name was just taken. Pick again or ask the P.R.O."); }
   } else if (want) {
-    toast(`"${want}" is already registered to a different email. Ask the P.R.O. if that's wrong.`);
+    toast(`"${want}" is already registered to a different account. Ask the P.R.O. if that's wrong.`);
   }
   openSignDlg("claim");
 }
-async function finishLink(href){
-  let email = lsGet(SIGNIN_KEY);
-  email = (email || $("#signEmail").value.trim() || prompt("Type the email you used to sign in:") || "").trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) throw Object.assign(new Error("email"), { code: "auth/invalid-email" });
-  await signInWithEmailLink(auth, email, href);
-  lsSet(SIGNIN_KEY, "");
-  if ($("#signDlg").open) $("#signDlg").close();
-  toast("Signed in!");
-}
-const signErr = (e) => e.code === "auth/invalid-email" ? "That email doesn't look right. Check for typos."
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
+const signErr = (e) => !e ? "Couldn't sign in. Check your connection and try again."
   : e.code === "app/not-on-list" ? "That name isn't on the class list."
-  : e.code === "auth/invalid-action-code" || e.code === "auth/expired-action-code" ? "That link expired or was already used. Send yourself a new one."
-  : e.code === "auth/operation-not-allowed" ? "Email-link sign-in isn't turned on in Firebase yet."
-  : e.code === "auth/unauthorized-continue-uri" ? "This website address isn't approved in Firebase yet (Authentication, Settings, Authorized domains)."
-  : e.code === "auth/too-many-requests" || e.code === "auth/quota-exceeded" ? "Too many sign-in emails right now. Please try again later."
+  : e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request" ? "Sign-in popup was closed before finishing."
+  : e.code === "auth/popup-blocked" ? "Popup was blocked by your browser. Allow popups for this site and try again."
+  : e.code === "auth/operation-not-allowed" ? "Google sign-in isn't turned on in Firebase yet."
+  : e.code === "auth/unauthorized-domain" ? "This website address isn't approved in Firebase yet (Authentication, Settings, Authorized domains)."
+  : e.code === "auth/account-exists-with-different-credential" ? "This email is already linked to a different sign-in method."
   : "Couldn't do that. Check your connection and try again.";
 
 if (configured) {
@@ -3023,29 +3007,26 @@ if (configured) {
   $("#signBtn").addEventListener("click", async () => {
     if (isAdmin){ openAsDlg(); return; }
     if (member){ if (confirm("Sign out?")) { await signOut(auth); lsSet("blockwall-me", ""); document.body.classList.remove("member"); toast("Signed out"); } return; }
-    openSignDlg(curUser ? "claim" : "email");
+    openSignDlg(curUser ? "claim" : "google");
   });
   $("#signPick").addEventListener("change", signPickHint);
-  $("#signForm").addEventListener("submit", (e) => { e.preventDefault(); if (!$("#signStep1").hidden) $("#signSend").click(); });
-  $("#signSend").addEventListener("click", async () => {
+  $("#signForm").addEventListener("submit", (e) => { e.preventDefault(); if (!$("#signStep1").hidden) $("#googleSignBtn").click(); });
+  $("#googleSignBtn").addEventListener("click", async () => {
     const name = $("#signPick").value;
-    const email = $("#signEmail").value.trim().toLowerCase();
     $("#signErr").textContent = "";
     if (!name) return void ($("#signErr").textContent = "Choose your name from the class list first.");
-    if (!EMAIL_RE.test(email)) return void ($("#signErr").textContent = "Type your personal email, e.g. yourname@gmail.com");
-    const btn = $("#signSend"); btn.disabled = true;
+    const btn = $("#googleSignBtn"); btn.disabled = true;
     try {
-      await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
-      lsSet(SIGNIN_KEY, email); lsSet(PENDING_KEY, name);
-      $("#signSent").hidden = false;
-      toast("Link sent. Check your inbox");
-    } catch (err) { console.error(err); $("#signErr").textContent = signErr(err); }
-    finally { btn.disabled = false; }
-  });
-  $("#signPasteGo").addEventListener("click", async () => {
-    const link = $("#signPaste").value.trim(); $("#signErr").textContent = "";
-    if (!isSignInWithEmailLink(auth, link)) return void ($("#signErr").textContent = "That doesn't look like the sign-in link. Copy the whole link from the email.");
-    try { await finishLink(link); } catch (err) { console.error(err); $("#signErr").textContent = signErr(err); }
+      lsSet(PENDING_KEY, name);
+      await setPersistence(auth, browserLocalPersistence);
+      await signInWithPopup(auth, googleProvider);
+      if ($("#signDlg").open) $("#signDlg").close();
+    } catch (err) {
+      console.error(err);
+      $("#signErr").textContent = signErr(err);
+    } finally {
+      btn.disabled = false;
+    }
   });
   $("#signOutBtn").addEventListener("click", async () => { await signOut(auth); $("#signDlg").close(); });
   $("#claimGo").addEventListener("click", async () => {
@@ -3060,13 +3041,6 @@ if (configured) {
       $("#signName").innerHTML = nameOptions(false);
     } finally { btn.disabled = false; }
   });
-
-  // arrived by tapping the link in the email
-  if (isSignInWithEmailLink(auth, location.href)) {
-    finishLink(location.href)
-      .then(() => history.replaceState(null, "", location.pathname + "#home"))
-      .catch((err) => { console.error(err); toast(signErr(err)); });
-  }
 }
 
 /* ---------- class calendar: custom legends (Online class, No class, F2F...) painted on days ---------- */
