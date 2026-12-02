@@ -1028,6 +1028,33 @@ body.decorating .deco.nophone{display:block; opacity:.4}
 .snd-btn[aria-pressed="false"]{opacity:.65}
 @media (max-width:760px){ .snd-btn{width:40px; height:40px; margin:0 0 0 6px} }
 @media (max-width:430px){ .snd-btn{width:36px; height:38px; margin-left:4px} }
+
+/* ===== admin "Preview" (desktop only): see the page as a phone / tablet without leaving the site ===== */
+#pvBtn{position:fixed; right:18px; bottom:calc(126px + env(safe-area-inset-bottom,0px)); z-index:20; display:none; background:var(--paper); color:var(--maroon);
+  border:1.5px solid var(--maroon); border-radius:6px; padding:10px 16px; font:600 .78rem var(--mono); letter-spacing:.06em; cursor:pointer; box-shadow:0 10px 22px -10px rgba(40,25,10,.5)}
+@media (min-width:900px){ body.admin:not(.in-preview) #pvBtn{display:block} }
+#pvOv{position:fixed; inset:0; z-index:2000; background:rgba(30,25,20,.72); display:flex; flex-direction:column; align-items:center}
+#pvOv[hidden]{display:none}
+.pv-bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:10px 14px; width:100%; background:var(--paper); border-bottom:1px solid var(--ink)}
+.pv-bar b{margin-right:auto; font-family:var(--mono); letter-spacing:.06em; text-transform:uppercase; font-size:.8rem}
+.pv-bar .seg button{padding:8px 14px}
+.pv-bar .btn{min-height:0; padding:8px 14px}
+.pv-main{flex:1; min-height:0; width:100%; display:flex; justify-content:center; align-items:flex-start; padding:18px 12px; overflow:auto}
+.pv-stage{transform-origin:top center; flex:none}
+.pv-frame{background:#111; box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+.pv-frame.phone{padding:14px 10px; border-radius:38px}
+.pv-frame.tablet{padding:14px; border-radius:26px}
+.pv-frame.desktop{padding:0; border-radius:6px}
+.pv-frame iframe{display:block; border:0; background:#fff}
+.pv-frame.phone iframe{border-radius:26px}
+.pv-frame.tablet iframe{border-radius:12px}
+.pv-size{font:.78rem var(--mono); opacity:.7}
+
+/* thin position bar under the tab row (JS shows it only when the tabs don't all fit) */
+.tabs.rail{padding-bottom:9px}
+.rail-ind{position:absolute; z-index:2; height:4px; border-radius:4px; background:rgba(43,38,32,.14); pointer-events:none; display:none}
+.rail-ind.on{display:block}
+.rail-ind b{position:absolute; top:0; bottom:0; left:0; border-radius:4px; background:var(--accent-2,#4f677d)}
 </style>
 <script src="config.js"></script>
 </head>
@@ -1312,6 +1339,23 @@ body.decorating .deco.nophone{display:block; opacity:.4}
 </div>
 
 <button class="fab" id="fab" type="button">+ New announcement</button>
+
+<button id="pvBtn" type="button" title="See this page as it looks on a phone or tablet">📱 Preview</button>
+<div id="pvOv" hidden role="dialog" aria-modal="true" aria-label="Device preview">
+  <div class="pv-bar">
+    <b>Preview</b>
+    <div class="seg" role="group" aria-label="Device">
+      <button type="button" data-pv="phone" aria-pressed="true">Phone</button>
+      <button type="button" data-pv="tablet" aria-pressed="false">Tablet</button>
+      <button type="button" data-pv="desktop" aria-pressed="false">Desktop</button>
+    </div>
+    <button type="button" class="btn" id="pvRot">Rotate</button>
+    <button type="button" class="btn" id="pvReload">Reload</button>
+    <span class="pv-size" id="pvSize"></span>
+    <button type="button" class="btn primary" id="pvClose">Close</button>
+  </div>
+  <div class="pv-main"><div class="pv-stage" id="pvStage"><div class="pv-frame phone" id="pvFrame"><iframe id="pvF" title="Preview"></iframe></div></div></div>
+</div>
 
 <button id="decoBtn" type="button">🎨 Decorate</button>
 <div id="decoBar" hidden role="region" aria-label="Decorate this page">
@@ -4275,6 +4319,48 @@ for (let i = 0; i < 14; i++){
   window.addEventListener('blockwall-tab', function(){ centreActive(true); });
   window.addEventListener('load', function(){ centreActive(false); });
   window.addEventListener('resize', function(){ centreActive(false); });
+  // thin position bar under the tab row
+  (function(){
+    var bar = document.querySelector('.tabs'), nav = document.querySelector('.nav'); if (!bar || !nav) return;
+    var ind = document.createElement('i'), th = document.createElement('b'); ind.className = 'rail-ind'; ind.setAttribute('aria-hidden', 'true'); ind.appendChild(th); nav.appendChild(ind);
+    function place(){
+      var can = bar.scrollWidth > bar.clientWidth + 2; ind.classList.toggle('on', can); if (!can) return;
+      var nb = nav.getBoundingClientRect(), tb = bar.getBoundingClientRect(), inset = 14;
+      ind.style.left = (tb.left - nb.left + inset) + 'px'; ind.style.width = Math.max(0, tb.width - inset * 2) + 'px'; ind.style.top = (tb.bottom - nb.top - 7) + 'px';
+      var ratio = bar.clientWidth / bar.scrollWidth, max = bar.scrollWidth - bar.clientWidth;
+      th.style.width = Math.max(18, ratio * 100) + '%'; th.style.left = (max ? (bar.scrollLeft / max) * (100 - Math.max(18, ratio * 100)) : 0) + '%';
+    }
+    bar.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place); window.addEventListener('load', place); window.addEventListener('blockwall-tab', function(){ setTimeout(place, 350); });
+    if ('ResizeObserver' in window){ new ResizeObserver(place).observe(bar); new ResizeObserver(place).observe(nav); }
+    place();
+  })();
+})();
+</script>
+<script>
+/* ---------- admin Preview overlay ---------- */
+(function(){
+  if (window.self !== window.top){ document.body.classList.add('in-preview'); return; }   // never nest a preview inside a preview
+  var SIZES = { phone:[390,780], tablet:[820,1060], desktop:[1366,820] }, dev = 'phone', land = false;
+  var ov = document.getElementById('pvOv'), f = document.getElementById('pvF'), frame = document.getElementById('pvFrame'), stage = document.getElementById('pvStage');
+  function apply(){
+    var s = SIZES[dev].slice(); if (land && dev !== 'desktop') s.reverse();
+    f.style.width = s[0] + 'px'; f.style.height = s[1] + 'px'; frame.className = 'pv-frame ' + dev;
+    var pad = dev === 'phone' ? 20 : dev === 'tablet' ? 28 : 0, main = ov.querySelector('.pv-main');
+    var k = Math.min(1, (main.clientWidth - 24) / (s[0] + pad), (main.clientHeight - 20) / (s[1] + pad + 28));
+    stage.style.transform = 'scale(' + k + ')'; stage.style.marginBottom = (-(s[1] + pad + 28) * (1 - k)) + 'px';
+    document.getElementById('pvSize').textContent = s[0] + ' × ' + s[1] + (k < 1 ? ' (shown at ' + Math.round(k * 100) + '%)' : '');
+    ov.querySelectorAll('[data-pv]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.pv === dev)); });
+  }
+  function open(){ var t = (location.hash || '#home').slice(1); f.src = 'index.html#' + t; ov.hidden = false; document.body.style.overflow = 'hidden'; apply(); }
+  function close(){ ov.hidden = true; f.src = 'about:blank'; document.body.style.overflow = ''; }
+  document.getElementById('pvBtn').addEventListener('click', open);
+  document.getElementById('pvClose').addEventListener('click', close);
+  document.getElementById('pvReload').addEventListener('click', function(){ try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; } });
+  document.getElementById('pvRot').addEventListener('click', function(){ land = !land; apply(); });
+  ov.addEventListener('click', function(e){ var b = e.target.closest('[data-pv]'); if (b){ dev = b.dataset.pv; apply(); } });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !ov.hidden) close(); });
+  window.addEventListener('resize', function(){ if (!ov.hidden) apply(); });
 })();
 </script>
 </body>
