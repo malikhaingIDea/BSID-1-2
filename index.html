@@ -1570,13 +1570,26 @@ html[data-theme="dark"]{--fbbg:#18191a}
   footer{padding:18px 0 80px}
 }
 
-/* ===== v1.6.12: desktop tabs get their own full-width row with more room ===== */
+/* ===== v1.6.13: balanced desktop header ===== */
 @media (min-width:761px){
-  .nav{flex-wrap:wrap; row-gap:10px}
+  .nav{row-gap:8px}
   .nav .brand{margin-right:auto}
   .nav .pres, .nav #signBtn{margin-left:0 !important}
-  .tabs{order:3; flex:1 1 100%; width:100%; margin:0; gap:10px; justify-content:safe center; padding:2px 0}
-  .tabs button{padding:11px 22px; font-size:.85rem; letter-spacing:.07em}
+  .nav .admin-btn{padding:8px 14px; font-size:.74rem; letter-spacing:.06em; min-height:36px; margin:0}
+  .nav .snd-btn{width:36px; height:36px; margin-left:0}
+  .nav .pres{padding:5px 10px; font-size:.74rem}
+  .tabs{gap:6px; padding:2px 0}
+  .tabs button{padding:10px 16px; font-size:.8rem; letter-spacing:.06em}
+  /* the less-used tabs stay small */
+  .tabs button[data-tab="partners"], .tabs button[data-tab="poll"], .tabs button[data-tab="feedback"]{padding:8px 11px; font-size:.7rem; letter-spacing:.04em}
+}
+@media (min-width:761px) and (max-width:1499px){
+  .nav{flex-wrap:wrap}
+  .tabs{order:3; flex:1 1 100%; width:100%; margin:0; justify-content:safe center}
+}
+@media (min-width:1500px){
+  .nav{flex-wrap:nowrap; gap:14px}
+  .tabs{order:0; flex:1 1 auto; width:auto; margin:0; justify-content:safe center}
 }
 </style>
 <script src="config.js"></script>
