@@ -393,7 +393,7 @@ body{padding-bottom:72px; overflow-x:clip}   /* the decorative T-square never ca
 }
 
 /* ===== Image lightbox ===== */
-#galleryGrid img, #officersGrid img{cursor:zoom-in}
+#galleryGrid img{cursor:zoom-in}
 #lightbox{position:fixed; inset:0; z-index:2000; background:rgba(20,16,12,.92); display:none; flex-direction:column; align-items:center; justify-content:center; padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 #lightbox.open{display:flex}
 #lightbox .lb-stage{flex:1; width:100%; overflow:auto; display:flex; align-items:center; justify-content:center; -webkit-overflow-scrolling:touch}
@@ -465,41 +465,187 @@ body:not(.admin) #fbPostBtn{display:none !important}
 @keyframes rise{from{opacity:0; transform:translateY(24px) scale(.97)} to{opacity:1; transform:none}}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1} .reveal.in{animation:none}}
 
-/* ===== Officers: frameless photo tiles, one calm style =====
-   Photo fills the tile (no ring or border). Names always wrap instead of being cut off,
-   and their size steps down with name length (classes n1..n4 are set in renderOfficers).
-   To change name sizes, edit the four .n1 .n2 .n3 .n4 lines below. */
-.off-intro{margin:-6px 2px 18px; max-width:56ch; color:var(--muted)}
-#officersGrid{--cols:2; --gap:14px; display:flex; flex-wrap:wrap; justify-content:center; gap:var(--gap)}
+/* ===== Officers: studio directory (filter bar, tilt + flip cards, note drawer) =====
+   Pieces: .of-me (officer's own status bar) · .of-pills (Who do I contact?) · .of-card (tilt + flip)
+           · .od-drawer (slide-over: send a note / inbox).
+   Card name sizes still step down with name length (n1..n4 set in renderOfficers). */
+.off-intro{margin:-6px 2px 14px; max-width:60ch; color:var(--muted)}
+#toast{z-index:80}  /* keep toasts above the note drawer */
+
+/* --- officer's own control bar --- */
+.of-me{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 16px; padding:12px 14px; background:var(--paper);
+  border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:var(--radius); box-shadow:var(--shadow)}
+.of-me-who{display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 190px}
+.of-me-who img{width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); flex:none}
+.of-me-who b{display:block; font-family:var(--display); line-height:1.1}
+.of-me-who small{display:block; font:600 .66rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); overflow-wrap:anywhere}
+.of-seg{display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--board)}
+.of-seg button{display:inline-flex; align-items:center; gap:6px; border:0; background:transparent; padding:8px 11px; cursor:pointer; white-space:nowrap;
+  font:600 .7rem var(--mono); letter-spacing:.06em; text-transform:uppercase; transition:background .15s, color .15s}
+.of-seg button+button{border-left:1px solid var(--line)}
+.of-seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.of-now-form{display:flex; gap:8px; flex:1 1 280px; min-width:0}
+.of-now-form .field{padding:8px 10px; font-size:.92rem; min-width:0}
+.of-now-form .btn{padding:8px 14px; flex:none}
+
+/* --- "Who do I contact?" filter pills --- */
+.of-find{margin:0 0 16px}
+.of-find-label{display:flex; align-items:center; gap:8px; margin:0 2px 8px; font:600 .72rem var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--accent-2)}
+.of-find-label svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8}
+.of-pills{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none}
+.of-pills::-webkit-scrollbar{display:none}
+.of-pill{flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap; border:1px solid var(--line); background:var(--paper);
+  border-radius:999px; padding:7px 14px; font-size:.88rem; transition:background .2s, color .2s, border-color .2s, transform .2s}
+.of-pill:hover{border-color:var(--wood-2)}
+.of-pill:active{transform:scale(.96)}
+.of-pill em{font:600 .68rem var(--mono); font-style:normal; opacity:.65}
+.of-pill[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2)}
+.of-hint{margin:4px 2px 0; min-height:1.4em; font-size:.85rem; color:var(--muted)}
+
+/* --- grid + card shell (perspective > tilt > flip > faces) --- */
+#officersGrid{--cols:2; --gap:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:var(--gap)}
 @media (min-width:680px){#officersGrid{--cols:3; --gap:18px}}
 @media (min-width:1024px){#officersGrid{--cols:4}}
-.of-tile{position:relative; flex:0 0 auto; width:calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); aspect-ratio:4 / 5;
-  border-radius:18px; overflow:hidden; isolation:isolate; container-type:inline-size; background:var(--board-2);
-  box-shadow:0 12px 24px -14px rgba(44,30,24,.55); transition:transform .32s cubic-bezier(.22,1,.36,1), box-shadow .32s ease}
-.of-tile::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
-  background:linear-gradient(to top, rgba(40,22,26,.93) 0%, rgba(40,22,26,.58) 38%, rgba(40,22,26,0) 70%)}
-.of-frame{position:absolute; inset:0; display:block}
-.of-frame::after{content:""; position:absolute; inset:0; background:rgba(107,43,58,.10); mix-blend-mode:multiply; pointer-events:none}  /* one soft tint so every photo feels like the same set */
-.of-frame img{display:block; width:100%; height:100%; object-fit:cover; object-position:center 20%; transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.of-meta{position:absolute; left:0; right:0; bottom:0; z-index:2; padding:6cqi 7cqi 7cqi; pointer-events:none}
-.of-bar{display:block; width:26px; height:3px; border-radius:2px; background:#d98763; margin-bottom:9px; transition:width .35s ease}
-.of-meta h2{margin:0; font-family:var(--display); font-weight:700; color:#fff8ea; line-height:1.08; letter-spacing:-.005em;
-  text-wrap:balance; overflow-wrap:break-word; hyphens:none; text-shadow:0 1px 10px rgba(20,10,10,.35)}
-.of-meta h2.n1{font-size:clamp(1.15rem, 11cqi, 1.9rem)}
-.of-meta h2.n2{font-size:clamp(1.02rem, 8.6cqi, 1.6rem)}
-.of-meta h2.n3{font-size:clamp(.92rem, 7cqi, 1.35rem)}
-.of-meta h2.n4{font-size:clamp(.84rem, 6cqi, 1.15rem)}
-.of-role{display:block; margin-top:7px; font:600 clamp(.62rem, 3.6cqi, .76rem)/1.35 var(--mono); letter-spacing:.09em; text-transform:uppercase;
-  color:rgba(255,248,234,.84); overflow-wrap:break-word}
-.of-meta .admin-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding:0; border:0; pointer-events:auto}
-.of-meta .admin-row .mini{background:rgba(255,248,234,.16); color:#fff8ea; border:1px solid rgba(255,248,234,.4)}
-.of-meta .admin-row .mini.danger{color:#ffb9a6}
-@media (hover:hover){
-  .of-tile:hover{transform:translateY(-4px); box-shadow:0 18px 30px -14px rgba(44,30,24,.6)}
-  .of-tile:hover .of-frame img{transform:scale(1.05)}
-  .of-tile:hover .of-bar{width:52px}
+.of-card{--rx:0deg; --ry:0deg; --mx:50%; --my:50%; position:relative; flex:0 0 auto; width:calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  aspect-ratio:3 / 4.2; perspective:1000px; container-type:inline-size;
+  transition:opacity .4s ease, filter .4s ease, transform .4s cubic-bezier(.22,1,.36,1)}
+.of-tilt{position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.of-card.is-tilting .of-tilt{transition:transform .08s linear}
+.of-inner{position:absolute; inset:0; transform-style:preserve-3d; transition:transform .75s cubic-bezier(.3,1.15,.4,1)}
+.of-card.is-flipped .of-inner{transform:rotateY(180deg)}
+.of-face{position:absolute; inset:0; border-radius:16px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  background:var(--board-2); box-shadow:0 14px 26px -16px rgba(44,30,24,.6); transition:box-shadow .3s ease}
+.of-back{transform:rotateY(180deg)}
+.of-glare{position:absolute; inset:0; z-index:4; pointer-events:none; opacity:0; transition:opacity .3s;
+  background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.26), transparent 55%)}
+.of-back .of-glare{background:radial-gradient(circle at calc(100% - var(--mx)) var(--my), rgba(255,255,255,.2), transparent 55%)}
+.of-card.is-tilting .of-glare{opacity:1}
+/* filter result: matches lift and get a rust outline, everyone else fades back (still tappable) */
+.of-card.is-dim{opacity:.34; filter:saturate(.4); transform:scale(.97)}
+.of-card.is-match .of-face{box-shadow:0 0 0 2px var(--rust), 0 18px 30px -14px rgba(44,30,24,.65)}
+
+/* --- front: photo, drafting frame, stamp, live status --- */
+.of-front{color:#fff8ea}
+.of-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 20%}
+.of-shade{position:absolute; inset:0; z-index:1; pointer-events:none; background:
+  linear-gradient(to top, rgba(40,22,26,.95) 0%, rgba(40,22,26,.62) 40%, rgba(40,22,26,0) 72%), rgba(107,43,58,.10)}
+.of-line{position:absolute; inset:9px; z-index:2; pointer-events:none; border:1px solid rgba(255,248,234,.45); border-radius:9px}
+.of-line::before,.of-line::after{content:""; position:absolute; width:13px; height:13px; border:2px solid #fff8ea}
+.of-line::before{top:-1px; left:-1px; border-right:0; border-bottom:0; border-radius:9px 0 0 0}
+.of-line::after{bottom:-1px; right:-1px; border-left:0; border-top:0; border-radius:0 0 9px 0}
+.of-flip{position:absolute; inset:0; z-index:2; width:100%; border:0; background:transparent; cursor:pointer; border-radius:16px}
+.of-flip:focus-visible{outline:3px solid #fff8ea; outline-offset:-6px}
+.of-stamp{position:absolute; z-index:3; top:calc(15px + 2cqi); left:calc(15px + 2cqi); transform:rotate(-4deg); pointer-events:none;
+  padding:3px 7px; font:700 clamp(.5rem, 3.1cqi, .64rem)/1.2 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#ffd9c8;
+  border:1.5px solid currentColor; outline:1px solid currentColor; outline-offset:2px; border-radius:2px; background:rgba(163,69,43,.5); backdrop-filter:blur(2px)}
+.of-msg{position:absolute; z-index:6; top:calc(13px + 2cqi); right:calc(13px + 2cqi); width:clamp(30px, 14cqi, 38px); aspect-ratio:1; border-radius:50%; cursor:pointer;
+  display:grid; place-items:center; border:1px solid rgba(255,248,234,.7); background:rgba(255,248,234,.92); color:var(--maroon); box-shadow:0 4px 10px -4px rgba(0,0,0,.5);
+  transition:transform .2s, background .2s}
+.of-msg:hover{transform:scale(1.08); background:#fff}
+.of-msg svg{width:52%; height:52%; stroke:currentColor; fill:none; stroke-width:1.8}
+.of-meta{position:absolute; left:0; right:0; bottom:0; z-index:3; pointer-events:none; padding:0 calc(14px + 4cqi) calc(14px + 4cqi)}
+.of-status{display:flex; align-items:center; gap:7px; margin-bottom:7px; font:600 clamp(.54rem, 3.3cqi, .68rem) var(--mono); letter-spacing:.1em; text-transform:uppercase; color:rgba(255,248,234,.92)}
+.of-dot{flex:none; width:.7rem; height:.7rem; border-radius:50%; background:#98a0a8; box-shadow:0 0 0 2px rgba(255,248,234,.85)}
+.of-dot.s-online{background:#34c27a; animation:ofPulse 2.2s ease-out infinite}
+.of-dot.s-busy{background:#f0a830}
+@keyframes ofPulse{0%{box-shadow:0 0 0 2px rgba(255,248,234,.85), 0 0 0 2px rgba(52,194,122,.65)} 75%,100%{box-shadow:0 0 0 2px rgba(255,248,234,.85), 0 0 0 10px rgba(52,194,122,0)}}
+.of-meta h2{margin:0; font-family:var(--display); font-weight:700; color:#fff8ea; line-height:1.08; letter-spacing:-.005em; text-wrap:balance; overflow-wrap:break-word; text-shadow:0 1px 10px rgba(20,10,10,.35)}
+.of-meta h2.n1{font-size:clamp(1.05rem, 9.5cqi, 1.7rem)}
+.of-meta h2.n2{font-size:clamp(.95rem, 7.8cqi, 1.45rem)}
+.of-meta h2.n3{font-size:clamp(.86rem, 6.4cqi, 1.25rem)}
+.of-meta h2.n4{font-size:clamp(.8rem, 5.6cqi, 1.08rem)}
+.of-role{display:block; margin-top:6px; font:600 clamp(.58rem, 3.4cqi, .72rem)/1.35 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:rgba(255,248,234,.84); overflow-wrap:break-word}
+.of-now{display:flex; align-items:center; gap:6px; margin-top:9px; max-width:100%; padding:4px 9px; border-radius:999px; background:rgba(255,248,234,.16);
+  border:1px solid rgba(255,248,234,.4); backdrop-filter:blur(3px); font:500 clamp(.6rem, 3.5cqi, .76rem)/1.3 var(--body); color:#fff8ea}
+.of-now svg{flex:none; width:1em; height:1em; stroke:currentColor; fill:none; stroke-width:1.8}
+.of-now span{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* --- back: blueprint sheet --- */
+.of-back{display:flex; flex-direction:column; color:var(--ink); border:1px solid var(--line);
+  background:linear-gradient(rgba(79,103,125,.11) 1px, transparent 1px) 0 0/100% 18px, linear-gradient(90deg, rgba(79,103,125,.11) 1px, transparent 1px) 0 0/18px 100%, var(--paper)}
+.of-back::before{content:""; position:absolute; inset:7px; border:1px solid var(--accent); opacity:.35; border-radius:10px; pointer-events:none}
+.of-b-body{flex:1; min-height:0; overflow-y:auto; padding:calc(12px + 4cqi) calc(12px + 5cqi) 6px; scrollbar-width:thin; overscroll-behavior:contain}
+.of-b-title{margin:0; font:700 clamp(.9rem, 6.2cqi, 1.22rem)/1.12 var(--display); overflow-wrap:break-word}
+.of-b-role{margin:3px 0 0; font:600 clamp(.54rem, 3.1cqi, .66rem)/1.3 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--rust)}
+.of-b-now{margin:7px 0 0; font-size:clamp(.66rem, 3.6cqi, .8rem); color:var(--muted)}
+.of-b-now b{font-weight:600; color:var(--ink)}
+.of-h{display:flex; align-items:center; gap:6px; margin:11px 0 4px; font:600 .58rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2)}
+.of-h::after{content:""; flex:1; height:1px; background:currentColor; opacity:.35}
+.of-motto{margin:0; font:italic 500 clamp(.76rem, 4.3cqi, .96rem)/1.38 var(--display)}
+.of-style{display:inline-block; padding:2px 8px; border:1px dashed var(--accent-2); border-radius:3px; font:500 clamp(.64rem, 3.5cqi, .78rem) var(--mono)}
+.of-duties{margin:0; padding-left:1.1em; font-size:clamp(.68rem, 3.8cqi, .84rem); line-height:1.42}
+.of-duties li+li{margin-top:2px}
+.of-faint{color:var(--muted); font-size:clamp(.66rem, 3.6cqi, .8rem); margin:0}
+.of-b-act{display:flex; flex-wrap:wrap; gap:6px; padding:8px calc(12px + 4cqi) calc(12px + 3cqi); border-top:1px solid var(--line)}
+.of-b-act .btn{flex:1 1 auto; min-height:0; padding:7px 10px; font-size:.78rem; text-align:center; text-decoration:none; color:inherit}
+.of-b-act .btn.primary{color:var(--accent-ink)}
+.of-b-act .mini{flex:none}
+
+@media (max-width:560px){
+  .of-card{aspect-ratio:3 / 4.6}
+  .of-seg button{padding:8px 9px}
+  /* small cards: "Message officer" gets its own row, the other buttons share the next one */
+  .of-b-act{gap:5px; padding:6px 10px 10px}
+  .of-b-act .btn{flex:1 1 0; padding:5px 4px; font-size:.7rem}
+  .of-b-act .btn.primary{flex:1 1 100%}
 }
-@media (prefers-reduced-motion:reduce){.of-tile,.of-frame img,.of-bar{transition:none}}
+@media (prefers-reduced-motion:reduce){
+  .of-card,.of-face,.of-pill{transition:none}
+  .of-inner{transition-duration:.01s}
+  .of-tilt{transform:none !important}
+  .of-dot.s-online{animation:none}
+}
+
+/* --- slide-over drawer: send a quick note / inbox --- */
+.od-back{position:fixed; inset:0; z-index:60; background:rgba(30,22,16,.45); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .3s}
+.od-back.show{opacity:1; pointer-events:auto}
+.od-drawer{position:fixed; top:0; right:0; bottom:0; z-index:61; width:min(430px, 100vw); display:flex; flex-direction:column; background:var(--paper); color:var(--ink);
+  border-left:1px solid var(--ink); box-shadow:-18px 0 40px -20px rgba(0,0,0,.55); transform:translateX(104%); visibility:hidden;
+  transition:transform .38s cubic-bezier(.22,1,.36,1), visibility 0s linear .38s; padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.od-drawer.open{transform:none; visibility:visible; transition:transform .38s cubic-bezier(.22,1,.36,1), visibility 0s}
+.od-head{display:flex; align-items:flex-start; gap:12px; padding:18px 18px 14px; border-bottom:1px solid var(--ink); position:relative}
+.od-head::after{content:""; position:absolute; left:0; right:0; bottom:0; height:7px; opacity:.5; pointer-events:none;
+  background:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10px) bottom/100% 5px no-repeat}
+.od-head>div{flex:1; min-width:0}
+.od-kicker{margin:0 0 2px; font:600 .66rem var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--rust)}
+.od-head h3{margin:0; font:700 1.35rem/1.1 var(--display); overflow-wrap:anywhere}
+.od-head p.od-sub{margin:4px 0 0; font:600 .68rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.od-x{flex:none; width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--board); cursor:pointer; font-size:1.25rem; line-height:1}
+.od-x:hover{border-color:var(--ink)}
+.od-body{flex:1; min-height:0; overflow-y:auto; padding:16px 18px 22px; overscroll-behavior:contain}
+.od-form{display:grid; gap:14px}
+.od-lbl{display:block; margin:0 0 6px; font:600 .68rem var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--accent-2)}
+.od-kinds{display:flex; gap:6px; flex-wrap:wrap}
+.od-kinds input{position:absolute; opacity:0; pointer-events:none}
+.od-kinds label{cursor:pointer; padding:7px 13px; border:1px solid var(--line); border-radius:999px; background:var(--board); font-size:.88rem; transition:.15s}
+.od-kinds input:checked+label{background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2)}
+.od-kinds input:focus-visible+label{outline:2px solid var(--accent); outline-offset:2px}
+.od-count{margin:4px 0 0; text-align:right; font:500 .7rem var(--mono); color:var(--muted)}
+.od-anon{display:flex; align-items:flex-start; gap:12px; cursor:pointer; padding:11px 12px; border:1px dashed var(--accent-2); border-radius:var(--radius); background:var(--accent-soft)}
+.od-anon input{position:absolute; opacity:0; pointer-events:none}
+.od-sw{flex:none; position:relative; width:42px; height:24px; margin-top:2px; border-radius:999px; background:var(--line); transition:background .2s}
+.od-sw::after{content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .2s}
+.od-anon input:checked~.od-sw{background:var(--accent)}
+.od-anon input:checked~.od-sw::after{transform:translateX(18px)}
+.od-anon input:focus-visible~.od-sw{outline:2px solid var(--accent); outline-offset:2px}
+.od-anon b{display:block; font-weight:600}
+.od-anon small{display:block; color:var(--muted); line-height:1.35}
+.od-err{margin:0; min-height:1.2em; color:var(--rust); font-size:.88rem}
+.od-trap{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+.od-list{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.od-msg{padding:11px 12px; background:var(--board); border:1px solid var(--line); border-left:4px solid var(--k,var(--general)); border-radius:var(--radius)}
+.od-msg.unread{background:var(--paper); box-shadow:0 0 0 1px var(--accent) inset}
+.od-msg-top{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font:600 .64rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.od-msg-top b{color:var(--k,var(--ink))}
+.od-msg p{margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere}
+.od-msg-from{font-size:.82rem; color:var(--muted)}
+.od-msg-act{display:flex; gap:6px; margin-top:8px}
+.od-empty{padding:26px 8px; text-align:center; color:var(--muted)}
+
+/* admin form extras */
+.of-fs{margin:0 0 10px; padding:8px 12px 10px; border:1px solid var(--line); border-radius:var(--radius)}
+.of-fs legend{padding:0 6px; font:600 .66rem var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--accent-2)}
+.of-fs label{display:inline-flex; align-items:center; gap:6px; margin:4px 14px 4px 0; font-size:.92rem; cursor:pointer}
 
 /* ===== Gallery: masonry ===== */
 #galleryGrid{display:block !important; column-width:240px; column-gap:16px}
@@ -1310,7 +1456,7 @@ html[data-theme="dark"]{--fbbg:#18191a}
 
   /* ---- officers ---- */
   #officersGrid{--gap:8px}
-  .of-tile{border-radius:8px; box-shadow:var(--fbshadow)}
+  .of-face{border-radius:10px}
   .off-intro{margin-bottom:10px}
 
   /* ---- partners ---- */
@@ -1490,17 +1636,40 @@ html[data-theme="dark"]{--fbbg:#18191a}
 
 <section class="tabpanel" data-panel="officers" hidden>
   <h2 class="section-title">Officers</h2>
-  <p class="note off-intro">Meet the officers of BSID 1-2. Tap a photo to see it larger.</p>
+  <p class="note off-intro">Meet the officers of BSID 1-2. Not sure who to ask? Pick a topic below, then tap a card to flip it.</p>
+
+  <!-- shown only to a signed-in officer (and the admin, for the inbox); filled by paintOfBar() -->
+  <div class="of-me" id="ofMe" hidden></div>
 
   <form class="admin-panel" id="officerForm">
     <h3 id="officerHead">Add officer</h3>
     <input class="field" type="text" id="officerName" placeholder="Full name" required>
     <input class="field" type="text" id="officerRole" placeholder="Position (e.g., President)" required>
     <input class="field" type="file" id="officerPhoto" accept="image/*" required>
+    <fieldset class="of-fs">
+      <legend>Classmates should ask this officer about</legend>
+      <label><input type="checkbox" name="ofCat" value="comms"> Announcements &amp; Comms</label>
+      <label><input type="checkbox" name="ofCat" value="funds"> Class Funds</label>
+      <label><input type="checkbox" name="ofCat" value="academic"> Academic Resources</label>
+      <label><input type="checkbox" name="ofCat" value="events"> Events</label>
+    </fieldset>
+    <input class="field" type="text" id="officerMotto" maxlength="140" placeholder="Design philosophy / motto (e.g., Form follows function)">
+    <input class="field" type="text" id="officerStyle" maxlength="60" list="ofStyles" placeholder="Favorite interior design style">
+    <datalist id="ofStyles"><option value="Japandi"><option value="Scandinavian"><option value="Mid-century modern"><option value="Industrial"><option value="Minimalist"><option value="Tropical modern"><option value="Bohemian"><option value="Art Deco"><option value="Contemporary"><option value="Rustic"></datalist>
+    <textarea class="field" id="officerDuties" maxlength="600" placeholder="Key responsibilities, one per line"></textarea>
+    <select class="field" id="officerMember" aria-label="Which classmate is this officer?"></select>
+    <p class="note" style="margin:-4px 0 10px">Link the officer to their class-list name so they can update their own status after signing in.</p>
+    <input class="field" type="url" id="officerContact" placeholder="Chat link, e.g. Messenger (optional, must start with https://)">
     <button class="btn primary" type="submit" id="officerGo">Save Officer</button>
     <button class="btn" type="button" id="officerCancel" hidden>Cancel</button>
     <p class="note" id="officerHint" hidden style="margin:6px 0 0">Leave the photo empty to keep the current one.</p>
   </form>
+
+  <div class="of-find" id="ofFind" hidden>
+    <div class="of-find-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Who do I contact?</div>
+    <div class="of-pills" id="ofPills" role="group" aria-label="Filter officers by topic"></div>
+    <p class="of-hint" id="ofHint" aria-live="polite"></p>
+  </div>
   <div id="officersGrid"></div>
   <p class="note" id="officersEmpty">Officer list coming soon.</p>
 </section>
@@ -1703,6 +1872,49 @@ html[data-theme="dark"]{--fbbg:#18191a}
 
 
 <!-- Login dialog -->
+<!-- Officers: slide-over drawer (send a quick note / officer inbox). Kept at body level so position:fixed is never trapped by a tab animation. -->
+<div class="od-back" id="odBack"></div>
+<aside class="od-drawer" id="odDrawer" role="dialog" aria-modal="true" aria-labelledby="odTitle" aria-hidden="true" inert>
+  <header class="od-head">
+    <div>
+      <p class="od-kicker" id="odKicker">Quick note to</p>
+      <h3 id="odTitle"></h3>
+      <p class="od-sub" id="odSub"></p>
+    </div>
+    <button class="od-x" type="button" id="odClose" aria-label="Close">&times;</button>
+  </header>
+  <div class="od-body">
+    <form class="od-form" id="odForm" autocomplete="off">
+      <div>
+        <span class="od-lbl">What is it?</span>
+        <div class="od-kinds" role="radiogroup" aria-label="Type of note">
+          <input type="radio" name="odKind" id="odK1" value="question" checked><label for="odK1">Question</label>
+          <input type="radio" name="odKind" id="odK2" value="concern"><label for="odK2">Concern</label>
+          <input type="radio" name="odKind" id="odK3" value="note"><label for="odK3">Note</label>
+        </div>
+      </div>
+      <div>
+        <label class="od-lbl" for="odText">Your message</label>
+        <textarea class="field" id="odText" maxlength="600" rows="6" placeholder="Keep it short and clear. The officer will see it in their inbox." required></textarea>
+        <p class="od-count"><span id="odCount">0</span> / 600</p>
+      </div>
+      <label class="od-anon">
+        <input type="checkbox" id="odAnon">
+        <span class="od-sw" aria-hidden="true"></span>
+        <span><b>Send anonymously</b><small>Your name is not saved with this note, so the officer cannot see who sent it.</small></span>
+      </label>
+      <div id="odFromBox">
+        <label class="od-lbl" for="odFrom">From</label>
+        <select class="field" id="odFrom"></select>
+      </div>
+      <input class="od-trap" type="text" id="odWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="od-err" id="odErr" role="alert"></p>
+      <button class="btn primary" type="submit" id="odSend">Send note</button>
+    </form>
+    <div id="odInbox" hidden></div>
+  </div>
+</aside>
+
 <dialog id="loginDlg">
   <form class="dlg" id="loginForm" method="dialog" novalidate>
     <h3>Admin login</h3>
@@ -2253,28 +2465,372 @@ $("#resourceType").addEventListener("change", (e) => {
   $("#resLinkBox").hidden = isFile;
 });
 
+/* =====================================================================
+   OFFICERS TAB: studio directory
+   Firestore data used here
+     officers/{id}           name, role, photoUrl                      (existing)
+                             + categories[], motto, style, duties, memberName, contactUrl   (set in the admin form)
+                             + status, focus, statusAt                (the officer updates these live)
+     officer_messages/{id}   officerId, officerName, officerRole, kind, text, anonymous,
+                             fromName, fromUid, read, createdAt
+   ===================================================================== */
 let editingOfficer = null, officersList = [], officerDocs = [];
+
+/* ----- config: topics for the "Who do I contact?" pills, and the status choices ----- */
+const OF_CATS = [
+  { id: "all",      name: "All officers" },
+  { id: "comms",    name: "Announcements & Comms" },
+  { id: "funds",    name: "Class Funds" },
+  { id: "academic", name: "Academic Resources" },
+  { id: "events",   name: "Events" }
+];
+/* Officers with no topics ticked in the admin form get a best guess from their position title.
+   Tick the boxes in the form to make it exact. */
+const OF_GUESS = {
+  comms:    /p\.?\s?r\.?\s?o|public\s*rel|secretar|media|communic|publicity|information/i,
+  funds:    /treasur|auditor|financ|fund/i,
+  academic: /academ|resource|study|learning|scholar/i,
+  events:   /event|activit|logistic|sergeant|arms|cultural|social/i
+};
+const OF_STATUS = { online: "Online", busy: "Busy with plates", offline: "Offline" };
+const OF_STALE_MS = 24 * 60 * 60 * 1000;   // a status not refreshed for 24h shows as Offline, so nobody looks "online" for days
+const OF_KINDS = { question: ["Question", "#2f6fdb"], concern: ["Concern", "#c78100"], note: ["Note", "#238a62"] };
+const OF_ICON_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>';
+const OF_ICON_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/></svg>';
+
+let ofFilter = "all", ofFlipped = new Set();
+
+/* ----- small helpers ----- */
+const ofCats = (o) => Array.isArray(o.categories) && o.categories.length
+  ? o.categories : Object.keys(OF_GUESS).filter((k) => OF_GUESS[k].test(o.role || ""));
+const ofWhen = (t) => { try { return toDate(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
+/* live status with the 24h expiry. statusAt === null means "write still syncing", so treat it as fresh. */
+function ofStatus(o){
+  if (!OF_STATUS[o.status] || o.statusAt === undefined) return "offline";
+  if (o.statusAt && Date.now() - toDate(o.statusAt).getTime() > OF_STALE_MS) return "offline";
+  return o.status;
+}
+/* which officer card belongs to the person using the site? (null for everybody else)
+   Linked by the "memberName" the admin picks; the shared-admin login can also match by name. */
+function ofMine(){
+  const me = (typeof meName === "function" && meName()) || "";
+  if (!me || me === "P.R.O.") return null;
+  const k = normN(me);
+  return officerDocs.find((o) => o.memberName ? normN(o.memberName) === k : (isAdmin && normN(o.name || "") === k)) || null;
+}
+
+/* ----- render the cards ----- */
+function ofCardHTML(o, i, tier){
+  const id = esc(o.id), st = ofStatus(o), cats = ofCats(o);
+  const duties = String(o.duties || "").split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8);
+  const url = /^https?:\/\//i.test(o.contactUrl || "") ? esc(o.contactUrl) : "";
+  const handles = cats.map((c) => (OF_CATS.find((x) => x.id === c) || {}).name).filter(Boolean);
+  return `<article class="of-card" data-id="${id}" data-cats="${esc(cats.join(" "))}">
+    <div class="of-tilt"><div class="of-inner">
+
+      <div class="of-face of-front">
+        <img class="of-photo" src="${esc(o.photoUrl)}" alt="${esc(o.name)}" loading="lazy" draggable="false">
+        <i class="of-shade"></i><i class="of-line"></i>
+        <span class="of-stamp">Officer N&ordm;${String(i + 1).padStart(2, "0")}</span>
+        <button class="of-flip" type="button" aria-expanded="false" aria-label="Flip card: ${esc(o.name)}, ${esc(o.role)}"></button>
+        <button class="of-msg" type="button" data-of-msg="${id}" aria-label="Message ${esc(o.name)}">${OF_ICON_MAIL}</button>
+        <div class="of-meta">
+          <div class="of-status"><i class="of-dot s-${st}"></i>${OF_STATUS[st]}</div>
+          <h2 class="${tier(o.name)}">${esc(o.name)}</h2>
+          <span class="of-role">${esc(o.role)}</span>
+          ${o.focus ? `<div class="of-now" title="${esc(o.focus)}">${OF_ICON_PEN}<span>${esc(o.focus)}</span></div>` : ""}
+        </div>
+        <i class="of-glare"></i>
+      </div>
+
+      <div class="of-face of-back" inert>
+        <div class="of-b-body">
+          <h3 class="of-b-title">${esc(o.name)}</h3>
+          <p class="of-b-role">${esc(o.role)}</p>
+          ${o.focus ? `<p class="of-b-now"><b>Now:</b> ${esc(o.focus)}</p>` : ""}
+          <div class="of-h">Design philosophy</div>
+          ${o.motto ? `<p class="of-motto">&ldquo;${esc(o.motto)}&rdquo;</p>` : `<p class="of-faint">No motto yet. Ask them!</p>`}
+          <div class="of-h">Favorite style</div>
+          ${o.style ? `<span class="of-style">${esc(o.style)}</span>` : `<p class="of-faint">Still deciding.</p>`}
+          <div class="of-h">Key responsibilities</div>
+          ${duties.length ? `<ul class="of-duties">${duties.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>`
+            : handles.length ? `<p class="of-faint">Ask about: ${esc(handles.join(", "))}</p>` : `<p class="of-faint">Not listed yet.</p>`}
+        </div>
+        <div class="of-b-act">
+          <button class="btn primary" type="button" data-of-msg="${id}">Message officer</button>
+          ${url ? `<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">Open chat</a>` : ""}
+          <button class="btn" type="button" data-of-flip>Flip back</button>
+          ${isAdmin ? `<button class="mini" type="button" data-edit-officer="${id}">Edit</button><button class="mini danger" type="button" data-del-col="officers" data-del-id="${id}">Delete</button>` : ""}
+        </div>
+        <i class="of-glare"></i>
+      </div>
+
+    </div></div>
+  </article>`;
+}
 function renderOfficers(){
   const grid = $("#officersGrid"); if (!grid) return;
   $("#officersEmpty").hidden = officerDocs.length > 0;
+  $("#ofFind").hidden = officerDocs.length === 0;
   // longer names get a smaller type size (n1 = short ... n4 = very long); nothing is ever cut off
   const tier = (n) => { const L = String(n || "").length; return L <= 13 ? "n1" : L <= 20 ? "n2" : L <= 28 ? "n3" : "n4"; };
-  grid.innerHTML = officerDocs.map((item, i) => `<article class="of-tile reveal" style="--d:${Math.min(i, 8) * 60}ms">
-      <span class="of-frame"><img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" loading="lazy"></span>
-      <div class="of-meta">
-        <i class="of-bar" aria-hidden="true"></i>
-        <h2 class="${tier(item.name)}">${esc(item.name)}</h2>
-        <span class="of-role">${esc(item.role)}</span>
-        ${isAdmin ? `<div class="admin-row"><button class="mini" data-edit-officer="${esc(item.id)}">Edit</button><button class="mini danger" data-del-col="officers" data-del-id="${esc(item.id)}">Delete</button></div>` : ""}
-      </div>
-    </article>`).join("");
-  reveal(grid);
+  grid.innerHTML = officerDocs.map((o, i) => ofCardHTML(o, i, tier)).join("");
+  // a live status update re-draws the cards, so put back whichever card was flipped
+  ofFlipped.forEach((id) => { const c = grid.querySelector(`.of-card[data-id="${CSS.escape(id)}"]`); if (c) ofSetFlip(c, true); else ofFlipped.delete(id); });
+  paintOfPills(); applyOfFilter(); paintOfBar(); fillOfMemberSelect();
 }
 window.addEventListener("blockwall-auth", renderOfficers);
 
-function resetOfficerForm(){
+/* ----- flip (click / tap / Enter / Space on the front; "Flip back" or Esc on the back) ----- */
+function ofSetFlip(card, on){
+  card.classList.toggle("is-flipped", on);
+  on ? ofFlipped.add(card.dataset.id) : ofFlipped.delete(card.dataset.id);
+  card.querySelector(".of-front").inert = on;      // the hidden face can't be tabbed into
+  card.querySelector(".of-back").inert = !on;
+  card.querySelector(".of-flip").setAttribute("aria-expanded", String(on));
+}
+$("#officersGrid").addEventListener("click", (e) => {
+  const f = e.target.closest(".of-flip, [data-of-flip]");
+  if (f){
+    const card = f.closest(".of-card"), on = !card.classList.contains("is-flipped");
+    if (on) $("#officersGrid").querySelectorAll(".of-card.is-flipped").forEach((c) => ofSetFlip(c, false));  // one open card at a time
+    ofSetFlip(card, on);
+    if (on) card.querySelector(".of-b-act .btn.primary").focus({ preventScroll: true });
+    else card.querySelector(".of-flip").focus({ preventScroll: true });
+    return;
+  }
+  const m = e.target.closest("[data-of-msg]");
+  if (m) ofOpenCompose(m.dataset.ofMsg, m);
+});
 
-editingOfficer = null;
+/* ----- 3D tilt (mouse only; touch screens just flip) ----- */
+(() => {
+  const grid = $("#officersGrid"), reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = 0;
+  const rest = (card) => { cancelAnimationFrame(raf); card.classList.remove("is-tilting"); card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); };
+  grid.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || reduce.matches) return;
+    const card = e.target.closest(".of-card"); if (!card) return;
+    const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      card.classList.add("is-tilting");
+      card.style.setProperty("--ry", ((px - .5) * 14).toFixed(2) + "deg");
+      card.style.setProperty("--rx", ((.5 - py) * 10).toFixed(2) + "deg");
+      card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+    });
+  });
+  grid.addEventListener("pointerout", (e) => {
+    const card = e.target.closest(".of-card");
+    if (card && !card.contains(e.relatedTarget)) rest(card);
+  });
+})();
+
+/* ----- "Who do I contact?" filter ----- */
+function paintOfPills(){
+  const box = $("#ofPills"); if (!box) return;
+  box.innerHTML = OF_CATS.map((c) => {
+    const n = c.id === "all" ? officerDocs.length : officerDocs.filter((o) => ofCats(o).includes(c.id)).length;
+    return `<button type="button" class="of-pill" data-of-cat="${c.id}" aria-pressed="${c.id === ofFilter}">${esc(c.name)} <em>${n}</em></button>`;
+  }).join("");
+}
+function applyOfFilter(){
+  const cards = $("#officersGrid").querySelectorAll(".of-card"); let n = 0;
+  cards.forEach((c) => {
+    const hit = ofFilter === "all" || c.dataset.cats.split(" ").includes(ofFilter);
+    c.classList.toggle("is-match", ofFilter !== "all" && hit);
+    c.classList.toggle("is-dim", !hit);
+    if (hit) n++;
+  });
+  const name = (OF_CATS.find((c) => c.id === ofFilter) || {}).name;
+  $("#ofHint").textContent = ofFilter === "all" ? "Tap a card to flip it and see what each officer handles."
+    : n ? `${n} officer${n === 1 ? "" : "s"} to ask about ${name}. The rest are dimmed.`
+    : `No officer is tagged for ${name} yet.`;
+  $("#ofPills").querySelectorAll(".of-pill").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ofCat === ofFilter)));
+}
+$("#ofPills").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-of-cat]"); if (!b) return;
+  ofFilter = b.dataset.ofCat; applyOfFilter();
+});
+
+/* ----- officer's own bar: live availability + "Currently working on" ----- */
+let ofBarKey = "";
+function paintOfBar(){
+  const bar = $("#ofMe"), mine = ofMine();
+  if (!mine && !isAdmin){ bar.hidden = true; bar.innerHTML = ""; ofBarKey = ""; ofSubscribeInbox(); return; }
+  const key = (mine ? mine.id : "") + (isAdmin ? "A" : "");
+  if (key !== ofBarKey){
+    ofBarKey = key;
+    bar.innerHTML = (mine ? `
+      <div class="of-me-who"><img src="${esc(mine.photoUrl)}" alt=""><div><b>Your studio status</b><small>${esc(mine.name)} &middot; ${esc(mine.role)}</small></div></div>
+      <div class="of-seg" role="group" aria-label="Availability">
+        ${Object.keys(OF_STATUS).map((k) => `<button type="button" data-of-status="${k}" aria-pressed="false"><i class="of-dot s-${k}" style="width:.6rem;height:.6rem;box-shadow:none"></i>${OF_STATUS[k]}</button>`).join("")}
+      </div>
+      <form class="of-now-form" id="ofNowForm">
+        <input class="field" id="ofNow" maxlength="60" placeholder="Currently working on... (e.g., Plate 3 elevations)" aria-label="Currently working on">
+        <button class="btn primary" type="submit">Update</button>
+      </form>` : `<div class="of-me-who"><div><b>Officer inbox</b><small>Notes sent to officers</small></div></div>`)
+      + `<button class="btn" type="button" id="ofInboxBtn" hidden>Inbox <span id="ofInboxN"></span></button>`;
+  }
+  if (mine){
+    const st = ofStatus(mine);
+    bar.querySelectorAll("[data-of-status]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ofStatus === st)));
+    const inp = $("#ofNow");   // never overwrite what the officer is typing
+    if (inp && document.activeElement !== inp) inp.value = mine.focus || "";
+  }
+  bar.hidden = false;
+  ofSubscribeInbox(); paintInboxBadge();
+}
+async function ofSave(patch, okMsg){
+  const mine = ofMine(); if (!mine || !db) return;
+  try { await updateDoc(doc(db, "officers", mine.id), { ...patch, statusAt: serverTimestamp() }); toast(okMsg); }
+  catch (err) { console.error(err); toast("Couldn't update. Are you signed in as this officer?"); }
+}
+$("#ofMe").addEventListener("click", (e) => {
+  const s = e.target.closest("[data-of-status]");
+  if (s) return void ofSave({ status: s.dataset.ofStatus }, "Status: " + OF_STATUS[s.dataset.ofStatus]);
+  if (e.target.closest("#ofInboxBtn")) ofOpenInbox();
+});
+$("#ofMe").addEventListener("submit", (e) => {
+  if (e.target.id !== "ofNowForm") return;
+  e.preventDefault();
+  ofSave({ focus: $("#ofNow").value.trim().slice(0, 60) }, "Updated");
+});
+
+/* ----- slide-over drawer: compose a note / inbox ----- */
+const od = { open: false, mode: "", officer: null, opener: null, unsub: null, key: "", msgs: [], denied: false };
+const odEl = () => $("#odDrawer");
+function odOpen(mode, opener){
+  od.mode = mode; od.opener = opener || null; od.open = true;
+  $("#odForm").hidden = mode !== "compose"; $("#odInbox").hidden = mode !== "inbox";
+  const d = odEl(); d.inert = false; d.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => { d.classList.add("open"); $("#odBack").classList.add("show"); });
+  document.body.style.overflow = "hidden";
+  setTimeout(() => (mode === "compose" ? $("#odText") : $("#odClose")).focus({ preventScroll: true }), 120);
+}
+function odClose(){
+  if (!od.open) return;
+  od.open = false;
+  const d = odEl(); d.classList.remove("open"); $("#odBack").classList.remove("show");
+  d.setAttribute("aria-hidden", "true"); d.inert = true;
+  document.body.style.overflow = "";
+  if (od.opener && document.contains(od.opener)) od.opener.focus({ preventScroll: true });
+}
+$("#odClose").addEventListener("click", odClose);
+$("#odBack").addEventListener("click", odClose);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape"){
+    if (od.open) return odClose();
+    const open = $("#officersGrid").querySelector(".of-card.is-flipped");
+    if (open && !document.querySelector(".tabpanel[data-panel='officers']").hidden) ofSetFlip(open, false);
+  }
+  if (e.key === "Tab" && od.open){      // keep keyboard focus inside the drawer
+    const f = [...odEl().querySelectorAll("button, input, select, textarea, a[href]")].filter((x) => !x.disabled && !x.closest("[hidden]") && x.tabIndex >= 0 && x.offsetParent);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+/* -- compose -- */
+function ofOpenCompose(officerId, opener){
+  const o = officerDocs.find((x) => x.id === officerId); if (!o) return;
+  if (!(isAdmin || member)) return needSignIn();     // keeps spam out: classmates sign in with their name first
+  od.officer = o;
+  $("#odKicker").textContent = "Quick note to";
+  $("#odTitle").textContent = o.name; $("#odSub").textContent = o.role;
+  $("#odForm").reset(); $("#odErr").textContent = ""; $("#odCount").textContent = "0";
+  const me = (typeof meName === "function" && meName()) || "";
+  $("#odFrom").innerHTML = '<option value="">Choose your name</option>' + ROSTER.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  $("#odFrom").value = ROSTER.includes(me) ? me : "";
+  $("#odFromBox").hidden = false;
+  odOpen("compose", opener);
+}
+$("#odText").addEventListener("input", (e) => { $("#odCount").textContent = e.target.value.length; });
+$("#odAnon").addEventListener("change", (e) => { $("#odFromBox").hidden = e.target.checked; });
+$("#odForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const o = od.officer, err = $("#odErr"); err.textContent = "";
+  if (!o || !db) return;
+  const text = $("#odText").value.trim(), anon = $("#odAnon").checked, from = $("#odFrom").value;
+  if ($("#odWeb").value) { odClose(); return toast("Note sent"); }                 // honeypot: bots fill the hidden field
+  if (text.length < 3) return void (err.textContent = "Write a few words first.");
+  if (!anon && !from) return void (err.textContent = "Choose your name, or switch on Send anonymously.");
+  let last = 0; try { last = Number(localStorage.getItem("bw_ofmsg_last") || 0); } catch {}
+  if (Date.now() - last < 20000) return void (err.textContent = "Easy there. Wait a few seconds before sending another.");
+  const btn = $("#odSend"); btn.disabled = true;
+  try {
+    await addDoc(collection(db, "officer_messages"), {
+      officerId: o.id, officerName: o.name, officerRole: o.role || "",
+      kind: (document.querySelector('input[name="odKind"]:checked') || {}).value || "question",
+      text, anonymous: anon,
+      fromName: anon ? "" : from,                          // anonymous notes store NO name and NO user id
+      fromUid: anon ? null : (curUser ? curUser.uid : null),
+      read: false, createdAt: serverTimestamp()
+    });
+    try { localStorage.setItem("bw_ofmsg_last", String(Date.now())); } catch {}
+    odClose(); toast(anon ? "Sent anonymously" : "Note sent to " + o.name.split(" ")[0]);
+  } catch (e2) {
+    console.error(e2); err.textContent = "Couldn't send. Check your connection and try again.";
+  } finally { btn.disabled = false; }
+});
+
+/* -- inbox (the admin sees every note; an officer sees only notes addressed to them) -- */
+function ofSubscribeInbox(){
+  const mine = ofMine(), key = (isAdmin ? "A" : "") + (mine ? mine.id : "");
+  if (key === od.key) return;
+  od.key = key; if (od.unsub){ od.unsub(); od.unsub = null; }
+  od.msgs = []; od.denied = false; paintInboxBadge();
+  if (!db || !key) { if (od.open && od.mode === "inbox") odClose(); return; }
+  const base = collection(db, "officer_messages");
+  const q = isAdmin ? query(base, orderBy("createdAt", "desc"), limit(100)) : query(base, where("officerId", "==", mine.id), limit(100));
+  od.unsub = onSnapshot(q, (snap) => {
+    const t = (m) => m.createdAt ? toDate(m.createdAt).getTime() : Date.now();
+    od.msgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => t(b) - t(a));
+    od.denied = false; paintInboxBadge(); if (od.open && od.mode === "inbox") renderInbox();
+  }, (err) => { console.warn("officer_messages:", err.code); od.msgs = []; od.denied = true; paintInboxBadge(); });
+}
+function paintInboxBadge(){
+  const b = $("#ofInboxBtn"); if (!b) return;
+  b.hidden = od.denied || !od.key;
+  const n = od.msgs.filter((m) => !m.read).length;
+  $("#ofInboxN").textContent = n ? `(${n} new)` : "";
+}
+function ofOpenInbox(){
+  $("#odKicker").textContent = isAdmin ? "All officers" : "Your inbox";
+  $("#odTitle").textContent = "Notes"; $("#odSub").textContent = od.msgs.length + " total";
+  renderInbox(); odOpen("inbox", $("#ofInboxBtn"));
+}
+function renderInbox(){
+  $("#odSub").textContent = od.msgs.length + " total";
+  $("#odInbox").innerHTML = od.msgs.length ? `<ul class="od-list">${od.msgs.map((m) => {
+    const k = OF_KINDS[m.kind] || OF_KINDS.note;
+    return `<li class="od-msg ${m.read ? "" : "unread"}" style="--k:${k[1]}">
+      <div class="od-msg-top"><b>${k[0]}</b>${isAdmin ? `<span>to ${esc(m.officerName)}</span>` : ""}<span>${esc(ofWhen(m.createdAt))}</span></div>
+      <p>${esc(m.text)}</p>
+      <div class="od-msg-from">${m.anonymous ? "Anonymous" : "From " + esc(m.fromName)}</div>
+      <div class="od-msg-act"><button class="mini" type="button" data-od-read="${esc(m.id)}" data-to="${m.read ? "0" : "1"}">${m.read ? "Mark unread" : "Mark read"}</button><button class="mini danger" type="button" data-od-del="${esc(m.id)}">Delete</button></div>
+    </li>`; }).join("")}</ul>` : `<p class="od-empty">No notes yet.</p>`;
+}
+$("#odInbox").addEventListener("click", async (e) => {
+  const r = e.target.closest("[data-od-read]"), d = e.target.closest("[data-od-del]");
+  try {
+    if (r) await updateDoc(doc(db, "officer_messages", r.dataset.odRead), { read: r.dataset.to === "1" });
+    else if (d && confirm("Delete this note for good?")) await deleteDoc(doc(db, "officer_messages", d.dataset.odDel));
+  } catch (err) { console.error(err); toast("Couldn't do that"); }
+});
+
+/* ----- admin form: add / edit an officer ----- */
+function fillOfMemberSelect(){
+  const s = $("#officerMember"); if (!s) return;
+  const v = s.value;
+  s.innerHTML = '<option value="">Not linked to a class-list name</option>' + ROSTER.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  s.value = v;
+}
+function resetOfficerForm(){
+  editingOfficer = null;
   $("#officerForm").reset();
   $("#officerHead").textContent = "Add officer";
   $("#officerGo").textContent = "Save Officer";
@@ -2290,17 +2846,27 @@ $("#officerForm").addEventListener("submit", async (e) => {
   const role = $("#officerRole").value.trim();
   const file = $("#officerPhoto").files[0];
   if (!editingOfficer && !file) return;
+  const contactUrl = $("#officerContact").value.trim();
+  if (contactUrl && !/^https?:\/\//i.test(contactUrl)) return toast("The chat link must start with https://");
+  const extra = {
+    categories: [...document.querySelectorAll('#officerForm [name="ofCat"]:checked')].map((x) => x.value),
+    motto: $("#officerMotto").value.trim().slice(0, 140),
+    style: $("#officerStyle").value.trim().slice(0, 60),
+    duties: $("#officerDuties").value.trim().slice(0, 600),
+    memberName: $("#officerMember").value,
+    contactUrl
+  };
   const btn = $("#officerGo"); btn.disabled = true;
   try {
     if (editingOfficer) {
-      const data = { name, role, updatedAt: serverTimestamp() };
+      const data = { name, role, ...extra, updatedAt: serverTimestamp() };
       if (file) { toast("Uploading photo..."); data.photoUrl = await uploadFile("officers", file); }
       await updateDoc(doc(db, "officers", editingOfficer), data);
       resetOfficerForm();
       toast("Officer updated");
     } else {
       const photoUrl = await uploadFile("officers", file);
-      await addDoc(collection(db, "officers"), { name, role, photoUrl, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "officers"), { name, role, photoUrl, ...extra, createdAt: serverTimestamp() });
       e.target.reset();
       toast("Officer saved");
     }
@@ -2318,6 +2884,12 @@ document.addEventListener("click", (e) => {
   $("#officerRole").value = o.role || "";
   $("#officerPhoto").value = "";
   $("#officerPhoto").required = false;
+  document.querySelectorAll('#officerForm [name="ofCat"]').forEach((x) => { x.checked = Array.isArray(o.categories) && o.categories.includes(x.value); });
+  $("#officerMotto").value = o.motto || "";
+  $("#officerStyle").value = o.style || "";
+  $("#officerDuties").value = o.duties || "";
+  fillOfMemberSelect(); $("#officerMember").value = o.memberName || "";
+  $("#officerContact").value = o.contactUrl || "";
   $("#officerHead").textContent = "Edit officer";
   $("#officerGo").textContent = "Save changes";
   $("#officerCancel").hidden = false;
@@ -4679,7 +5251,7 @@ window.addEventListener("pagehide", () => { if (annViewed) markSeen(); });
   function step(d){ if(list.length<2) return; idx=(idx+d+list.length)%list.length; show(); }
   document.addEventListener('click',function(e){
     if(document.body.classList.contains('arranging') && e.target.closest('#collage')) return;
-    const t=e.target.closest('#galleryGrid img, #officersGrid img, #collage .ci-photo img'); if(t) open(t);
+    const t=e.target.closest('#galleryGrid img, #collage .ci-photo img'); if(t) open(t);
   });
   img.addEventListener('click',function(e){ e.stopPropagation(); img.classList.toggle('zoomed'); });
   lb.addEventListener('click',function(e){
