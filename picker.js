@@ -30,7 +30,7 @@ const sur=n=>{const i=n.indexOf(',');return(i>0?n.slice(0,i):n.trim().split(/\s+
 const given=n=>{const i=n.indexOf(',');return i>0?n.slice(i+1).trim():n.trim().split(/\s+/).slice(0,-1).join(' ');};
 const full=n=>{const g=given(n);return g?g+' '+sur(n):sur(n);};
 const rosterNow=()=>{const p=window.BW_PARTNERS;if(p&&Array.isArray(p.roster)&&p.roster.length)return p.roster;const c=(window.BLOCKWALL||{}).roster;return Array.isArray(c)?c:[];};
-let S=Object.assign({mode:'roulette',off:[],custom:[],rm:true,winners:1,speed:1,share:true},ls('pk',{}));
+let S=Object.assign({mode:'roulette',off:[],custom:[],rm:true,winners:1,speed:1,share:true,chaos:false},ls('pk',{}));
 const save=()=>sv('pk',S);
 let PH=ls('pkph',{});
 function pool(){const seen=new Set(),out=[];rosterNow().concat(S.custom).forEach(n=>{const k=keyOf(n);if(!k||seen.has(k))return;seen.add(k);out.push({name:n,k});});return out;}
@@ -79,6 +79,7 @@ st.textContent=`
 .pk-note{font-size:.76rem;color:var(--muted);margin:8px 0 0;line-height:1.4}
 .pk-opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 10px;font:600 .78rem var(--mono)}
 .pk-opts label{display:inline-flex;align-items:center;gap:6px}
+.pk-opts input[type=number]{width:58px;border:1.5px solid var(--ink);border-radius:6px;background:var(--board);padding:4px 6px;font:inherit}
 .pk-opts select{border:1.5px solid var(--ink);border-radius:6px;background:var(--board);padding:4px 6px;font:inherit}
 .pk-opts input[type=checkbox]{accent-color:var(--maroon);width:16px;height:16px}
 .pk-stagebox{position:relative;width:100%;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fffdf7;box-shadow:3px 4px 0 var(--ink)}
@@ -138,7 +139,7 @@ root.innerHTML=`<div class="pk-hero"><h3>Partner Picker</h3><p>Random na, walang
 <div class="pk-log" id="pkLog" aria-live="polite"></div></section></div>`;
 const cv=$('#pkC',root),fxv=$('#pkF',root),ctx=cv.getContext('2d'),fx=fxv.getContext('2d');
 const winEl=$('#pkWin',root),logEl=$('#pkLog',root),optsEl=$('#pkOpts',root),btnsEl=$('#pkBtns',root);
-let starting=false,CW=480,CH=500,dpr=1,dirty=true,loopOn=false,last=0,acc=0;
+let lastUI=0,starting=false,CW=480,CH=500,dpr=1,dirty=true,loopOn=false,last=0,acc=0;
 function size(w,h){CW=w;CH=h;dpr=Math.min(2,window.devicePixelRatio||1);[cv,fxv].forEach(c=>{c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);});ctx.setTransform(dpr,0,0,dpr,0,0);fx.setTransform(dpr,0,0,dpr,0,0);dirty=true;}
 function toast(t){const d=document.createElement('div');d.className='pk-toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
 
@@ -167,7 +168,7 @@ function hideWin(){winEl.hidden=true;winEl.innerHTML='';}
 function showWin(list,msg,btns){
   winEl.innerHTML='';const c=document.createElement('div');c.className='pk-winc';
   const hs=document.createElement('div');hs.className='pk-heads';
-  list.forEach(p=>{const w=document.createElement('div');w.appendChild(headEl(p,list.length>1?72:104));if(list.length>1){const s=document.createElement('span');s.textContent=full(p.name);w.appendChild(s);}hs.appendChild(w);});
+  list.forEach(p=>{const w=document.createElement('div');w.appendChild(headEl(p,list.length>6?48:list.length>1?72:104));if(list.length>1){const s=document.createElement('span');s.textContent=full(p.name);w.appendChild(s);}hs.appendChild(w);});
   c.appendChild(hs);
   const k=document.createElement('small');k.textContent=msg;c.appendChild(k);
   if(list.length===1){const b=document.createElement('b');b.textContent=full(list[0].name);c.appendChild(b);}
@@ -270,7 +271,7 @@ function bBuild(seed,names){
   SR=seed|0;
   const list=labels(names.map(toP)),n=list.length;
   B.state='ready';B.order=[];B.frame=0;B.winners=[];B.standings=[];B.log=[];B.pops=[];B.banner='';B.shake=0;B.bt=0;B.sim=0;B.t0=null;B.catch=false;B.silent=false;B.expect=null;B.liveMode=false;B.mine=false;B.speed=1;
-  B.r=n<=4?30:n<=8?26:n<=12?23:21;
+  B.r=n<=4?30:n<=8?26:n<=12?23:n<=16?21:n<=24?16:n<=34?13.5:12;
   const cols=Math.max(1,Math.ceil(Math.sqrt(n*1.7))),rows=Math.max(1,Math.ceil(n/cols)),cells=[];
   for(let i=0;i<cols*rows;i++)cells.push(i);
   for(let i=cells.length-1;i>0;i--){const j=sri(i+1),t=cells[i];cells[i]=cells[j];cells[j]=t;}
@@ -281,9 +282,12 @@ function bBuild(seed,names){
     return{p,i,x,y,vx:0,vy:0,hp:HP,face:x<BW/2?1:-1,cd:10+sri(40),atk:0,arm:0,tg:null,rt:0,state:'idle',t:Math.random()*6,hit:0,kot:0,dodge:0,mv:0};
   });
 }
+const ringCap=()=>S.chaos?60:16;
+function ringSize(){return Math.min(chosen().length,ringCap());}
+function syncWn(){const el=$('#pkWn',root);if(!el)return;const mx=Math.max(1,ringSize()-1);el.max=mx;S.winners=Math.max(1,Math.min(Math.floor(+S.winners)||1,mx));el.value=S.winners;}
 function bSetup(){   /* local preview: who is in the ring right now */
-  hideWin();const all=chosen(),sel=shuf(all).slice(0,16);
-  B.over=all.length>16?all.length-16:0;
+  hideWin();const all=chosen(),sel=shuf(all).slice(0,ringCap());
+  B.over=all.length>ringCap()?all.length-ringCap():0;
   bBuild((rnd()*2147483647)|0,sel.map(p=>p.name));paintBoxUI();dirty=true;
 }
 /* silent pre-run: gives the official result and how long the fight lasts */
@@ -304,7 +308,7 @@ async function bStart(){
   if(B.state==='fight'||B.state==='bell'||starting)return;
   if(B.state==='done')bSetup();
   const n=B.list.length;if(n<2){toast(n?'Need at least 2 fighters':'Tick some names first');return;}
-  S.winners=Math.max(1,Math.min(S.winners,n-1));save();
+  S.winners=Math.max(1,Math.min(S.winners,n-1));syncWn();save();
   const live=goLiveOK();if(live&&liveBlocked())return;
   const seed=(rnd()*2147483647)|0,names=B.list.map(f=>f.p.name),winners=S.winners,speed=S.speed;
   starting=true;busy();paintBoxUI();
@@ -447,7 +451,7 @@ function drawMan(f){
   ctx.beginPath();ctx.arc(0,hc,r,0,7);ctx.lineWidth=Math.max(2.2,r*.14);ctx.strokeStyle=INK;ctx.stroke();
   if(f.state==='win'){ctx.fillStyle='#d8b04a';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();const cy=hc-r-2;ctx.moveTo(-r*.7,cy);ctx.lineTo(-r*.7,cy-r*.7);ctx.lineTo(-r*.35,cy-r*.35);ctx.lineTo(0,cy-r*.85);ctx.lineTo(r*.35,cy-r*.35);ctx.lineTo(r*.7,cy-r*.7);ctx.lineTo(r*.7,cy);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.restore();
-  if(pill&&f.state!=='ko'){
+  if(pill&&f.state!=='ko'&&(B.list.length<=16||B.nAlive<=12||f.hit>0||f.state==='win')){
     const fs=Math.max(8,Math.min(12,r*.55));ctx.font='700 '+fs+'px '+MONO;const w=ctx.measureText(f.p.label).width+10;
     ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgba(248,243,231,.92)';ctx.strokeStyle=INK;ctx.lineWidth=1.5;
     const px=f.x-w/2,py=f.y+4;ctx.beginPath();ctx.roundRect?ctx.roundRect(px,py,w,fs+6,5):ctx.rect(px,py,w,fs+6);ctx.fill();ctx.stroke();
@@ -477,6 +481,7 @@ function drawRing(){
   c.restore();
 }
 function drawBox(){
+  B.nAlive=B.list.filter(f=>f.state==='fight').length;
   drawRing();
   const c=ctx,sh=B.shake?(B.clock%2?3:-3):0;
   c.save();c.translate(sh,0);
@@ -495,7 +500,7 @@ function drawBox(){
 function paintBoxUI(){
   const n=B.list.length,alive=B.state==='bell'?n:B.list.filter(f=>f.state==='fight').length;
   let h='';
-  if(B.state==='ready')h=`<p>${n?`${n} fighter${n==1?'':'s'} in the ring.`:'Nobody in the ring yet.'}</p><p style="font-weight:400">${B.over?`Max 16 per fight, so ${B.over} random ${B.over==1?'name was':'names were'} left out. `:''}Everyone has equal stats: pure luck. 🍀</p>`;
+  if(B.state==='ready')h=`<p>${n?`${n} fighter${n==1?'':'s'} in the ring.`:'Nobody in the ring yet.'}</p><p style="font-weight:400">${B.over?`Max ${ringCap()} per fight, so ${B.over} random ${B.over==1?'name was':'names were'} left out. Tick 💥 Pure chaos to include everyone. `:''}Everyone has equal stats: pure luck. 🍀</p>`;
   else if(B.state==='bell'||B.state==='fight')h=`<p>${alive} still standing…</p>`+B.log.slice(0,5).map(l=>`<p style="font-weight:400">${esc(l)}</p>`).join('');
   else if(B.state==='done')h=`<p>Final standings</p><div class="pk-chips">${B.standings.map((f,i)=>`<span class="pk-chip"><span class="pk-head" style="${PH[f.p.k]?`background-image:url(${PH[f.p.k]})`:''}">${PH[f.p.k]?'':(i+1)}</span>${i<B.winners.length?'🏆 ':(i+1)+'. '}${esc(full(f.p.name))}</span>`).join('')}</div>`;
   logEl.innerHTML=h;
@@ -517,8 +522,8 @@ function paintMode(){
     paintRouletteUI();
   }else{
     size(BW,BH);$('#pkTitle',root).textContent='🥊 Boxing ring';$('#pkSub',root).textContent='Last one standing';
-    optsEl.innerHTML=`<label>Winners <select id="pkWn"><option>1</option><option>2</option><option>3</option></select></label><label>Speed <select id="pkSp"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Share <select id="pkShare"><option value="1">📡 Live for everyone</option><option value="0">🔒 Just me (practice)</option></select></label>`;shareUI();
-    $('#pkWn',root).value=String(S.winners);$('#pkSp',root).value=String(S.speed);
+    optsEl.innerHTML=`<label>Winners <input type="number" id="pkWn" min="1" step="1" inputmode="numeric"></label><label title="Put everyone you ticked into the ring (up to 60)"><input type="checkbox" id="pkChaos"> 💥 Pure chaos: everyone fights</label><label>Speed <select id="pkSp"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Share <select id="pkShare"><option value="1">📡 Live for everyone</option><option value="0">🔒 Just me (practice)</option></select></label>`;shareUI();
+    $('#pkChaos',root).checked=!!S.chaos;$('#pkSp',root).value=String(S.speed);syncWn();
     btnsEl.innerHTML=`<button type="button" class="pk-b pri" id="pkGo">🔔 Ring the bell</button><button type="button" class="pk-b" id="pkSkip">⏩ Skip to result</button><button type="button" class="pk-b" id="pkRes">🔀 Reshuffle ring</button>`;
     bSetup();
   }
@@ -537,7 +542,7 @@ function paintPool(){
 function poolChanged(){
   save();paintPool();
   if(S.mode==='roulette'){R.hist=R.hist.filter(h=>!S.off.includes(h.k));paintRouletteUI();}
-  else if(B.state!=='bell'&&B.state!=='fight')bSetup();
+  else{syncWn();if(B.state!=='bell'&&B.state!=='fight'&&!starting)bSetup();}
 }
 
 
@@ -672,7 +677,8 @@ function toggleK(k){const i=S.off.indexOf(k);if(i<0)S.off.push(k);else S.off.spl
 root.addEventListener('change',e=>{
   if(e.target.matches('.pk-row input[type=checkbox]'))toggleK(e.target.closest('.pk-row').dataset.k);
   else if(e.target.id==='pkRm'){S.rm=e.target.checked;save();paintRouletteUI();}
-  else if(e.target.id==='pkWn'){S.winners=+e.target.value;save();}
+  else if(e.target.id==='pkWn'){S.winners=Math.floor(+e.target.value)||1;syncWn();save();}
+  else if(e.target.id==='pkChaos'){S.chaos=e.target.checked;save();syncWn();if(B.state!=='bell'&&B.state!=='fight'&&!starting)bSetup();}
   else if(e.target.id==='pkSp'){S.speed=+e.target.value;save();}
   else if(e.target.id==='pkShare'){S.share=e.target.value==='1';save();}
 });
@@ -728,7 +734,7 @@ function loop(now){
     drawBox();
   }else if(dirty||R.spinning){ drawWheel();dirty=false; }
   last=now;drawFx();
-  if(S.mode==='boxing'&&(B.state==='bell'||B.state==='fight')&&B.clock%20===0)paintBoxUI();
+  if(S.mode==='boxing'&&(B.state==='bell'||B.state==='fight')&&now-lastUI>350){lastUI=now;paintBoxUI();}
 }
 addEventListener('blockwall-tab',()=>setTimeout(ensure,50));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensure();});
