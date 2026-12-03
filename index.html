@@ -9,6 +9,7 @@
   <script>try{if(!sessionStorage.getItem("bw_splash")&&localStorage.getItem("bw_splash_off")!=="1")document.documentElement.classList.add("bw-pre")}catch(e){}</script>
   <style>html.bw-pre body{visibility:hidden;animation:bwRev 0s linear 3s forwards}@keyframes bwRev{to{visibility:visible}}#bwSplash{visibility:visible}</style>
 
+  <script>try{if(localStorage.getItem("bw_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
   <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
@@ -938,8 +939,8 @@ html,body{overflow-x:clip; max-width:100%}
 body.admin #decoBtn{display:block}
 @media (max-width:760px){
   /* phone: right-hand stack = round + button (bottom), Decorate, then the games button (set in games.js) */
-  #decoBtn{right:14px; bottom:calc(78px + env(safe-area-inset-bottom,0px))}
-  .fab{right:14px; width:52px; height:52px; padding:0; border-radius:50%; font-size:0; line-height:0}
+  #decoBtn{right:14px; bottom:calc(134px + env(safe-area-inset-bottom,0px))}
+  .fab{right:14px !important; bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important; width:52px; height:52px; padding:0; border-radius:50%; font-size:0; line-height:0}
   .fab::before{content:"+"; font-size:1.9rem; line-height:52px; display:block; text-align:center}
   /* the Partners tab has its own sticky team bar, so hide the admin-only buttons there and lift the bar above the corner buttons */
   body:has(.ptab:not([hidden])) :is(.fab,#decoBtn){display:none!important}
@@ -1118,6 +1119,197 @@ body.admin .poll-adminonly{display:inline-block}
   .poll-fill,.poll-donut,.poll-opt{transition:none}
   .poll-live::before,.poll-bar.bump .poll-track{animation:none}
 }
+
+/* ================= Night studio (dark mode) =================
+   Toggle button next to the sound button; the choice is saved on the device (bw_theme). */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --board:#1b1f27 !important; --board-2:#232832 !important; --paper:#262b35 !important;
+  --ink:#ece6d8 !important; --muted:#a4abb7 !important; --line:#3b4252 !important;
+  --accent:#5d819f !important; --accent-2:#486a87 !important; --accent-soft:rgba(93,129,159,.2) !important; --accent-ink:#fdfbf7 !important;
+  --maroon:#d6788b !important; --rust:#e0845f !important; --wood:#5a4e3a !important; --wood-2:#7a6a4d !important;
+  --urgent:#e0845f !important; --general:#a89f8c !important;
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 10px 22px -14px rgba(0,0,0,.7) !important;
+}
+html[data-theme="dark"] body{
+  background-image:
+    linear-gradient(rgba(150,180,210,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150,180,210,.07) 1px, transparent 1px),
+    linear-gradient(rgba(150,180,210,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150,180,210,.035) 1px, transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+}
+html[data-theme="dark"] .nav{background:rgba(27,31,39,.92)}
+html[data-theme="dark"] .left-tools{filter:drop-shadow(8px 12px 10px rgba(0,0,0,.45)) brightness(.78)}
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select{background-color:var(--board); color:var(--ink)}
+html[data-theme="dark"] ::placeholder{color:var(--muted); opacity:.85}
+html[data-theme="dark"] img.logo, html[data-theme="dark"] .brand .logo{background:#ece3d0}
+html[data-theme="dark"] #swatchDock > button{background:#8a2a2a !important; color:#fdfbf7 !important; border-color:#0e1014 !important; box-shadow:3px 3px 0 #0e1014 !important}
+html[data-theme="dark"] #moodboardBanner{background:#262b35 !important; background-image:none !important; color:var(--ink) !important; border-color:#6b6454 !important}
+html[data-theme="dark"] #moodboardBanner *{border-color:#6b6454 !important}
+html[data-theme="dark"] #moodboardBanner [style*="color:#7a1c1c"], html[data-theme="dark"] #bannerTag{color:#e59aa8 !important}
+html[data-theme="dark"] #themeBtn{color:var(--maroon)}
+html[data-theme="dark"] #bwSpot{opacity:.12}
+
+/* auto-generated: light surfaces and dark text that were hard-coded */
+html[data-theme="dark"] .tabs button:hover{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .field{background:var(--paper)}
+html[data-theme="dark"] .spark{background:var(--paper)}
+html[data-theme="dark"] .trow{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] #fbTopBar a{background:var(--paper)}
+html[data-theme="dark"] .prow.free.picked{background:var(--paper)}
+html[data-theme="dark"] .pchip{background:var(--paper)}
+html[data-theme="dark"] .srow{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .of-bar{background:var(--board-2)}
+html[data-theme="dark"] .cm{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .apick{background:var(--paper)}
+html[data-theme="dark"] .cal-nav .mini{background:var(--paper)}
+html[data-theme="dark"] .lchip b{background:var(--paper)}
+html[data-theme="dark"] .lchip.on b{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .cday{background:var(--paper)}
+html[data-theme="dark"] .lcheck span{background:var(--paper)}
+html[data-theme="dark"] .lcolor{background:var(--paper)}
+html[data-theme="dark"] .seg{background:var(--paper)}
+html[data-theme="dark"] .sticker-tray{background:var(--paper)}
+html[data-theme="dark"] .frame-opt{background:var(--paper)}
+html[data-theme="dark"] .fo{background:var(--paper)}
+html[data-theme="dark"] .collage-wrap{background:var(--board-2)}
+html[data-theme="dark"] .ci-frame{background:var(--paper)}
+html[data-theme="dark"] .ci-cap{color:var(--ink)}
+html[data-theme="dark"] .frame-plain .ci-cap{background:var(--paper)}
+html[data-theme="dark"] .ci-note p{color:var(--ink)}
+html[data-theme="dark"] .h-rot{background:var(--paper)}
+html[data-theme="dark"] .ci-bar button:hover{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .th-row{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .cm.op{background:var(--paper)}
+html[data-theme="dark"] .cmt-new textarea,
+html[data-theme="dark"] .fc-rf textarea{background:var(--paper)}
+html[data-theme="dark"] .fc-bubble{background:var(--paper)}
+html[data-theme="dark"] .db-ctl select{background:var(--paper)}
+html[data-theme="dark"] .arch-btn:hover{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .pv-frame iframe{background:var(--paper)}
+html[data-theme="dark"] .poll-opt{background:var(--paper)}
+html[data-theme="dark"] .poll-opt[aria-checked="true"] i{background:var(--paper)}
+html[data-theme="dark"] .poll-track{background:var(--paper)}
+
+/* =====================================================================
+   PHONE COMFORT PASS (phones only, 760px and narrower)
+   Tablets and desktops (761px and wider) are NOT affected by anything below.
+   Problem it fixes: on phones everything was drawn at full desktop size, so it felt zoomed in.
+   THE ONE KNOB: change "14px" in the first rule to make ALL phone text and spacing
+   bigger or smaller (13px = tighter, 15px = roomier). Almost everything is sized in rem, so it follows.
+   ===================================================================== */
+@media (max-width:760px){
+  html{font-size:14px}
+  /* inputs must stay 16px or iPhones zoom the page when you tap them */
+  input,select,textarea,.field,.search input{font-size:16px !important}
+
+  .wrap{padding:0 12px}
+
+  /* header: slimmer, so more of the screen is content */
+  .nav{padding:6px 12px 8px; gap:6px 8px}
+  .brand{font-size:1.05rem; gap:7px}
+  .brand .logo{width:32px; height:32px; border-width:2px}
+  .nav .admin-btn{padding:6px 10px; min-height:34px; font-size:.68rem}
+  .snd-btn{width:34px; height:34px}
+  .snd-btn svg{width:17px; height:17px}
+  .pres{padding:5px 8px; font-size:.72rem}
+  .tabs{gap:4px; padding:1px 12px 3px}
+  .tabs button{padding:6px 11px; min-height:34px; font-size:.72rem}
+  .tabs.rail{padding-bottom:7px}
+
+  /* home */
+  .hero{padding:18px 0 30px; gap:10px}
+  .lens{width:min(40vw,150px); border-width:7px; margin:2px 0}
+  .hero h1{font-size:clamp(2.4rem,12vw,3.4rem)}
+  .hero .sub{font-size:.98rem}
+  .dim{font-size:.72rem; width:min(320px,76vw)}
+  .eyebrow{font-size:.74rem; padding:5px 13px 5px 7px}
+  .cta{gap:8px}
+  .cta .btn{padding:9px 18px; min-height:40px; font-size:.78rem}
+  .week{margin-top:12px; padding:10px 12px}
+  .live{font-size:.68rem; padding:4px 11px}
+
+  /* filters */
+  .controls{padding:8px 0 6px}
+  .search input{padding:9px 12px 9px 36px}
+  .search svg{width:16px; height:16px; left:12px}
+  .toolrow{padding-top:7px; gap:8px}
+  .chip{padding:5px 11px; font-size:.82rem}
+  .arch-btn{padding:5px 9px; min-height:34px; font-size:.68rem}
+  .section-title{margin:14px 2px 10px; font-size:.72rem}
+
+  /* announcement cards */
+  .grid{gap:16px}
+  .card{padding:20px 14px 12px; gap:6px}
+  .card h2{font-size:1.15rem}
+  .card::before{top:-9px; left:14px; width:14px; height:14px}
+  .srow{padding:6px 9px}
+  .btn{min-height:38px; padding:8px 14px}
+  .mini{padding:5px 9px}
+
+  /* buttons in the corners: smaller, still easy to tap */
+  .fab{width:46px; height:46px}
+  .fab::before{font-size:1.7rem; line-height:46px}
+  .chat-fab{padding:8px 13px; font-size:.8rem; bottom:14px}
+  #decoBtn{padding:8px 12px}
+
+  /* calendar */
+  .cal-sheet{padding:12px 8px 10px; box-shadow:4px 4px 0 var(--ink)}
+  .cal-sheet::before{inset:4px}
+  .cal-top{padding-bottom:8px; margin-bottom:8px}
+  .cal-title h2{font-size:clamp(1.6rem,8vw,2.1rem)}
+  .cal-nav .mini{min-width:38px; height:36px}
+  .legend-bar{gap:6px; margin-bottom:8px}
+  .lchip{padding:4px 8px 4px 4px; font-size:.78rem; gap:5px}
+  .lchip i{width:22px; height:22px; font-size:.8rem}
+  .cal-tools{padding:8px 10px; margin-bottom:8px}
+  .cgrid{gap:3px}
+  .cday{min-height:48px; padding:4px 3px}
+  .cday.today .cnum{width:24px; height:24px}
+  .cal-day{margin-top:12px; padding:12px}
+  .cal-day-head h3{font-size:1.2rem}
+
+  /* gallery: two columns of photos instead of one giant one */
+  #galleryGrid{column-width:140px; column-gap:10px}
+  .gcard{margin-bottom:10px; border-radius:10px}
+  .gal-bar{gap:8px; margin-bottom:8px}
+  .seg button{padding:7px 11px}
+  .collage-wrap{box-shadow:4px 4px 0 var(--ink)}
+
+  /* officers */
+  #officersGrid{--gap:10px}
+  .of-tile{border-radius:14px}
+  .off-intro{margin-bottom:12px}
+
+  /* partners */
+  .stat{padding:8px 10px}
+  .stat b{font-size:1.5rem}
+  .stats{gap:8px; margin-bottom:12px}
+  .pbox{padding:12px}
+  .pwrap{gap:12px; --colh:340px}
+  .prow,.trow{padding:7px 10px}
+  .phead h3{font-size:1.05rem}
+  .cmt-list{max-height:380px}
+
+  /* poll */
+  .poll-hero{padding:16px 12px; margin-bottom:16px; box-shadow:4px 4px 0 var(--ink)}
+  .poll-card{box-shadow:4px 4px 0 var(--ink)}
+  .poll-q,.poll-vote,.poll-res{padding:12px 14px}
+  .poll-opt{min-height:44px; padding:8px 12px; margin-bottom:8px}
+  .poll-list{gap:18px}
+
+  /* pop-ups and drawers */
+  dialog{width:min(480px,calc(100vw - 20px))}
+  .dlg{padding:16px}
+  .dlg h3{font-size:1.25rem; margin-bottom:10px}
+  label{margin:9px 0 4px}
+  .field{padding:9px 11px}
+  .actions{margin-top:14px}
+  .chat .chat-head{padding:10px 14px}
+
+  footer{padding:20px 0 80px}
+}
 </style>
 <script src="config.js"></script>
 </head>
@@ -1144,6 +1336,7 @@ body.admin .poll-adminonly{display:inline-block}
      <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>
      <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
    </button>
+   <button class="snd-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Night mode: off" title="Night studio on/off">🌙</button>
 </nav>
 <div id="presPop" hidden role="status"></div>
 <div id="fbTopBar" hidden></div>
@@ -1636,6 +1829,7 @@ const fallbackCat = catById.general || CATEGORIES[CATEGORIES.length - 1];
 
 const $ = (s) => document.querySelector(s);
 let posts = [];
+let annLimit = 80, annUnsub = null;   // newest 80 announcements load first; "Load older" adds 80 more
 /* ---------- "new since your last visit" (saved on each person's own device) ---------- */
 const SEEN_KEY = "blockwall-lastseen";
 let lastSeen = 0, annViewed = false, firstVisit = true;
@@ -1933,7 +2127,7 @@ function render(){
       : `<div class="empty"><b>${bare ? "All caught up" : "No matches"}</b>${bare ? "No active announcements right now. Older ones are in the Archive." : "Try a different word or choose another category."}</div>`);
     return;
   }
-  board.innerHTML = head + renderCards(list);
+  board.innerHTML = head + renderCards(list) + (posts.length >= annLimit ? `<div style="text-align:center;margin:18px 0"><button type="button" class="btn" id="annMore">Load older announcements</button></div>` : "");
 }
 
 /* ---------- firebase ---------- */
@@ -1949,13 +2143,21 @@ enableIndexedDbPersistence(db).catch(() => {});
   // Firebase keeps people signed in on this device by default; the sign-in dialogs choose otherwise only when "Keep me signed in" is unticked.
   storage = getStorage(app);
 
-  const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"));
-  onSnapshot(q, (snap) => {
-    posts = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
-    render();
-  }, (err) => {
-    console.error(err);
-    $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
+  function subscribeAnn(){
+    if (annUnsub) annUnsub();
+    const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(annLimit));
+    annUnsub = onSnapshot(q, (snap) => {
+      posts = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+      render();
+    }, (err) => {
+      console.error(err);
+      $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
+    });
+  }
+  subscribeAnn();
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#annMore")) return;
+    annLimit += 80; subscribeAnn();
   });
 
   onAuthStateChanged(auth, async (user) => {

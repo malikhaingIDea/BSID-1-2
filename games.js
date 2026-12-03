@@ -220,15 +220,15 @@ body.decorating #gmBtn{display:none!important}
 .lb-r small.rk{display:block;font:500 .64rem var(--mono);color:var(--muted)}
 @media (max-width:560px){.bt{padding:14px;min-height:170px}.bt .ic{width:38px;height:38px;font-size:1.7rem;right:10px;top:10px}.bt .ic img{width:38px;height:38px}.bt .ttl{font-size:1.2rem;padding-right:34px}.bt .tag{padding-right:34px}.bt .d{font-size:.78rem}.bt .chip{font-size:.64rem;padding:3px 8px;white-space:nowrap}.bt .foot{margin-top:10px;gap:6px}}
 @media (prefers-reduced-motion:reduce){#gmOv *{animation:none!important;transition:none!important}}
-/* mobile: keep the floating buttons in one tidy right-hand stack (no overlap) */
+/* mobile: small icon-only games button, tucked just above the round + button (no overlap) */
 @media (max-width:760px){
-#gmBtn{width:60px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
-#gmBtn>span,#gmBtn img{height:60px}
-#gmBtn .gm-lbl{font-size:.5rem;padding:4px 2px 5px}
-body.admin #gmBtn{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+#gmBtn{width:48px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));border-radius:10px;box-shadow:2px 2px 0 var(--ink)}
+#gmBtn>span,#gmBtn img{height:48px}
+#gmBtn>span{font-size:1.4rem}
+#gmBtn .gm-lbl{display:none}
+body:not(.admin) #gmBtn{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 body.admin:has(.ptab:not([hidden])) #gmBtn{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 }
-
 `;
 document.head.appendChild(st);
 

@@ -623,3 +623,24 @@ splash(saved);
 addEventListener('blockwall-auth',()=>{if(ov.hidden){try{applyText(saved);}catch(e){}}});
 initFb();
 })();
+
+/* ---------- Night studio toggle (dark mode); the CSS lives in index.html ---------- */
+(function(){
+  const btn=document.getElementById('themeBtn');if(!btn)return;
+  const root=document.documentElement;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  function paint(){
+    const dark=root.getAttribute('data-theme')==='dark';
+    btn.textContent=dark?'☀️':'🌙';
+    btn.setAttribute('aria-pressed',String(dark));
+    btn.setAttribute('aria-label','Night mode: '+(dark?'on':'off'));
+    if(meta)meta.setAttribute('content',dark?'#1b1f27':'#ece3d0');
+  }
+  btn.addEventListener('click',()=>{
+    const dark=root.getAttribute('data-theme')==='dark';
+    if(dark)root.removeAttribute('data-theme');else root.setAttribute('data-theme','dark');
+    try{localStorage.setItem('bw_theme',dark?'light':'dark');}catch(e){}
+    paint();
+  });
+  paint();
+})();
