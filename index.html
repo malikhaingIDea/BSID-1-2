@@ -4037,15 +4037,14 @@ if (configured) {
       return d;
     } catch { return "anon-" + Math.random().toString(36).slice(2); }
   })();
-  const WINDOW = 5 * 60 * 1000, EVERY = 2 * 60 * 1000;
+  const WINDOW = 5 * 60 * 1000, EVERY = 2 * 60 * 1000, ADMIN_MARK = "|~admin";
   const nameNow = () => { if (isAdmin) return "P.R.O."; try { return localStorage.getItem("blockwall-me") || ""; } catch { return ""; } };
   const onlineQuery = () => query(collection(db, "presence"), where("lastSeen", ">", Date.now() - WINDOW));
   async function tick(){
     if (document.hidden) return;
     if (meName()) {
-      const ref = doc(db, "presence", pid), role = isAdmin ? "admin" : "member";
-      try { await setDoc(ref, { name: meName(), role, lastSeen: Date.now() }); }
-      catch { try { await setDoc(ref, { name: meName(), lastSeen: Date.now() }); } catch {} }   // older Firestore rules may not allow the extra "role" field
+      /* the role rides inside the name field ("|~admin" suffix), so the existing Firestore rules keep working */
+      try { await setDoc(doc(db, "presence", pid), { name: meName() + (isAdmin ? ADMIN_MARK : ""), lastSeen: Date.now() }); } catch {}
     }
     try {
       const n = (await getCountFromServer(onlineQuery())).data().count;
@@ -4063,10 +4062,11 @@ if (configured) {
       const rows = (await getDocs(onlineQuery())).docs.map((d) => ({ ...d.data(), _me: d.id === pid }));
       const byName = new Map();
       rows.filter((o) => o.name).forEach((o) => {
-        const e = byName.get(o.name) || { name: o.name, admin: false, member: false, me: false };
-        if (o.role === "admin") e.admin = true; else if (o.role === "member") e.member = true;
+        const adm = o.name.endsWith(ADMIN_MARK) || (o._me && isAdmin), nm = o.name.replace(ADMIN_MARK, "");
+        const e = byName.get(nm) || { name: nm, admin: false, member: false, me: false };
+        if (adm) e.admin = true; else e.member = true;
         if (o._me) e.me = true;
-        byName.set(o.name, e);
+        byName.set(nm, e);
       });
       const names = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
       const roleTag = (e) => e.admin ? '<span class="role-tag admin">Admin</span>' : e.member ? '<span class="role-tag member">Member</span>' : "";
