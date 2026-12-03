@@ -936,7 +936,15 @@ html,body{overflow-x:clip; max-width:100%}
 #decoBtn{position:fixed; right:18px; bottom:calc(78px + env(safe-area-inset-bottom,0px)); z-index:20; display:none; background:var(--paper); color:var(--maroon);
   border:1.5px solid var(--maroon); border-radius:6px; padding:10px 16px; font:600 .78rem var(--mono); letter-spacing:.06em; cursor:pointer; box-shadow:0 10px 22px -10px rgba(40,25,10,.5)}
 body.admin #decoBtn{display:block}
-@media (max-width:760px){#decoBtn{right:14px; bottom:calc(124px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:760px){
+  /* phone: right-hand stack = round + button (bottom), Decorate, then the games button (set in games.js) */
+  #decoBtn{right:14px; bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .fab{right:14px; width:52px; height:52px; padding:0; border-radius:50%; font-size:0; line-height:0}
+  .fab::before{content:"+"; font-size:1.9rem; line-height:52px; display:block; text-align:center}
+  /* the Partners tab has its own sticky team bar, so hide the admin-only buttons there and lift the bar above the corner buttons */
+  body:has(.ptab:not([hidden])) :is(.fab,#decoBtn){display:none!important}
+  .pbar{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+}
 body.decorating{padding-bottom:48vh}
 body.decorating .fab, body.decorating #swatchDock, body.decorating #decoBtn, body.decorating .pbar{display:none!important}
 body.decorating .deco{pointer-events:auto; z-index:50; cursor:grab; touch-action:none; outline:1.5px dashed rgba(79,103,125,.8); outline-offset:3px}
@@ -1419,7 +1427,7 @@ body.admin .poll-adminonly{display:inline-block}
 </section>
 </div>
 
-<button class="fab" id="fab" type="button">+ New announcement</button>
+<button class="fab" id="fab" type="button" aria-label="New announcement">+ New announcement</button>
 
 <button id="pvBtn" type="button" title="See this page as it looks on a phone or tablet">📱 Preview</button>
 <div id="pvOv" hidden role="dialog" aria-modal="true" aria-label="Device preview">
@@ -1704,6 +1712,38 @@ function dueText(p){
   if (p.eventTime){ const [h,m] = p.eventTime.split(":").map(Number); t += " at " + fmtTime.format(new Date(2000,0,1,h,m)); }
   return t;
 }
+/* ---------- Add to calendar (.ics): works with Google, Apple and Outlook calendars ---------- */
+function icsEsc(s){ return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function icsFold(line){ const out = []; while (line.length > 70){ out.push(line.slice(0, 70)); line = " " + line.slice(70); } out.push(line); return out.join("\r\n"); }
+function downloadIcs(p){
+  const d = String(p.eventDate || "").replace(/-/g, ""); if (d.length !== 8) return;
+  const pad = (n) => String(n).padStart(2, "0");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const when = [];
+  if (p.eventTime){
+    const [h, m] = p.eventTime.split(":").map(Number);
+    when.push("DTSTART:" + d + "T" + pad(h) + pad(m) + "00", "DURATION:PT1H");
+  } else {
+    const t = parseISO(p.eventDate), nx = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
+    when.push("DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + isoOf(nx).replace(/-/g, ""));
+  }
+  const title = (p.title || "BSID 1-2") + (p.subject ? " (" + p.subject + ")" : "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BSID 1-2 Notice Board//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    "UID:" + p.id + "@bsid-1-2-wall", "DTSTAMP:" + stamp, ...when,
+    "SUMMARY:" + icsEsc(title), "DESCRIPTION:" + icsEsc(String(p.body || "").slice(0, 500)),
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(title), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+  const blob = new Blob([lines.map(icsFold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (String(p.title || "deadline").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "deadline") + ".ics";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("Calendar file ready");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ics]"); if (!b) return;
+  const p = posts.find((x) => x.id === b.dataset.ics); if (p) downloadIcs(p);
+});
 const isPast = (p) => p.eventDate && p.eventDate < isoOf(new Date());
 function countdown(p){
   if (!p.eventDate) return "";
@@ -1767,7 +1807,7 @@ function cardHTML(p){
   <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
     <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     <h2>${esc(p.title)}</h2>
-    ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}` : ""}
+    ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
     <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}</div>

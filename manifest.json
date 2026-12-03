@@ -1,10 +1,18 @@
 {
+  "id": "./index.html",
   "name": "BSID 1-2 Notice Board",
   "short_name": "Malikhaing IDeya",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#ece3d0",
   "theme_color": "#ece3d0",
+  "description": "Class announcements, calendar, resources and more.",
+  "lang": "en",
+  "categories": [
+    "education"
+  ],
   "icons": [
     {
       "src": "assets/icon-192.png",
@@ -16,9 +24,14 @@
       "src": "assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "description": "Class announcements, calendar, resources and more.",
   "shortcuts": [
     {
       "name": "Announcements",

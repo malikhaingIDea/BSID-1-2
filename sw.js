@@ -1,13 +1,14 @@
 // Block Wall service worker: offline support.
 // Network-first, so updates you push to GitHub show up right away;
-// if the network fails, the last saved copy is used.
+// if the network fails OR takes longer than 3 seconds, the last saved copy is used
+// (the network keeps loading in the background and refreshes the saved copy).
 // Bump CACHE only if you ever want to wipe everyone's saved copy.
 // >>> EVERY TIME you update the website, change this number (1.0.1, 1.0.2 ...).
 // That makes everyone's app show the "Update now" bar.
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 const CACHE = 'blockwall-v1';
 const SHELL = ['./', './index.html', './config.js', './games.js', './picker.js', './site.js', './manifest.json',
-  './assets/logo.png', './assets/pens.png', './assets/icon-192.png', './assets/icon-512.png',
+  './assets/logo.png', './assets/pens.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-512-maskable.png',
   './assets/game-icon.png', './assets/game-icon-512.png', './assets/game-bb.png', './assets/game-cw.png', './assets/game-ds.png'];
 
 self.addEventListener('install', (event) => {
@@ -36,18 +37,23 @@ self.addEventListener('fetch', (event) => {
   if (/firestore\.googleapis\.com|identitytoolkit|securetoken|firebaseinstallations|google-analytics|googletagmanager/.test(url.host)) return;
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
 
+  const NET_WAIT = 3000; // ms to wait for the network before showing the saved copy
   event.respondWith(
-    fetch(req)
-      .then((res) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      const net = fetch(req).then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      })
-      .catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
-      )
+      });
+      event.waitUntil(net.catch(() => {}));   // let the refresh finish even if we answered from the saved copy
+      if (!cached) {
+        return net.catch(() => (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
+      }
+      return Promise.race([net, new Promise((resolve) => setTimeout(() => resolve(cached), NET_WAIT))])
+        .catch(() => cached);
+    })
   );
 });
 
