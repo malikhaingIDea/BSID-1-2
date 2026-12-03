@@ -739,6 +739,7 @@ body.tc-open #tcBack{display:block}
 .tc-pick input{width:19px; height:19px; accent-color:var(--accent); flex:none}
 .tc-pick .on{margin-left:auto; display:flex; align-items:center; gap:5px; font-size:.7rem; color:var(--muted)}
 .tc-pick .on i{width:8px; height:8px; border-radius:50%; background:#2f9e6b}
+.tc-sec{margin:16px 2px 8px; font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
 .tc-err{color:#d23b3b; font-size:.82rem; min-height:1em; margin:0}
 #tcBanner{position:fixed; z-index:3500; left:50%; transform:translateX(-50%); top:calc(10px + env(safe-area-inset-top,0px)); width:min(360px,calc(100vw - 24px)); background:var(--ink); color:var(--paper); border:0; border-radius:10px; padding:10px 14px; font-size:.9rem; text-align:left; cursor:pointer; box-shadow:0 14px 30px -12px rgba(0,0,0,.5); display:none; overflow:hidden}
 #tcBanner.show{display:block}
@@ -4250,11 +4251,11 @@ if (configured) {
   const lastMs = (c) => msOf(c.lastMsgAt) || msOf(c.createdAt) || Date.now();
   const alive = (c) => !c.closed && Number(c.expiresAt || 0) > Date.now();
   const curChat = () => TC.chats.find((c) => c.id === TC.cur);
-  const titleOf = (c) => c.type === "dm"
-    ? (isAdmin ? (Object.values(c.memberNames || {})[0] || "Private chat") : (c.createdByName || "P.R.O."))
-    : (c.title || "Group chat");
+  const others = (c) => Object.entries(c.memberNames || {}).filter(([k]) => k !== TC.uid).map(([, n]) => n);
+  const mine = (c) => (c.members || []).includes(TC.uid);
+  const titleOf = (c) => c.type === "dm" ? (mine(c) ? (others(c)[0] || c.createdByName || "Private chat") : (Object.values(c.memberNames || {}).map(firstName).join(" & ") || "Private chat")) : (c.title || "Group chat");
   const unread = (c) => {
-    if (!alive(c) || c.createdByUid === TC.uid && !c.lastMsgBy) return false;
+    if (!mine(c) || !alive(c) || c.createdByUid === TC.uid && !c.lastMsgBy) return false;
     const seen = seenMap()[c.id] || 0;
     if (!seen) return c.createdByUid !== TC.uid || (c.lastMsgBy && c.lastMsgBy !== TC.uid);
     return !!c.lastMsgBy && c.lastMsgBy !== TC.uid && lastMs(c) > seen;
@@ -4301,8 +4302,10 @@ if (configured) {
   function tcStart(){
     tcStop();
     const btn = $("#tcBtn");
-    if (!curUser || !(isAdmin || member)){ btn.hidden = true; tcClose(); tcBadge(); return; }
-    TC.uid = curUser.uid; btn.hidden = false;
+    btn.hidden = false;
+    if (!curUser || !(isAdmin || member)){ TC.uid = ""; tcClose(); tcBadge(); return; }
+    TC.uid = curUser.uid;
+    if (isAdmin){ try { setDoc(doc(db, "site_settings", "chat_admin"), { uid: curUser.uid, name: "P.R.O. (Admin)" }); } catch {} }
     const base = collection(db, "chats");
     const q = isAdmin ? query(base, limit(80)) : query(base, where("members", "array-contains", TC.uid), limit(80));
     TC.unsub = onSnapshot(q, (snap) => {
@@ -4310,6 +4313,7 @@ if (configured) {
       if (!TC.first) snap.docChanges().forEach((ch) => {
         if (ch.doc.metadata.hasPendingWrites) return;
         const c = { id: ch.doc.id, ...ch.doc.data({ serverTimestamps: "estimate" }) };
+        if (!mine(c)) return;
         if (ch.type === "added" && c.createdByUid !== TC.uid && alive(c)) tcNotify(c, c.lastMsgText ? `${firstName(c.lastMsgByName || "")}: ${c.lastMsgText}` : "Started a chat with you");
         else if (ch.type === "modified" && c.lastMsgBy && c.lastMsgBy !== TC.uid && lastMs(c) > (TC.known.get(c.id) || 0) && !(TC.open && TC.cur === c.id))
           tcNotify(c, `${firstName(c.lastMsgByName || "")}: ${c.lastMsgText || ""}`);
@@ -4317,7 +4321,7 @@ if (configured) {
       TC.first = false;
       TC.chats = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).sort((a, b) => lastMs(b) - lastMs(a));
       TC.chats.forEach((c) => TC.known.set(c.id, lastMs(c)));
-      if (isAdmin) TC.chats.filter((c) => !alive(c)).forEach((c) => tcPurge(c.id));
+      TC.chats.filter((c) => !alive(c)).forEach((c) => tcPurge(c.id));
       if (TC.open && TC.cur){ const c = curChat(); if (c && TC.view === "thread") setSeen(c.id, Math.max(lastMs(c), Date.now())); }
       tcBadge(); tcPaint();
     }, (err) => { console.warn("chats:", err.code); TC.denied = true; TC.chats = []; tcBadge(); tcPaint(); });
@@ -4325,8 +4329,10 @@ if (configured) {
   async function tcPurge(id){
     if (TC.purging.has(id)) return; TC.purging.add(id);
     try {
-      const s = await getDocs(collection(db, "chats", id, "messages"));
-      for (let i = 0; i < s.docs.length; i += 400){ const b = writeBatch(db); s.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+      try {
+        const s = await getDocs(collection(db, "chats", id, "messages"));
+        for (let i = 0; i < s.docs.length; i += 400){ const b = writeBatch(db); s.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+      } catch (e) { console.warn("chat messages cleanup:", e.code || e); }
       await deleteDoc(doc(db, "chats", id));
     } catch (e) { console.warn("chat cleanup:", e.code || e); TC.purging.delete(id); }
   }
@@ -4335,17 +4341,17 @@ if (configured) {
   function tcHead(){
     const c = TC.view === "thread" ? curChat() : null;
     $("#tcBackBtn").hidden = TC.view === "list";
-    $("#tcAdd").hidden = !(isAdmin && TC.view === "list");
-    $("#tcEnd").hidden = !(isAdmin && TC.view === "thread" && c);
+    $("#tcAdd").hidden = TC.view !== "list";
+    $("#tcEnd").hidden = !(TC.view === "thread" && c && (isAdmin || c.createdByUid === TC.uid));
     $("#tcSnd").textContent = TC.sound ? "🔔" : "🔕";
     let t = "Chats", s = "Temporary · they end by themselves";
     if (TC.view === "new"){ t = "New chat"; s = "Pick who to message"; }
     else if (TC.view === "thread"){
       t = c ? titleOf(c) : "Chat";
-      s = !c ? "Ended" : !alive(c) ? "Ended" : "Ends in " + left(c) + (c.type !== "dm" ? " · " + Object.values(c.memberNames || {}).map(firstName).join(", ") : "");
+      s = !c ? "Ended" : !alive(c) ? "Ended" : (mine(c) ? "" : "Admin view · ") + "Ends in " + left(c) + (c.type !== "dm" ? " · " + others(c).map(firstName).join(", ") : "");
     }
     $("#tcTitle").textContent = t; $("#tcSub").textContent = s;
-    $("#tcForm").hidden = !(TC.view === "thread" && c && alive(c));
+    $("#tcForm").hidden = !(TC.view === "thread" && c && alive(c) && mine(c));
   }
   function tcPaint(force){
     if (!TC.open) return;
@@ -4354,14 +4360,18 @@ if (configured) {
     else if (TC.view === "thread") renderThread(force);
   }
   function renderList(){
-    const rows = TC.chats.filter(alive);
-    $b().innerHTML = TC.denied
-      ? `<p class="tc-empty">${isAdmin ? "Chat isn’t switched on yet. Add the chat rules in Firebase (Firestore → Rules), then reload." : "Chat isn’t available right now."}</p>`
-      : rows.length ? `<ul class="tc-list">${rows.map((c) => {
-          const t = titleOf(c), pv = c.lastMsgText ? `${c.lastMsgBy === TC.uid ? "You" : firstName(c.lastMsgByName || "")}: ${c.lastMsgText}` : "No messages yet";
-          return `<li><button type="button" class="tc-row" data-tc="${esc(c.id)}"><span class="tc-av">${esc((t.replace(/^.*?,\s*/, "")[0] || "?").toUpperCase())}</span><span class="tc-mid"><b>${esc(t)}${c.type !== "dm" ? ` <small>· ${(c.members || []).length + 1} people</small>` : ""}</b><span>${esc(pv)}</span></span><span class="tc-meta"><small>${left(c)}</small>${unread(c) ? '<i class="tc-dot"></i>' : ""}</span></button></li>`;
-        }).join("")}</ul>`
-      : `<p class="tc-empty">No active chats.<br>${isAdmin ? "Tap ＋ to start one." : "When the admin starts a chat with you, it shows up here."}</p>`;
+    const live = TC.chats.filter(alive), mineRows = live.filter(mine), otherRows = isAdmin ? live.filter((c) => !mine(c)) : [];
+    const row = (c) => {
+      const t = titleOf(c), pv = c.lastMsgText ? `${c.lastMsgBy === TC.uid ? "You" : firstName(c.lastMsgByName || "")}: ${c.lastMsgText}` : "No messages yet";
+      return `<li><button type="button" class="tc-row" data-tc="${esc(c.id)}"><span class="tc-av">${esc((t.replace(/^.*?,\s*/, "")[0] || "?").toUpperCase())}</span><span class="tc-mid"><b>${esc(t)}${c.type !== "dm" ? ` <small>· ${(c.members || []).length} people</small>` : ""}</b><span>${esc(pv)}</span></span><span class="tc-meta"><small>${left(c)}</small>${unread(c) ? '<i class="tc-dot"></i>' : ""}</span></button></li>`;
+    };
+    if (TC.denied){
+      $b().innerHTML = `<p class="tc-empty">${isAdmin ? "Chat isn’t switched on yet. Add the chat rules in Firebase (Firestore → Rules), then reload." : "Chat isn’t available right now."}</p>`;
+      return;
+    }
+    let html = mineRows.length ? `<ul class="tc-list">${mineRows.map(row).join("")}</ul>` : (otherRows.length ? "" : `<p class="tc-empty">No active chats.<br>Tap ＋ to start one.</p>`);
+    if (otherRows.length) html += `<p class="tc-sec">All other chats · admin view</p><ul class="tc-list">${otherRows.map(row).join("")}</ul>`;
+    $b().innerHTML = html;
   }
   function renderThread(force){
     const body = $b(), c = curChat();
@@ -4371,7 +4381,7 @@ if (configured) {
     let prev = "";
     const html = TC.msgs.map((m) => {
       const me = m.fromUid === TC.uid, first = m.fromUid !== prev; prev = m.fromUid;
-      const who = !me && first ? `<span class="who">${esc(firstName(m.fromName || ""))}${m.fromUid === c.createdByUid ? ' <span class="pmark">ADMIN</span>' : ""}</span>` : "";
+      const who = !me && first ? `<span class="who">${esc(firstName(m.fromName || ""))}${m.admin ? ' <span class="pmark">ADMIN</span>' : ""}</span>` : "";
       return `<div class="tc-m ${me ? "me" : ""} ${first ? "gap" : ""}">${who}<p>${linkify(esc(m.text))}</p><time>${esc(tm(m.createdAt))}</time></div>`;
     }).join("");
     body.innerHTML = `<div class="tc-msgs">${html || '<p class="tc-empty">Say hi 👋</p>'}</div>`;
@@ -4410,12 +4420,12 @@ if (configured) {
   /* ---- sending ---- */
   async function tcSend(){
     const ta = $("#tcText"), text = ta.value.trim().slice(0, 1000), c = curChat();
-    if (!text || !c || !alive(c)) return;
+    if (!text || !c || !alive(c) || !mine(c)) return;
     if (Date.now() - TC.last < 600) return; TC.last = Date.now();
     ta.value = ""; ta.style.height = "auto";
     try {
       const name = meName(), b = writeBatch(db);
-      b.set(doc(collection(db, "chats", c.id, "messages")), { text, fromUid: TC.uid, fromName: name, createdAt: serverTimestamp() });
+      b.set(doc(collection(db, "chats", c.id, "messages")), { text, fromUid: TC.uid, fromName: name, admin: isAdmin, createdAt: serverTimestamp() });
       b.update(doc(db, "chats", c.id), { lastMsgAt: serverTimestamp(), lastMsgText: text.slice(0, 80), lastMsgBy: TC.uid, lastMsgByName: name });
       await b.commit();
     } catch (e) { console.warn("send:", e.code || e); ta.value = text; toast("Couldn’t send. Check your connection."); }
@@ -4425,12 +4435,14 @@ if (configured) {
   async function tcNewView(){
     TC.view = "new"; tcHead(); $b().innerHTML = `<p class="tc-empty">Loading classmates…</p>`;
     let mem = [];
-    try { mem = (await getDocs(collection(db, "members"))).docs.map((d) => ({ uid: d.id, name: d.data().name || "" })).filter((m) => m.name && m.uid !== TC.uid); }
-    catch { $b().innerHTML = `<p class="tc-empty">Couldn’t load the classmate list.</p>`; return; }
+    try {
+      mem = (await getDocs(collection(db, "claims"))).docs.map((d) => ({ uid: d.data().uid, name: d.data().name || "" })).filter((m) => m.uid && m.name && m.uid !== TC.uid);
+      try { const a = await getDoc(doc(db, "site_settings", "chat_admin")); if (a.exists() && a.data().uid && a.data().uid !== TC.uid && !mem.some((m) => m.uid === a.data().uid)) mem.push({ uid: a.data().uid, name: a.data().name || "P.R.O. (Admin)", adm: true }); } catch {}
+    } catch { $b().innerHTML = `<p class="tc-empty">Couldn’t load the classmate list.</p>`; return; }
     const on = new Set();
     try { (await getDocs(query(collection(db, "presence"), where("lastSeen", ">", Date.now() - 300000)))).docs.forEach((d) => { const n = String(d.data().name || "").replace("|~admin", "").trim().toLowerCase(); if (n) on.add(n); }); } catch {}
     mem.forEach((m) => { m.on = on.has(m.name.trim().toLowerCase()); });
-    mem.sort((a, b) => (Number(b.on) - Number(a.on)) || a.name.localeCompare(b.name));
+    mem.sort((a, b) => (Number(!!b.adm) - Number(!!a.adm)) || (Number(b.on) - Number(a.on)) || a.name.localeCompare(b.name));
     if (TC.view !== "new") return;
     $b().innerHTML = `<form class="tc-new" id="tcNewForm">
       <div class="tc-quick"><button type="button" class="mini" data-tcq="online">Select all online</button><button type="button" class="mini" data-tcq="none">Clear</button></div>
@@ -4440,30 +4452,37 @@ if (configured) {
       <div><label class="t" for="tcFirst">First message <span class="hint">(optional)</span></label><textarea id="tcFirst" rows="2" maxlength="1000" placeholder="Write something…"></textarea></div>
       <p class="tc-err" id="tcErr"></p>
       <button class="btn primary" type="submit" id="tcGo">Start chat</button>
+      <p class="hint">Chats are temporary. The class admin can see every chat.</p>
     </form>`;
   }
   async function tcCreate(){
     const boxes = [...document.querySelectorAll("#tcNewForm .tc-pick input:checked")], err = $("#tcErr");
     if (!boxes.length) return void (err.textContent = "Pick at least one person.");
     const dur = Number($("#tcDur").value) || 10800000, first = $("#tcFirst").value.trim().slice(0, 1000);
-    const memberNames = {}; boxes.forEach((b) => { memberNames[b.value] = b.dataset.n; });
-    const uids = boxes.map((b) => b.value), name = meName(), btn = $("#tcGo"); btn.disabled = true;
+    const name = meName(), btn = $("#tcGo");
+    const memberNames = { [TC.uid]: name }; boxes.forEach((b) => { memberNames[b.value] = b.dataset.n; });
+    const uids = [TC.uid, ...boxes.map((b) => b.value)];
+    if (uids.length === 2){ const ex = TC.chats.find((c) => c.type === "dm" && alive(c) && (c.members || []).includes(uids[1])); if (ex) return void tcOpenChat(ex.id); }
+    btn.disabled = true;
     try {
       const ref = await addDoc(collection(db, "chats"), {
-        type: uids.length === 1 ? "dm" : "group",
-        title: uids.length === 1 ? "" : ($("#tcTitleIn").value.trim().slice(0, 40) || "Class chat"),
+        type: uids.length === 2 ? "dm" : "group",
+        title: uids.length === 2 ? "" : ($("#tcTitleIn").value.trim().slice(0, 40) || "Class chat"),
         members: uids, memberNames, createdByUid: TC.uid, createdByName: name,
         createdAt: serverTimestamp(), expiresAt: Date.now() + dur, closed: false,
         lastMsgAt: serverTimestamp(), lastMsgText: first.slice(0, 80), lastMsgBy: first ? TC.uid : "", lastMsgByName: first ? name : ""
       });
-      if (first) await addDoc(collection(db, "chats", ref.id, "messages"), { text: first, fromUid: TC.uid, fromName: name, createdAt: serverTimestamp() });
-      TC.chats.unshift({ id: ref.id, type: uids.length === 1 ? "dm" : "group", members: uids, memberNames, createdByUid: TC.uid, createdByName: name, expiresAt: Date.now() + dur, title: $("#tcTitleIn").value.trim() || "Class chat", lastMsgAt: null });
+      if (first) await addDoc(collection(db, "chats", ref.id, "messages"), { text: first, fromUid: TC.uid, fromName: name, admin: isAdmin, createdAt: serverTimestamp() });
+      TC.chats.unshift({ id: ref.id, type: uids.length === 2 ? "dm" : "group", members: uids, memberNames, createdByUid: TC.uid, createdByName: name, expiresAt: Date.now() + dur, title: $("#tcTitleIn").value.trim() || "Class chat", lastMsgAt: null });
       tcOpenChat(ref.id);
     } catch (e) { console.warn("create chat:", e.code || e); err.textContent = "Couldn’t start the chat. Check the Firestore rules."; btn.disabled = false; }
   }
 
   /* ---- wiring ---- */
-  $("#tcBtn").addEventListener("click", () => TC.open ? tcClose() : tcOpen());
+  $("#tcBtn").addEventListener("click", () => {
+    if (!TC.uid){ toast("Sign in with your class name to use chat"); const s = $("#signBtn"); if (s) s.click(); return; }
+    TC.open ? tcClose() : tcOpen();
+  });
   $("#tcClose").addEventListener("click", tcClose);
   $("#tcBack").addEventListener("click", tcClose);
   $("#tcBackBtn").addEventListener("click", tcBack);
