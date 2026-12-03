@@ -24,7 +24,7 @@ const T0=performance.now();
 const DEFAULTS={v:1,text:{},theme:{},
   tabs:{order:[],builtin:{},custom:[]},
   home:{tickerOn:false,ticker:'',tickerSpeed:'normal',quick:'',hideWeek:false,hideLive:false,hidePens:false},
-  fx:{splash:true,splashLen:'normal',trans:true,prog:true,spot:true,swipe:true,haptic:true,ripple:true}};
+  fx:{splash:true,splashLen:'normal',trans:true,prog:true,spot:true,swipe:true,haptic:false,ripple:true}};
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a;}
 const norm=o=>merge(clone(DEFAULTS),o&&typeof o==='object'?clone(o):{});
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
@@ -364,12 +364,12 @@ addEventListener('pointermove',e=>{
   if(!raf)raf=requestAnimationFrame(loop);
 },{passive:true});
 
-/* tap ring + haptics */
+/* tap ring (no vibration) */
 const TAPSEL='button,a[href],[data-go],[role=tab],.btn,summary,label.bwc-ck';
 addEventListener('pointerdown',e=>{
   const t=e.target.closest&&e.target.closest(TAPSEL);if(!t||t.disabled)return;
   if(FX('ripple')){const r=document.createElement('span');r.className='bwRing';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),520);}
-  if(FX('haptic')&&e.pointerType==='touch'&&navigator.vibrate){try{navigator.vibrate(6);}catch(x){}}
+  
 },{passive:true});
 
 /* page transition: one short fade (the tab strip centres itself in index.html, so no second scroll is started here) */
@@ -398,7 +398,7 @@ addEventListener('touchend',e=>{
   if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
   if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*1.9||dt>650)return;
   const v=visTabs(),p=$('.tabpanel:not([hidden])');if(!p)return;const i=v.indexOf(p.dataset.panel),n=v[i+(dx<0?1:-1)];
-  if(n){const b=$('[data-tab="'+n+'"]',tabsEl);if(b){if(FX('haptic')&&navigator.vibrate){try{navigator.vibrate(10);}catch(x){}}b.click();}}
+  if(n){const b=$('[data-tab="'+n+'"]',tabsEl);if(b){b.click();}}
 },{passive:true});
 
 /* custom checklist boxes */
@@ -512,7 +512,7 @@ function paneHome(){
 }
 function paneMotion(){
   return '<p class="bs-note">Gentle effects that sit on top of the site. Nothing here makes anything drift or float. People whose phone is set to “reduce motion” automatically get a calm version.</p>'+
-  '<div class="bs-card"><h3>Effects</h3>'+chk('fx.splash','Intro splash with the class logo (once per visit)',true)+sel('fx.splashLen','Splash length',[['short','Short'],['normal','Normal'],['long','Long']],'normal')+chk('fx.trans','Soft fade when you change tab',true)+chk('fx.prog','Scroll progress line at the top',true)+chk('fx.spot','Soft light that follows the mouse (computers)',true)+chk('fx.ripple','Tap rings and press feedback',true)+chk('fx.haptic','Tiny vibration on taps (Android)',true)+chk('fx.swipe','Swipe left / right to change tab (phones)',true)+'</div>';
+  '<div class="bs-card"><h3>Effects</h3>'+chk('fx.splash','Intro splash with the class logo (once per visit)',true)+sel('fx.splashLen','Splash length',[['short','Short'],['normal','Normal'],['long','Long']],'normal')+chk('fx.trans','Soft fade when you change tab',true)+chk('fx.prog','Scroll progress line at the top',true)+chk('fx.spot','Soft light that follows the mouse (computers)',true)+chk('fx.ripple','Tap rings and press feedback',true)+chk('fx.swipe','Swipe left / right to change tab (phones)',true)+'</div>';
 }
 function paneBackup(){
   return '<p class="bs-note">Copy this text somewhere safe to keep a backup of every setting. To restore, paste it into the second box.</p>'+
