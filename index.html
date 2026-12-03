@@ -4042,7 +4042,11 @@ if (configured) {
   const onlineQuery = () => query(collection(db, "presence"), where("lastSeen", ">", Date.now() - WINDOW));
   async function tick(){
     if (document.hidden) return;
-    if (meName()) { try { await setDoc(doc(db, "presence", pid), { name: meName(), lastSeen: Date.now() }); } catch {} }
+    if (meName()) {
+      const ref = doc(db, "presence", pid), role = isAdmin ? "admin" : "member";
+      try { await setDoc(ref, { name: meName(), role, lastSeen: Date.now() }); }
+      catch { try { await setDoc(ref, { name: meName(), lastSeen: Date.now() }); } catch {} }   // older Firestore rules may not allow the extra "role" field
+    }
     try {
       const n = (await getCountFromServer(onlineQuery())).data().count;
       $("#presN").textContent = Math.max(1, n);
@@ -4056,13 +4060,21 @@ if (configured) {
     pop.style.top = (r.bottom + 8) + "px"; pop.style.right = Math.max(12, innerWidth - r.right) + "px";
     pop.innerHTML = "<b>Loading...</b>"; pop.hidden = false;
     try {
-      const rows = (await getDocs(onlineQuery())).docs.map((d) => d.data());
-      const names = [...new Set(rows.map((o) => o.name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const rows = (await getDocs(onlineQuery())).docs.map((d) => ({ ...d.data(), _me: d.id === pid }));
+      const byName = new Map();
+      rows.filter((o) => o.name).forEach((o) => {
+        const e = byName.get(o.name) || { name: o.name, admin: false, member: false, me: false };
+        if (o.role === "admin") e.admin = true; else if (o.role === "member") e.member = true;
+        if (o._me) e.me = true;
+        byName.set(o.name, e);
+      });
+      const names = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+      const roleTag = (e) => e.admin ? '<span class="role-tag admin">Admin</span>' : e.member ? '<span class="role-tag member">Member</span>' : "";
       const guests = rows.filter((o) => !o.name).length;
       let mem = [];
       try { mem = (await getDocs(collection(db, "members"))).docs.map((d) => d.data()).sort((a, b) => a.name.localeCompare(b.name)); } catch {}
       pop.innerHTML = `<b>Online now (${Math.max(1, rows.length)})</b>` +
-        (names.length ? `<ul>${names.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "") +
+        (names.length ? `<ul>${names.map((e) => `<li>${esc(e.name)}${roleTag(e)}${e.me ? ' <small style="color:var(--muted)">(you)</small>' : ""}</li>`).join("")}</ul>` : "") +
         (guests ? `<p>${guests} without a name</p>` : "") +
         `<hr style="border:0; border-top:1px solid var(--line); margin:10px 0 6px"><b>Signed-in classmates (${mem.length})</b>` +
         (mem.length ? `<ul>${mem.map((m) => `<li>${esc(m.name)}<button type="button" class="rel-btn" data-release="${esc(m.uid)}" data-rname="${esc(m.name)}">Reset</button></li>`).join("")}</ul>` : "<p>No one yet.</p>");
