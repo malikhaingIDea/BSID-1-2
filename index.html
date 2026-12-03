@@ -9,6 +9,7 @@
   <script>try{if(!sessionStorage.getItem("bw_splash")&&localStorage.getItem("bw_splash_off")!=="1")document.documentElement.classList.add("bw-pre")}catch(e){}</script>
   <style>html.bw-pre body{visibility:hidden;animation:bwRev 0s linear 3s forwards}@keyframes bwRev{to{visibility:visible}}#bwSplash{visibility:visible}</style>
 
+  <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
   <script>try{if(localStorage.getItem("bw_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
@@ -1065,6 +1066,20 @@ html,body{overflow-x:clip; max-width:100%}
   .pres{padding:6px 8px; margin:0 2px 0 auto; font-size:.72rem}
 }
 
+/* ===== phone: choose your own UI size (button + slider panel) ===== */
+#sizeBtn{display:none; font:700 .82rem var(--body)}
+#sizePop{position:fixed; z-index:2600; width:min(280px,calc(100vw - 24px)); background:var(--paper); color:var(--ink); border:1.5px solid var(--ink); border-radius:12px; padding:12px 14px 14px; box-shadow:0 14px 30px -12px rgba(40,25,10,.5)}
+#sizePop[hidden]{display:none}
+#sizePop b{display:flex; justify-content:space-between; align-items:center; font-size:.9rem}
+#sizePop b span{font:600 .78rem var(--mono); color:var(--muted)}
+.sz-row{display:flex; align-items:center; gap:10px; margin:12px 0 10px}
+.sz-row button{flex:none; width:38px; height:38px; border:1.5px solid var(--ink); border-radius:50%; background:var(--board); color:var(--ink); font:700 1rem var(--body); cursor:pointer}
+.sz-row input{flex:1; min-width:0; accent-color:var(--accent)}
+.sz-ex{margin:0 0 10px; color:var(--muted)}
+.sz-reset{width:100%; border:1.5px solid var(--ink); background:var(--board); color:var(--ink); border-radius:8px; padding:8px; font:600 .8rem var(--body); cursor:pointer}
+@media (max-width:760px){#sizeBtn{display:inline-grid}}
+@media (min-width:761px){#sizePop{display:none !important}}
+
 /* ===== role chip on the sign-in button: shows Admin or Member ===== */
 .role-tag{display:inline-block; margin-left:7px; padding:2px 7px; border-radius:999px; font:700 .6rem var(--mono); letter-spacing:.08em; text-transform:uppercase; vertical-align:middle; line-height:1.3; background:var(--maroon); color:var(--paper)}
 .role-tag.member{background:#238a62}
@@ -1355,7 +1370,7 @@ html[data-theme="dark"] .poll-track{background:var(--paper)}
 :root{--fbbg:#f0f2f5; --fbsoft:rgba(120,125,135,.18); --fbshadow:0 1px 2px rgba(0,0,0,.2)}
 html[data-theme="dark"]{--fbbg:#18191a}
 @media (max-width:760px){
-  html{font-size:14px}
+  html{font-size:calc(14px * var(--ui-scale, 1))}
   /* inputs must stay 16px or iPhones zoom the page when you tap them */
   input,select,textarea,.field,.search input{font-size:16px !important}
   body{padding-bottom:64px}
@@ -1523,8 +1538,15 @@ html[data-theme="dark"]{--fbbg:#18191a}
      <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
    </button>
    <button class="snd-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Night mode: off" title="Night studio on/off">🌙</button>
+   <button class="snd-btn" id="sizeBtn" type="button" aria-label="Change text and screen size" aria-expanded="false" title="Resize the screen">Aa</button>
 </nav>
 <div id="presPop" hidden role="status"></div>
+<div id="sizePop" hidden role="dialog" aria-label="Screen size">
+  <b>Screen size <span id="szVal">100%</span></b>
+  <div class="sz-row"><button type="button" id="szDn" aria-label="Smaller">A−</button><input type="range" id="szRange" min="80" max="140" step="5" value="100" aria-label="Screen size"><button type="button" id="szUp" aria-label="Larger">A+</button></div>
+  <p class="sz-ex">Everything on the page grows or shrinks together. This is saved on this phone only.</p>
+  <button type="button" class="sz-reset" id="szReset">Back to normal (100%)</button>
+</div>
 <div id="fbTopBar" hidden></div>
 <div class="wrap">
 
@@ -3431,12 +3453,46 @@ if (true) {
     });
     return token;
   }
+  const inApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+  const installed = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  function pushHelp(why){
+    let o = document.getElementById("pushHelp"); if (o) o.remove();
+    const li = (t) => `<li>${t}</li>`;
+    const head = {
+      inapp: "You opened this inside another app",
+      ios: "iPhone needs the app on your Home Screen",
+      denied: "Notifications are blocked for this site",
+      fail: "Couldn't turn notifications on"
+    }[why] || "Notifications help";
+    let steps;
+    if (why === "inapp") steps = [
+      "Links opened from <b>Messenger / Facebook / Instagram</b> can't show notification permission.",
+      "Tap the <b>⋮</b> or <b>•••</b> at the top corner, then <b>Open in Chrome</b> (or <b>Open in browser</b> / <b>Open in Safari</b>).",
+      "Then tap <b>Turn on notifications</b> again."];
+    else if (why === "ios") steps = [
+      "You need <b>iOS 16.4 or newer</b>.",
+      "Open the site in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.",
+      "Open the app from the <b>Home Screen icon</b> (not Safari), then tap <b>Turn on notifications</b> and press <b>Allow</b>.",
+      "Already tapped Don't Allow? Go to <b>Settings → Notifications</b>, find this app, and turn on <b>Allow Notifications</b>."];
+    else steps = [
+      "The block is saved <b>inside the browser for this website</b>. It is separate from the notification switch in your phone's app settings, which is why turning those on didn't help.",
+      "<b>Chrome (Android):</b> tap the <b>ⓘ / 🔒</b> beside the web address → <b>Permissions</b> → <b>Notifications</b> → <b>Allow</b>. Or: Chrome <b>⋮ → Settings → Site settings → Notifications</b>, find this site, set it to <b>Allow</b> (if it's under Blocked, tap it, then Allow).",
+      installed ? "<b>Installed app:</b> long-press the app icon → <b>App info → Notifications</b> → on. Then also do the Chrome step above." : "If you installed it to your Home Screen: long-press the icon → <b>App info → Notifications</b> → on.",
+      "Reload the page (pull down), then tap <b>Turn on notifications</b>.",
+      "<b>Still not working?</b> Turn off Do Not Disturb and Battery Saver. As a last resort: Chrome → Site settings → this site → <b>Clear &amp; reset</b>, remove the Home Screen icon, then add it again."];
+    o = document.createElement("div"); o.id = "pushHelp";
+    o.style.cssText = "position:fixed;inset:0;z-index:5200;background:rgba(30,25,20,.55);display:grid;place-items:center;padding:14px";
+    o.innerHTML = `<div role="dialog" aria-label="Notification help" style="background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;box-shadow:5px 6px 0 var(--ink);padding:16px 18px;width:min(440px,100%);max-height:86vh;overflow:auto"><b style="font:700 1.1rem var(--display)">🔔 ${head}</b><ol style="margin:10px 0 14px;padding-left:20px;line-height:1.5;font-size:.92rem;display:grid;gap:8px">${steps.map(li).join("")}</ol><button type="button" class="btn" id="pushHelpOk">Got it</button></div>`;
+    o.addEventListener("click", (e) => { if (e.target === o || e.target.id === "pushHelpOk") o.remove(); });
+    document.body.appendChild(o);
+  }
   async function enablePush(){
     if (!VAPID) return toast("Notifications aren't set up yet. Ask the P.R.O.");
+    if (inApp) return pushHelp("inapp");
     if (!canPush()){
-      return toast(isIOS ? "On iPhone: tap Share > Add to Home Screen, then open the app from there" : "This browser can't show notifications");
+      return isIOS ? pushHelp("ios") : toast("This browser can't show notifications");
     }
-    if (Notification.permission === "denied") return toast("Notifications are blocked. Turn them on in your phone's settings for this app");
+    if (Notification.permission === "denied") return pushHelp(isIOS ? "ios" : "denied");
     try {
       const perm = await Notification.requestPermission();
       if (perm !== "granted"){ pushLabels(); return toast("No problem. You can turn them on anytime"); }
@@ -3445,7 +3501,7 @@ if (true) {
       toast("Notifications are on!");
     } catch (err) {
       console.error(err);
-      toast("Couldn't turn on notifications on this device");
+      pushHelp("fail");
     }
   }
   document.addEventListener("click", async (e) => {
@@ -4028,7 +4084,7 @@ if (configured) {
   });
 }
 
-/* ---------- who is online (tiny heartbeat; names are shown to the admin only) ---------- */
+/* ---------- who is online (tiny heartbeat; everyone can see who is online, only admins see the Reset list) ---------- */
 if (configured) {
   const pid = (() => {
     try {
@@ -4069,18 +4125,18 @@ if (configured) {
         byName.set(nm, e);
       });
       const names = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
-      const roleTag = (e) => e.admin ? '<span class="role-tag admin">Admin</span>' : e.member ? '<span class="role-tag member">Member</span>' : "";
+      const roleTag = (e) => e.admin ? '<span class="role-tag admin">Admin</span>' : "";
       const guests = rows.filter((o) => !o.name).length;
       let mem = [];
-      try { mem = (await getDocs(collection(db, "members"))).docs.map((d) => d.data()).sort((a, b) => a.name.localeCompare(b.name)); } catch {}
+      if (isAdmin) { try { mem = (await getDocs(collection(db, "members"))).docs.map((d) => d.data()).sort((a, b) => a.name.localeCompare(b.name)); } catch {} }
       pop.innerHTML = `<b>Online now (${Math.max(1, rows.length)})</b>` +
         (names.length ? `<ul>${names.map((e) => `<li>${esc(e.name)}${roleTag(e)}${e.me ? ' <small style="color:var(--muted)">(you)</small>' : ""}</li>`).join("")}</ul>` : "") +
         (guests ? `<p>${guests} without a name</p>` : "") +
-        `<hr style="border:0; border-top:1px solid var(--line); margin:10px 0 6px"><b>Signed-in classmates (${mem.length})</b>` +
-        (mem.length ? `<ul>${mem.map((m) => `<li>${esc(m.name)}<button type="button" class="rel-btn" data-release="${esc(m.uid)}" data-rname="${esc(m.name)}">Reset</button></li>`).join("")}</ul>` : "<p>No one yet.</p>");
+        (isAdmin ? `<hr style="border:0; border-top:1px solid var(--line); margin:10px 0 6px"><b>Signed-in classmates (${mem.length})</b>` +
+        (mem.length ? `<ul>${mem.map((m) => `<li>${esc(m.name)}<button type="button" class="rel-btn" data-release="${esc(m.uid)}" data-rname="${esc(m.name)}">Reset</button></li>`).join("")}</ul>` : "<p>No one yet.</p>") : "");
     } catch { pop.innerHTML = "<b>Couldn’t load.</b>"; }
   }
-  $("#pres").addEventListener("click", () => { if (isAdmin) showWho(); });
+  $("#pres").addEventListener("click", () => showWho());
   $("#presPop").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-release]"); if (!b || !isAdmin) return;
     if (!confirm(`Reset ${b.dataset.rname}? They will need to pick their name again.`)) return;
@@ -4122,7 +4178,7 @@ function paintSign(){
     b.textContent = n === "P.R.O." ? "👤 Name?" : "👤 " + firstName(n);
     b.appendChild(tag("admin", "Admin")); b.title = "Signed in as Admin"; return;
   }
-  if (member){ b.textContent = "👤 " + firstName(member.name); b.appendChild(tag("member", "Member")); b.title = "Signed in as a Member"; return; }
+  if (member){ b.textContent = "👤 " + firstName(member.name); b.title = ""; return; }
   b.title = ""; b.textContent = curUser ? "Pick your name" : "Sign in";
 }
 function needSignIn(){
@@ -5504,5 +5560,27 @@ for (let i = 0; i < 14; i++){
 <script src="picker.js"></script>
 <script src="games.js"></script>
 <script src="site.js"></script>
+<script>
+(function(){
+  var btn=document.getElementById("sizeBtn"),pop=document.getElementById("sizePop"),rg=document.getElementById("szRange"),val=document.getElementById("szVal");
+  if(!btn||!pop||!rg)return;
+  function cur(){try{var u=parseInt(localStorage.getItem("bw_ui_scale"),10);return u>=80&&u<=140?u:100}catch(e){return 100}}
+  function set(u){u=Math.max(80,Math.min(140,Math.round(u/5)*5));rg.value=u;val.textContent=u+"%";
+    document.documentElement.style.setProperty("--ui-scale",u/100);
+    try{u===100?localStorage.removeItem("bw_ui_scale"):localStorage.setItem("bw_ui_scale",u)}catch(e){}
+    if(!pop.hidden)place();}
+  function place(){var r=btn.getBoundingClientRect();pop.style.top=(r.bottom+8)+"px";pop.style.right=Math.max(12,innerWidth-r.right-40)+"px";pop.style.left="auto"}
+  function open(on){pop.hidden=!on;btn.setAttribute("aria-expanded",String(on));if(on)place()}
+  btn.addEventListener("click",function(){open(pop.hidden)});
+  rg.addEventListener("input",function(){set(+rg.value)});
+  document.getElementById("szDn").addEventListener("click",function(){set(cur()-5)});
+  document.getElementById("szUp").addEventListener("click",function(){set(cur()+5)});
+  document.getElementById("szReset").addEventListener("click",function(){set(100)});
+  document.addEventListener("click",function(e){if(!pop.hidden&&!e.target.closest("#sizePop,#sizeBtn"))open(false)});
+  addEventListener("resize",function(){if(!pop.hidden)place()});
+  addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
+  set(cur());
+})();
+</script>
 </body>
 </html>
