@@ -1193,122 +1193,154 @@ html[data-theme="dark"] .poll-opt[aria-checked="true"] i{background:var(--paper)
 html[data-theme="dark"] .poll-track{background:var(--paper)}
 
 /* =====================================================================
-   PHONE COMFORT PASS (phones only, 760px and narrower)
+   PHONE UI, Facebook-style (phones only, 760px and narrower)
    Tablets and desktops (761px and wider) are NOT affected by anything below.
-   Problem it fixes: on phones everything was drawn at full desktop size, so it felt zoomed in.
    THE ONE KNOB: change "14px" in the first rule to make ALL phone text and spacing
    bigger or smaller (13px = tighter, 15px = roomier). Almost everything is sized in rem, so it follows.
+   Look: flat gray feed, white cards with a soft shadow, a slim top bar with round gray buttons,
+   underline tabs, pill search and filters, bottom-sheet pop-ups, round corner buttons.
    ===================================================================== */
+:root{--fbbg:#f0f2f5; --fbsoft:rgba(120,125,135,.18); --fbshadow:0 1px 2px rgba(0,0,0,.2)}
+html[data-theme="dark"]{--fbbg:#18191a}
 @media (max-width:760px){
   html{font-size:14px}
   /* inputs must stay 16px or iPhones zoom the page when you tap them */
   input,select,textarea,.field,.search input{font-size:16px !important}
+  body{background-color:var(--fbbg); background-image:none; padding-bottom:64px}
+  .wrap{padding:0 8px}
+  /* clean feed: no floating drawing tools or paper scraps */
+  .left-tools,.tsquare,.halftone,.construct,.spark{display:none !important}
 
-  .wrap{padding:0 12px}
+  /* ---- top bar ---- */
+  .nav{padding:8px 12px 0; gap:6px; align-items:center; background:var(--paper); backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid var(--line); box-shadow:none}
+  .nav::after{display:none}
+  .brand{margin-right:auto; gap:7px; font-size:1.4rem; font-weight:700; letter-spacing:-.03em; color:var(--accent)}
+  .brand span{color:var(--accent)}
+  .brand .logo{width:32px; height:32px; border:0; box-shadow:none}
+  .nav .admin-btn,.pres{background:var(--fbsoft); color:var(--ink); border:0; border-radius:999px; min-height:34px; padding:0 12px; margin:0 !important; font:600 .76rem var(--body); letter-spacing:0; text-transform:none}
+  .nav .admin-btn:hover{background:var(--fbsoft); color:var(--ink)}
+  .pres{padding:0 10px}
+  .snd-btn{width:34px; height:34px; margin:0; border:0; border-radius:50%; background:var(--fbsoft); color:var(--ink); font-size:1rem}
+  .snd-btn:hover{background:var(--fbsoft); color:var(--ink)}
+  .snd-btn svg{width:18px; height:18px}
+  /* tabs: Facebook underline style, edge to edge */
+  .tabs{order:3; width:calc(100% + 24px); margin:2px -12px 0; padding:0; gap:0}
+  .tabs button{min-height:42px; padding:0 14px; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; color:var(--muted); font:600 .88rem var(--body); letter-spacing:0; text-transform:none}
+  .tabs button:hover{background:transparent; border-color:transparent}
+  .tabs button[aria-selected="true"]{background:transparent; color:var(--accent); border-bottom-color:var(--accent)}
+  .tabs button::after{display:none}
+  .rail-ind{display:none !important}
 
-  /* header: slimmer, so more of the screen is content */
-  .nav{padding:6px 12px 8px; gap:6px 8px}
-  .brand{font-size:1.05rem; gap:7px}
-  .brand .logo{width:32px; height:32px; border-width:2px}
-  .nav .admin-btn{padding:6px 10px; min-height:34px; font-size:.68rem}
-  .snd-btn{width:34px; height:34px}
-  .snd-btn svg{width:17px; height:17px}
-  .pres{padding:5px 8px; font-size:.72rem}
-  .tabs{gap:4px; padding:1px 12px 3px}
-  .tabs button{padding:6px 11px; min-height:34px; font-size:.72rem}
-  .tabs.rail{padding-bottom:7px}
-
-  /* home */
-  .hero{padding:18px 0 30px; gap:10px}
-  .lens{width:min(40vw,150px); border-width:7px; margin:2px 0}
-  .hero h1{font-size:clamp(2.4rem,12vw,3.4rem)}
-  .hero .sub{font-size:.98rem}
-  .dim{font-size:.72rem; width:min(320px,76vw)}
-  .eyebrow{font-size:.74rem; padding:5px 13px 5px 7px}
+  /* ---- home ---- */
+  .hero{padding:16px 0 24px; gap:10px}
+  .lens{width:min(34vw,128px); border-width:5px; margin:0}
+  .hero h1{font-size:clamp(2.2rem,11vw,3rem)}
+  .hero .sub{font-size:.95rem}
+  .dim{font-size:.7rem; width:min(300px,74vw)}
+  .eyebrow{font-size:.72rem; padding:4px 12px 4px 6px}
   .cta{gap:8px}
-  .cta .btn{padding:9px 18px; min-height:40px; font-size:.78rem}
-  .week{margin-top:12px; padding:10px 12px}
-  .live{font-size:.68rem; padding:4px 11px}
+  .cta .btn{padding:8px 18px; min-height:38px; font-size:.76rem}
+  .week{margin-top:10px; padding:10px 12px; border:0; border-radius:8px; box-shadow:var(--fbshadow)}
+  .live{font-size:.66rem; padding:3px 10px}
 
-  /* filters */
-  .controls{padding:8px 0 6px}
-  .search input{padding:9px 12px 9px 36px}
-  .search svg{width:16px; height:16px; left:12px}
+  /* ---- search + filters: pills ---- */
+  .controls{padding:8px 0 6px; background:linear-gradient(var(--fbbg) 85%, transparent)}
+  .search input{padding:9px 14px 9px 38px; border:0; border-radius:999px; background:var(--fbsoft); box-shadow:none}
+  .search input:focus{box-shadow:0 0 0 2px var(--accent)}
+  .search svg{width:16px; height:16px; left:13px}
   .toolrow{padding-top:7px; gap:8px}
-  .chip{padding:5px 11px; font-size:.82rem}
-  .arch-btn{padding:5px 9px; min-height:34px; font-size:.68rem}
-  .section-title{margin:14px 2px 10px; font-size:.72rem}
+  .chip{padding:6px 12px; border:0; background:var(--fbsoft); font-size:.8rem; font-weight:600}
+  .chip i{width:8px; height:8px}
+  .arch-btn{padding:0 11px; min-height:32px; border:0; background:var(--fbsoft); font:600 .74rem var(--body); letter-spacing:0; text-transform:none}
+  .section-title{margin:12px 4px 8px; font:700 1.1rem var(--body); letter-spacing:0; text-transform:none; color:var(--ink)}
+  .section-title::after{display:none}
 
-  /* announcement cards */
-  .grid{gap:16px}
-  .card{padding:20px 14px 12px; gap:6px}
-  .card h2{font-size:1.15rem}
-  .card::before{top:-9px; left:14px; width:14px; height:14px}
+  /* ---- feed cards: white, soft shadow, 8px gaps ---- */
+  .grid{gap:8px}
+  .card{padding:12px; gap:6px; border:0; border-left:4px solid var(--c,var(--general)); border-radius:8px; background-image:none; box-shadow:var(--fbshadow)}
+  .card::before{display:none}
+  .card:hover{transform:none}
+  .card.pinned{box-shadow:0 0 0 1.5px var(--c), var(--fbshadow)}
+  .card h2{font-size:1.1rem}
   .srow{padding:6px 9px}
-  .btn{min-height:38px; padding:8px 14px}
+  .btn{min-height:36px; padding:7px 14px; border-radius:6px}
   .mini{padding:5px 9px}
+  .empty{padding:32px 12px}
 
-  /* buttons in the corners: smaller, still easy to tap */
+  /* ---- other white panels, same flat look ---- */
+  .cal-sheet,.cal-day,.poll-hero,.poll-card,.pbox,.fbox,.gal-upload,.stat,.admin-panel,.pform,.banner{border:0; border-radius:8px; box-shadow:var(--fbshadow)}
+  .stat,.banner{border-top:3px solid var(--c,var(--wood-2))}
+
+  /* ---- corner buttons: round, side by side ---- */
   .fab{width:46px; height:46px}
   .fab::before{font-size:1.7rem; line-height:46px}
-  .chat-fab{padding:8px 13px; font-size:.8rem; bottom:14px}
+  /* Entertainment Zone: small circle sitting beside the + button */
+  #gmBtn{width:46px !important; height:46px !important; padding:0 !important; border-radius:50% !important; border:2px solid var(--paper) !important; overflow:hidden; background:var(--paper);
+    right:14px !important; bottom:calc(18px + env(safe-area-inset-bottom,0px)) !important; box-shadow:0 2px 8px rgba(0,0,0,.4) !important}
+  body.admin:not(:has(.ptab:not([hidden]))) #gmBtn{right:70px !important}
+  #gmBtn img{width:46px !important; height:46px !important; border-radius:50%; object-fit:cover}
+  #gmBtn>span{height:46px; font-size:1.3rem}
+  #gmBtn .gm-lbl{display:none !important}
+  .chat-fab{padding:7px 12px; font-size:.78rem; bottom:14px}
   #decoBtn{padding:8px 12px}
 
-  /* calendar */
-  .cal-sheet{padding:12px 8px 10px; box-shadow:4px 4px 0 var(--ink)}
-  .cal-sheet::before{inset:4px}
+  /* ---- calendar ---- */
+  .cal-sheet{padding:12px 8px 10px; background-image:none}
+  .cal-sheet::before{display:none}
   .cal-top{padding-bottom:8px; margin-bottom:8px}
-  .cal-title h2{font-size:clamp(1.6rem,8vw,2.1rem)}
-  .cal-nav .mini{min-width:38px; height:36px}
+  .cal-title h2{font-size:clamp(1.5rem,7.5vw,2rem)}
+  .cal-nav .mini{min-width:38px; height:36px; border-radius:50%; border:0; background:var(--fbsoft)}
   .legend-bar{gap:6px; margin-bottom:8px}
-  .lchip{padding:4px 8px 4px 4px; font-size:.78rem; gap:5px}
+  .lchip{padding:4px 8px 4px 4px; font-size:.76rem; gap:5px}
   .lchip i{width:22px; height:22px; font-size:.8rem}
   .cal-tools{padding:8px 10px; margin-bottom:8px}
   .cgrid{gap:3px}
-  .cday{min-height:48px; padding:4px 3px}
+  .cday{min-height:46px; padding:4px 3px}
   .cday.today .cnum{width:24px; height:24px}
-  .cal-day{margin-top:12px; padding:12px}
-  .cal-day-head h3{font-size:1.2rem}
+  .cal-day{margin-top:10px; padding:12px}
+  .cal-day-head h3{font-size:1.15rem}
 
-  /* gallery: two columns of photos instead of one giant one */
-  #galleryGrid{column-width:140px; column-gap:10px}
-  .gcard{margin-bottom:10px; border-radius:10px}
+  /* ---- gallery: tight photo grid, like a Facebook album ---- */
+  #galleryGrid{column-width:130px; column-gap:4px}
+  .gcard{margin-bottom:4px; border-radius:4px; box-shadow:none}
   .gal-bar{gap:8px; margin-bottom:8px}
-  .seg button{padding:7px 11px}
-  .collage-wrap{box-shadow:4px 4px 0 var(--ink)}
+  .seg{border:0; background:var(--fbsoft)}
+  .seg button{padding:7px 12px}
+  .collage-wrap{box-shadow:var(--fbshadow); border:0; border-radius:8px}
 
-  /* officers */
-  #officersGrid{--gap:10px}
-  .of-tile{border-radius:14px}
-  .off-intro{margin-bottom:12px}
+  /* ---- officers ---- */
+  #officersGrid{--gap:8px}
+  .of-tile{border-radius:8px; box-shadow:var(--fbshadow)}
+  .off-intro{margin-bottom:10px}
 
-  /* partners */
+  /* ---- partners ---- */
   .stat{padding:8px 10px}
-  .stat b{font-size:1.5rem}
-  .stats{gap:8px; margin-bottom:12px}
+  .stat b{font-size:1.4rem}
+  .stats{gap:8px; margin-bottom:10px}
   .pbox{padding:12px}
-  .pwrap{gap:12px; --colh:340px}
+  .pwrap{gap:8px; --colh:340px}
   .prow,.trow{padding:7px 10px}
   .phead h3{font-size:1.05rem}
   .cmt-list{max-height:380px}
+  .pbar{border:0; box-shadow:0 2px 10px rgba(0,0,0,.25)}
 
-  /* poll */
-  .poll-hero{padding:16px 12px; margin-bottom:16px; box-shadow:4px 4px 0 var(--ink)}
-  .poll-card{box-shadow:4px 4px 0 var(--ink)}
-  .poll-q,.poll-vote,.poll-res{padding:12px 14px}
-  .poll-opt{min-height:44px; padding:8px 12px; margin-bottom:8px}
-  .poll-list{gap:18px}
+  /* ---- poll ---- */
+  .poll-hero{padding:14px 12px; margin-bottom:8px}
+  .poll-q,.poll-vote,.poll-res{padding:12px}
+  .poll-opt{min-height:42px; padding:8px 12px; margin-bottom:8px; border-width:1px}
+  .poll-list{gap:8px}
 
-  /* pop-ups and drawers */
-  dialog{width:min(480px,calc(100vw - 20px))}
+  /* ---- pop-ups slide up from the bottom, like Facebook ---- */
+  dialog{width:100% !important; max-width:100%; margin:auto 0 0; max-height:92vh; border:0; border-radius:16px 16px 0 0}
   .dlg{padding:16px}
-  .dlg h3{font-size:1.25rem; margin-bottom:10px}
+  .dlg h3{font-size:1.2rem; margin-bottom:10px}
   label{margin:9px 0 4px}
-  .field{padding:9px 11px}
+  .field{padding:9px 12px; border-radius:8px}
+  textarea.field{min-height:84px}
   .actions{margin-top:14px}
   .chat .chat-head{padding:10px 14px}
 
-  footer{padding:20px 0 80px}
+  footer{padding:18px 0 80px}
 }
 </style>
 <script src="config.js"></script>
