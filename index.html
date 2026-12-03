@@ -688,6 +688,63 @@ body.chat-open #chatBack{display:block}
 #chatReplyTo{display:flex; justify-content:space-between; align-items:center; font-size:.8rem; background:var(--accent-soft); border-radius:6px; padding:4px 8px}
 #chatReplyTo button{border:0; background:transparent; cursor:pointer}
 
+/* ===== Temporary chat (tc-) ===== */
+.tc-btn{position:relative; font-size:1.05rem; line-height:1}
+.tc-btn[hidden]{display:none}
+.tc-n{position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:#d23b3b; color:#fff; font:700 .68rem/18px var(--body); text-align:center; pointer-events:none}
+.tc-n[hidden]{display:none}
+#tcBack{display:none; position:fixed; inset:0; z-index:1599; background:rgba(20,12,6,.35)}
+body.tc-open #tcBack{display:block}
+#tcPanel{position:fixed; z-index:1600; top:0; right:0; width:min(400px,100vw); height:100vh; height:100dvh; display:none; flex-direction:column; background:var(--paper); color:var(--ink); border-left:1.5px solid var(--ink); box-shadow:-10px 0 30px -12px rgba(0,0,0,.4)}
+#tcPanel.open{display:flex}
+.tc-head{display:flex; align-items:center; gap:6px; padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px; border-bottom:1px solid var(--line)}
+.tc-title{flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.2}
+.tc-title b{font-family:var(--display); font-size:1.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tc-title small{color:var(--muted); font-size:.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tc-ic{flex:none; width:36px; height:36px; border:0; background:transparent; color:var(--ink); border-radius:8px; font-size:1.05rem; cursor:pointer}
+.tc-ic:hover{background:var(--accent-soft)}
+.tc-ic[hidden]{display:none}
+.tc-body{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:12px}
+.tc-empty{color:var(--muted); text-align:center; padding:36px 14px; font-size:.92rem}
+.tc-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+.tc-row{width:100%; display:flex; align-items:center; gap:10px; text-align:left; border:1px solid var(--line); background:rgba(255,255,255,.55); color:var(--ink); border-radius:12px; padding:10px 12px; cursor:pointer; font:inherit}
+.tc-row:hover{border-color:var(--accent)}
+.tc-av{flex:none; width:38px; height:38px; border-radius:50%; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-weight:700}
+.tc-mid{flex:1; min-width:0; display:flex; flex-direction:column}
+.tc-mid b{font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tc-mid b small{font-weight:400; color:var(--muted)}
+.tc-mid span{color:var(--muted); font-size:.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tc-meta{flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:6px; color:var(--muted)}
+.tc-meta small{font-size:.7rem}
+.tc-dot{width:10px; height:10px; border-radius:50%; background:#d23b3b; display:block}
+.tc-msgs{display:flex; flex-direction:column; gap:4px}
+.tc-m{max-width:82%; align-self:flex-start; background:rgba(255,255,255,.75); border:1px solid var(--line); border-radius:14px 14px 14px 4px; padding:7px 11px}
+.tc-m.me{align-self:flex-end; background:var(--accent); color:var(--accent-ink); border-color:var(--accent-2); border-radius:14px 14px 4px 14px}
+.tc-m .who{display:block; font-size:.72rem; font-weight:700; color:var(--accent-2); margin-bottom:1px}
+.tc-m p{margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.94rem}
+.tc-m p a{color:inherit}
+.tc-m time{display:block; text-align:right; font-size:.64rem; opacity:.65; margin-top:2px}
+.tc-m.gap{margin-top:8px}
+.tc-form{display:flex; gap:8px; align-items:flex-end; padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line)}
+.tc-form[hidden]{display:none}
+.tc-form textarea{flex:1; resize:none; max-height:110px; font:inherit; font-size:16px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:#fff; color:#2c3440}
+.tc-form textarea:focus{border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft)}
+.tc-new{display:flex; flex-direction:column; gap:10px}
+.tc-new label.t{font-size:.8rem; font-weight:600}
+.tc-new input[type=text], .tc-new select, .tc-new textarea{width:100%; font:inherit; font-size:16px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:#2c3440}
+.tc-quick{display:flex; gap:8px}
+.tc-picks{list-style:none; margin:0; padding:0; max-height:34vh; overflow-y:auto; border:1px solid var(--line); border-radius:8px}
+.tc-pick{display:flex; align-items:center; gap:9px; padding:8px 10px; border-bottom:1px solid var(--line); cursor:pointer; font-size:.9rem}
+.tc-pick:last-child{border-bottom:0}
+.tc-pick input{width:19px; height:19px; accent-color:var(--accent); flex:none}
+.tc-pick .on{margin-left:auto; display:flex; align-items:center; gap:5px; font-size:.7rem; color:var(--muted)}
+.tc-pick .on i{width:8px; height:8px; border-radius:50%; background:#2f9e6b}
+.tc-err{color:#d23b3b; font-size:.82rem; min-height:1em; margin:0}
+#tcBanner{position:fixed; z-index:3500; left:50%; transform:translateX(-50%); top:calc(10px + env(safe-area-inset-top,0px)); width:min(360px,calc(100vw - 24px)); background:var(--ink); color:var(--paper); border:0; border-radius:10px; padding:10px 14px; font-size:.9rem; text-align:left; cursor:pointer; box-shadow:0 14px 30px -12px rgba(0,0,0,.5); display:none; overflow:hidden}
+#tcBanner.show{display:block}
+#tcBanner b{display:block; font-size:.8rem; opacity:.85}
+#tcBanner span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
 #resourceUploader,#chatName,#sgName{display:none !important}
 .rel-btn{border:0; background:transparent; color:#d23b3b; cursor:pointer; font-size:.72rem; margin-left:6px}
 
@@ -1531,6 +1588,7 @@ html[data-theme="dark"]{--fbbg:#18191a}
     <button role="tab" data-tab="feedback">Suggestions</button>
   </div>
    <button class="pres" id="pres" type="button" hidden aria-label="People online now"><i></i><b id="presN">1</b><span class="w">online</span></button>
+   <button class="snd-btn tc-btn" id="tcBtn" type="button" hidden aria-label="Chat" title="Chat">💬<span class="tc-n" id="tcN" hidden>0</span></button>
    <button class="admin-btn" id="signBtn" type="button" style="margin-right:8px">Sign in</button>
    <button class="admin-btn" id="proBtn" type="button">Admin</button>
    <button class="snd-btn" id="sndBtn" type="button" aria-pressed="true" aria-label="Click sounds: on" title="Click sounds on/off">
@@ -1896,6 +1954,23 @@ html[data-theme="dark"]{--fbbg:#18191a}
   </div>
   <input type="file" id="dbFile" accept="image/png,image/webp,image/svg+xml,image/gif,image/jpeg" hidden>
 </div>
+<div id="tcBack"></div>
+<aside id="tcPanel" role="dialog" aria-label="Temporary chat" aria-hidden="true">
+  <div class="tc-head">
+    <button type="button" id="tcBackBtn" class="tc-ic" aria-label="Back" hidden>←</button>
+    <div class="tc-title"><b id="tcTitle">Chats</b><small id="tcSub"></small></div>
+    <button type="button" id="tcAdd" class="tc-ic" aria-label="New chat" title="New chat" hidden>＋</button>
+    <button type="button" id="tcEnd" class="tc-ic" aria-label="End chat" title="End this chat" hidden>🗑</button>
+    <button type="button" id="tcSnd" class="tc-ic" aria-label="Message sound" title="Message sound">🔔</button>
+    <button type="button" id="tcClose" class="tc-ic" aria-label="Close">✕</button>
+  </div>
+  <div class="tc-body" id="tcBody"></div>
+  <form class="tc-form" id="tcForm" hidden>
+    <textarea id="tcText" rows="1" maxlength="1000" placeholder="Message…" aria-label="Message"></textarea>
+    <button class="btn primary" type="submit" id="tcSend">Send</button>
+  </form>
+</aside>
+<button type="button" id="tcBanner" aria-live="polite"></button>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -4163,6 +4238,259 @@ let claimed = new Set();
 const AS_KEY = "blockwall-adminas";
 const adminAs = () => lsGet(AS_KEY);
 function meName(){ if (isAdmin) return (member && member.name) || adminAs() || "P.R.O."; return member ? member.name : ""; }
+
+/* ---------- temporary chat: the admin starts it, classmates reply, it ends by itself ---------- */
+if (configured) {
+  const TC = { open:false, view:"list", chats:[], unsub:null, msgUnsub:null, cur:null, msgs:[], first:true, known:new Map(), uid:"", denied:false, sound:true, last:0, purging:new Set() };
+  const TC_SEEN = "blockwall-tc-seen", TC_SND = "blockwall-tc-snd", TC_T0 = document.title;
+  try { TC.sound = localStorage.getItem(TC_SND) !== "0"; } catch {}
+  const seenMap = () => { try { return JSON.parse(localStorage.getItem(TC_SEEN) || "{}"); } catch { return {}; } };
+  const setSeen = (id, t) => { const m = seenMap(); m[id] = t; try { localStorage.setItem(TC_SEEN, JSON.stringify(m)); } catch {} };
+  const msOf = (v) => v ? (typeof v.toMillis === "function" ? v.toMillis() : new Date(v).getTime()) : 0;
+  const lastMs = (c) => msOf(c.lastMsgAt) || msOf(c.createdAt) || Date.now();
+  const alive = (c) => !c.closed && Number(c.expiresAt || 0) > Date.now();
+  const curChat = () => TC.chats.find((c) => c.id === TC.cur);
+  const titleOf = (c) => c.type === "dm"
+    ? (isAdmin ? (Object.values(c.memberNames || {})[0] || "Private chat") : (c.createdByName || "P.R.O."))
+    : (c.title || "Group chat");
+  const unread = (c) => {
+    if (!alive(c) || c.createdByUid === TC.uid && !c.lastMsgBy) return false;
+    const seen = seenMap()[c.id] || 0;
+    if (!seen) return c.createdByUid !== TC.uid || (c.lastMsgBy && c.lastMsgBy !== TC.uid);
+    return !!c.lastMsgBy && c.lastMsgBy !== TC.uid && lastMs(c) > seen;
+  };
+  const left = (c) => {
+    const m = Math.max(0, Math.round((Number(c.expiresAt) - Date.now()) / 60000));
+    return m >= 2880 ? Math.round(m / 1440) + " days" : m >= 120 ? Math.round(m / 60) + " hrs" : Math.max(1, m) + " min";
+  };
+  const tm = (v) => { try { return fmtTime.format(toDate(v)); } catch { return ""; } };
+  const $b = () => $("#tcBody");
+
+  function tcBadge(){
+    const n = TC.chats.filter(unread).length;
+    const b = $("#tcN"); b.hidden = !n; b.textContent = n > 9 ? "9+" : n;
+    document.title = n ? `(${n}) ${TC_T0}` : TC_T0;
+  }
+  function tcBeep(){
+    if (!TC.sound) return;
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      const ctx = TC.ac || (TC.ac = new A()), o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .26);
+    } catch {}
+  }
+  let bannerT = 0;
+  function tcNotify(c, text){
+    const bn = $("#tcBanner");
+    bn.dataset.id = c.id; bn.innerHTML = `<b>${esc(titleOf(c))}</b><span>${esc(text)}</span>`;
+    bn.classList.add("show"); clearTimeout(bannerT); bannerT = setTimeout(() => bn.classList.remove("show"), 5000);
+    tcBeep();
+    if (document.hidden && "Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then((r) => r.showNotification(titleOf(c), { body: text, icon: "./assets/icon-192.png", tag: "tc-" + c.id })).catch(() => {});
+    }
+  }
+
+  /* ---- live list of my chats ---- */
+  function tcStop(){
+    if (TC.unsub){ TC.unsub(); TC.unsub = null; }
+    if (TC.msgUnsub){ TC.msgUnsub(); TC.msgUnsub = null; }
+    TC.chats = []; TC.cur = null; TC.known = new Map(); TC.first = true; TC.denied = false;
+  }
+  function tcStart(){
+    tcStop();
+    const btn = $("#tcBtn");
+    if (!curUser || !(isAdmin || member)){ btn.hidden = true; tcClose(); tcBadge(); return; }
+    TC.uid = curUser.uid; btn.hidden = false;
+    const base = collection(db, "chats");
+    const q = isAdmin ? query(base, limit(80)) : query(base, where("members", "array-contains", TC.uid), limit(80));
+    TC.unsub = onSnapshot(q, (snap) => {
+      TC.denied = false;
+      if (!TC.first) snap.docChanges().forEach((ch) => {
+        if (ch.doc.metadata.hasPendingWrites) return;
+        const c = { id: ch.doc.id, ...ch.doc.data({ serverTimestamps: "estimate" }) };
+        if (ch.type === "added" && c.createdByUid !== TC.uid && alive(c)) tcNotify(c, c.lastMsgText ? `${firstName(c.lastMsgByName || "")}: ${c.lastMsgText}` : "Started a chat with you");
+        else if (ch.type === "modified" && c.lastMsgBy && c.lastMsgBy !== TC.uid && lastMs(c) > (TC.known.get(c.id) || 0) && !(TC.open && TC.cur === c.id))
+          tcNotify(c, `${firstName(c.lastMsgByName || "")}: ${c.lastMsgText || ""}`);
+      });
+      TC.first = false;
+      TC.chats = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).sort((a, b) => lastMs(b) - lastMs(a));
+      TC.chats.forEach((c) => TC.known.set(c.id, lastMs(c)));
+      if (isAdmin) TC.chats.filter((c) => !alive(c)).forEach((c) => tcPurge(c.id));
+      if (TC.open && TC.cur){ const c = curChat(); if (c && TC.view === "thread") setSeen(c.id, Math.max(lastMs(c), Date.now())); }
+      tcBadge(); tcPaint();
+    }, (err) => { console.warn("chats:", err.code); TC.denied = true; TC.chats = []; tcBadge(); tcPaint(); });
+  }
+  async function tcPurge(id){
+    if (TC.purging.has(id)) return; TC.purging.add(id);
+    try {
+      const s = await getDocs(collection(db, "chats", id, "messages"));
+      for (let i = 0; i < s.docs.length; i += 400){ const b = writeBatch(db); s.docs.slice(i, i + 400).forEach((d) => b.delete(d.ref)); await b.commit(); }
+      await deleteDoc(doc(db, "chats", id));
+    } catch (e) { console.warn("chat cleanup:", e.code || e); TC.purging.delete(id); }
+  }
+
+  /* ---- drawing ---- */
+  function tcHead(){
+    const c = TC.view === "thread" ? curChat() : null;
+    $("#tcBackBtn").hidden = TC.view === "list";
+    $("#tcAdd").hidden = !(isAdmin && TC.view === "list");
+    $("#tcEnd").hidden = !(isAdmin && TC.view === "thread" && c);
+    $("#tcSnd").textContent = TC.sound ? "🔔" : "🔕";
+    let t = "Chats", s = "Temporary · they end by themselves";
+    if (TC.view === "new"){ t = "New chat"; s = "Pick who to message"; }
+    else if (TC.view === "thread"){
+      t = c ? titleOf(c) : "Chat";
+      s = !c ? "Ended" : !alive(c) ? "Ended" : "Ends in " + left(c) + (c.type !== "dm" ? " · " + Object.values(c.memberNames || {}).map(firstName).join(", ") : "");
+    }
+    $("#tcTitle").textContent = t; $("#tcSub").textContent = s;
+    $("#tcForm").hidden = !(TC.view === "thread" && c && alive(c));
+  }
+  function tcPaint(force){
+    if (!TC.open) return;
+    tcHead();
+    if (TC.view === "list") renderList();
+    else if (TC.view === "thread") renderThread(force);
+  }
+  function renderList(){
+    const rows = TC.chats.filter(alive);
+    $b().innerHTML = TC.denied
+      ? `<p class="tc-empty">${isAdmin ? "Chat isn’t switched on yet. Add the chat rules in Firebase (Firestore → Rules), then reload." : "Chat isn’t available right now."}</p>`
+      : rows.length ? `<ul class="tc-list">${rows.map((c) => {
+          const t = titleOf(c), pv = c.lastMsgText ? `${c.lastMsgBy === TC.uid ? "You" : firstName(c.lastMsgByName || "")}: ${c.lastMsgText}` : "No messages yet";
+          return `<li><button type="button" class="tc-row" data-tc="${esc(c.id)}"><span class="tc-av">${esc((t.replace(/^.*?,\s*/, "")[0] || "?").toUpperCase())}</span><span class="tc-mid"><b>${esc(t)}${c.type !== "dm" ? ` <small>· ${(c.members || []).length + 1} people</small>` : ""}</b><span>${esc(pv)}</span></span><span class="tc-meta"><small>${left(c)}</small>${unread(c) ? '<i class="tc-dot"></i>' : ""}</span></button></li>`;
+        }).join("")}</ul>`
+      : `<p class="tc-empty">No active chats.<br>${isAdmin ? "Tap ＋ to start one." : "When the admin starts a chat with you, it shows up here."}</p>`;
+  }
+  function renderThread(force){
+    const body = $b(), c = curChat();
+    if (!c){ body.innerHTML = `<p class="tc-empty">This chat has ended.</p>`; return; }
+    if (TC.msgs === null){ body.innerHTML = ""; return; }
+    const near = body.scrollHeight - body.scrollTop - body.clientHeight < 90;
+    let prev = "";
+    const html = TC.msgs.map((m) => {
+      const me = m.fromUid === TC.uid, first = m.fromUid !== prev; prev = m.fromUid;
+      const who = !me && first ? `<span class="who">${esc(firstName(m.fromName || ""))}${m.fromUid === c.createdByUid ? ' <span class="pmark">ADMIN</span>' : ""}</span>` : "";
+      return `<div class="tc-m ${me ? "me" : ""} ${first ? "gap" : ""}">${who}<p>${linkify(esc(m.text))}</p><time>${esc(tm(m.createdAt))}</time></div>`;
+    }).join("");
+    body.innerHTML = `<div class="tc-msgs">${html || '<p class="tc-empty">Say hi 👋</p>'}</div>`;
+    if (near || force) body.scrollTop = body.scrollHeight;
+  }
+
+  /* ---- open / close / navigation ---- */
+  function tcOpen(){
+    TC.open = true; $("#tcPanel").classList.add("open"); $("#tcPanel").setAttribute("aria-hidden", "false");
+    document.body.classList.add("tc-open"); $("#tcBanner").classList.remove("show");
+    TC.view = "list"; TC.cur = null; tcPaint();
+  }
+  function tcClose(){
+    TC.open = false; $("#tcPanel").classList.remove("open"); $("#tcPanel").setAttribute("aria-hidden", "true");
+    document.body.classList.remove("tc-open");
+    if (TC.msgUnsub){ TC.msgUnsub(); TC.msgUnsub = null; } TC.cur = null;
+  }
+  function tcOpenChat(id){
+    if (!TC.open) tcOpen();
+    TC.cur = id; TC.view = "thread"; TC.msgs = null;
+    if (TC.msgUnsub) TC.msgUnsub();
+    const c = curChat(); if (c) setSeen(id, Math.max(lastMs(c), Date.now()));
+    tcBadge(); tcHead(); renderThread(true);
+    TC.msgUnsub = onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("createdAt", "desc"), limit(100)), (snap) => {
+      TC.msgs = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })).reverse();
+      const cc = curChat(); if (cc) setSeen(id, Math.max(lastMs(cc), Date.now()));
+      tcBadge(); if (TC.view === "thread" && TC.cur === id) renderThread(true);
+    }, (err) => { console.warn("messages:", err.code); $b().innerHTML = `<p class="tc-empty">Couldn’t load this chat.</p>`; });
+    setTimeout(() => { try { $("#tcText").focus({ preventScroll: true }); } catch {} }, 50);
+  }
+  function tcBack(){
+    if (TC.msgUnsub){ TC.msgUnsub(); TC.msgUnsub = null; }
+    TC.cur = null; TC.view = "list"; tcPaint();
+  }
+
+  /* ---- sending ---- */
+  async function tcSend(){
+    const ta = $("#tcText"), text = ta.value.trim().slice(0, 1000), c = curChat();
+    if (!text || !c || !alive(c)) return;
+    if (Date.now() - TC.last < 600) return; TC.last = Date.now();
+    ta.value = ""; ta.style.height = "auto";
+    try {
+      const name = meName(), b = writeBatch(db);
+      b.set(doc(collection(db, "chats", c.id, "messages")), { text, fromUid: TC.uid, fromName: name, createdAt: serverTimestamp() });
+      b.update(doc(db, "chats", c.id), { lastMsgAt: serverTimestamp(), lastMsgText: text.slice(0, 80), lastMsgBy: TC.uid, lastMsgByName: name });
+      await b.commit();
+    } catch (e) { console.warn("send:", e.code || e); ta.value = text; toast("Couldn’t send. Check your connection."); }
+  }
+
+  /* ---- admin: start a chat ---- */
+  async function tcNewView(){
+    TC.view = "new"; tcHead(); $b().innerHTML = `<p class="tc-empty">Loading classmates…</p>`;
+    let mem = [];
+    try { mem = (await getDocs(collection(db, "members"))).docs.map((d) => ({ uid: d.id, name: d.data().name || "" })).filter((m) => m.name && m.uid !== TC.uid); }
+    catch { $b().innerHTML = `<p class="tc-empty">Couldn’t load the classmate list.</p>`; return; }
+    const on = new Set();
+    try { (await getDocs(query(collection(db, "presence"), where("lastSeen", ">", Date.now() - 300000)))).docs.forEach((d) => { const n = String(d.data().name || "").replace("|~admin", "").trim().toLowerCase(); if (n) on.add(n); }); } catch {}
+    mem.forEach((m) => { m.on = on.has(m.name.trim().toLowerCase()); });
+    mem.sort((a, b) => (Number(b.on) - Number(a.on)) || a.name.localeCompare(b.name));
+    if (TC.view !== "new") return;
+    $b().innerHTML = `<form class="tc-new" id="tcNewForm">
+      <div class="tc-quick"><button type="button" class="mini" data-tcq="online">Select all online</button><button type="button" class="mini" data-tcq="none">Clear</button></div>
+      <ul class="tc-picks">${mem.length ? mem.map((m) => `<li><label class="tc-pick"><input type="checkbox" value="${esc(m.uid)}" data-n="${esc(m.name)}" data-on="${m.on ? 1 : 0}"><span>${esc(m.name)}</span>${m.on ? '<span class="on"><i></i>online</span>' : ""}</label></li>`).join("") : '<li class="tc-empty">No one has signed in yet.</li>'}</ul>
+      <div><label class="t" for="tcTitleIn">Group name <span class="hint">(only for 2 or more people)</span></label><input type="text" id="tcTitleIn" maxlength="40" placeholder="e.g. Plate 3 help"></div>
+      <div><label class="t" for="tcDur">Chat lasts</label><select id="tcDur"><option value="3600000">1 hour</option><option value="10800000" selected>3 hours</option><option value="86400000">1 day</option><option value="259200000">3 days</option></select></div>
+      <div><label class="t" for="tcFirst">First message <span class="hint">(optional)</span></label><textarea id="tcFirst" rows="2" maxlength="1000" placeholder="Write something…"></textarea></div>
+      <p class="tc-err" id="tcErr"></p>
+      <button class="btn primary" type="submit" id="tcGo">Start chat</button>
+    </form>`;
+  }
+  async function tcCreate(){
+    const boxes = [...document.querySelectorAll("#tcNewForm .tc-pick input:checked")], err = $("#tcErr");
+    if (!boxes.length) return void (err.textContent = "Pick at least one person.");
+    const dur = Number($("#tcDur").value) || 10800000, first = $("#tcFirst").value.trim().slice(0, 1000);
+    const memberNames = {}; boxes.forEach((b) => { memberNames[b.value] = b.dataset.n; });
+    const uids = boxes.map((b) => b.value), name = meName(), btn = $("#tcGo"); btn.disabled = true;
+    try {
+      const ref = await addDoc(collection(db, "chats"), {
+        type: uids.length === 1 ? "dm" : "group",
+        title: uids.length === 1 ? "" : ($("#tcTitleIn").value.trim().slice(0, 40) || "Class chat"),
+        members: uids, memberNames, createdByUid: TC.uid, createdByName: name,
+        createdAt: serverTimestamp(), expiresAt: Date.now() + dur, closed: false,
+        lastMsgAt: serverTimestamp(), lastMsgText: first.slice(0, 80), lastMsgBy: first ? TC.uid : "", lastMsgByName: first ? name : ""
+      });
+      if (first) await addDoc(collection(db, "chats", ref.id, "messages"), { text: first, fromUid: TC.uid, fromName: name, createdAt: serverTimestamp() });
+      TC.chats.unshift({ id: ref.id, type: uids.length === 1 ? "dm" : "group", members: uids, memberNames, createdByUid: TC.uid, createdByName: name, expiresAt: Date.now() + dur, title: $("#tcTitleIn").value.trim() || "Class chat", lastMsgAt: null });
+      tcOpenChat(ref.id);
+    } catch (e) { console.warn("create chat:", e.code || e); err.textContent = "Couldn’t start the chat. Check the Firestore rules."; btn.disabled = false; }
+  }
+
+  /* ---- wiring ---- */
+  $("#tcBtn").addEventListener("click", () => TC.open ? tcClose() : tcOpen());
+  $("#tcClose").addEventListener("click", tcClose);
+  $("#tcBack").addEventListener("click", tcClose);
+  $("#tcBackBtn").addEventListener("click", tcBack);
+  $("#tcAdd").addEventListener("click", tcNewView);
+  $("#tcSnd").addEventListener("click", () => { TC.sound = !TC.sound; try { localStorage.setItem(TC_SND, TC.sound ? "1" : "0"); } catch {} tcHead(); if (TC.sound) tcBeep(); });
+  $("#tcEnd").addEventListener("click", async () => {
+    const c = curChat(); if (!c || !confirm("End this chat for everyone and delete its messages?")) return;
+    tcBack(); await tcPurge(c.id); toast("Chat ended");
+  });
+  $("#tcBanner").addEventListener("click", () => { const id = $("#tcBanner").dataset.id; $("#tcBanner").classList.remove("show"); if (id) tcOpenChat(id); });
+  $b().addEventListener("click", (e) => {
+    const r = e.target.closest("[data-tc]"); if (r) return tcOpenChat(r.dataset.tc);
+    const q = e.target.closest("[data-tcq]");
+    if (q) document.querySelectorAll("#tcNewForm .tc-pick input").forEach((i) => { i.checked = q.dataset.tcq === "online" ? i.dataset.on === "1" : false; });
+  });
+  $b().addEventListener("submit", (e) => { if (e.target.id === "tcNewForm"){ e.preventDefault(); tcCreate(); } });
+  $("#tcForm").addEventListener("submit", (e) => { e.preventDefault(); tcSend(); });
+  $("#tcText").addEventListener("input", (e) => { const t = e.target; t.style.height = "auto"; t.style.height = Math.min(110, t.scrollHeight) + "px"; });
+  $("#tcText").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches){ e.preventDefault(); tcSend(); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && TC.open) tcClose(); });
+  window.addEventListener("blockwall-auth", tcStart);
+  setInterval(() => { if (TC.open) tcPaint(); tcBadge(); }, 30000);
+  if (curUser) tcStart();
+}
+
 function openAsDlg(){
   const dlg = $("#asDlg"); if (!dlg || dlg.open) return;
   $("#asName").innerHTML = '<option value="">Choose your name</option>' + ROSTER.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
