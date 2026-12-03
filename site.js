@@ -24,7 +24,7 @@ const T0=performance.now();
 const DEFAULTS={v:1,text:{},theme:{},
   tabs:{order:[],builtin:{},custom:[]},
   home:{tickerOn:false,ticker:'',tickerSpeed:'normal',quick:'',hideWeek:false,hideLive:false,hidePens:false},
-  fx:{splash:true,splashLen:'normal',trans:true,prog:true,par:true,spot:true,swipe:true,haptic:true,ripple:true}};
+  fx:{splash:true,splashLen:'normal',trans:true,prog:true,spot:true,swipe:true,haptic:true,ripple:true}};
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a;}
 const norm=o=>merge(clone(DEFAULTS),o&&typeof o==='object'?clone(o):{});
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
@@ -49,7 +49,7 @@ const ORIG={
 
 /* ---------- state ---------- */
 let saved=(()=>{try{return norm(JSON.parse(localStorage.getItem(CK)||'{}'))}catch(e){return norm({})}})();
-let draft=null,dirty=false,view='tabs',editIdx=null;
+let draft=null,dirty=false,view='menu',editIdx=null;
 const isOpen=()=>{try{return !ov.hidden}catch(e){return false}};
 let fs=null,dbx=null,ref=null;
 const FX=k=>{const f=(isOpen()&&draft?draft:saved).fx;return !RM&&f[k]!==false;};
@@ -112,9 +112,9 @@ function pageHtml(c){
 /* ---------- apply settings to the page ---------- */
 function setLabel(b,label,icon){
   let tn=[...b.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());
-  if(!tn){tn=document.createTextNode(label);b.insertBefore(tn,b.firstChild);}else tn.nodeValue=label;
+  if(!tn){tn=document.createTextNode(label);b.insertBefore(tn,b.firstChild);}else if(tn.nodeValue!==label)tn.nodeValue=label;
   let i=$('.bwi',b);
-  if(icon){if(!i){i=document.createElement('span');i.className='bwi';b.insertBefore(i,b.firstChild);}i.textContent=icon+' ';}else if(i)i.remove();
+  if(icon){if(!i){i=document.createElement('span');i.className='bwi';b.insertBefore(i,b.firstChild);}if(i.textContent!==icon+' ')i.textContent=icon+' ';}else if(i)i.remove();
 }
 function applyTabs(S){
   const cust=S.tabs.custom||[];
@@ -129,12 +129,14 @@ function applyTabs(S){
       if(location.hash.slice(1)===c.id)setTimeout(()=>{if(p.hidden)b.click();},0);}
     if(p.dataset.sig!==sig){p.dataset.sig=sig;p.innerHTML=pageHtml(c);}
   });
-  orderedIds(S).forEach(id=>{
+  const want=orderedIds(S),have=$$('[data-tab]',tabsEl).map(b=>b.dataset.tab);
+  /* re-order the menu only if the order is actually different (re-appending every button made the tab bar blink) */
+  if(have.join()!==want.filter(id=>have.includes(id)).join())want.forEach(id=>{const b=$('[data-tab="'+id+'"]',tabsEl);if(b)tabsEl.appendChild(b);});
+  want.forEach(id=>{
     const b=$('[data-tab="'+id+'"]',tabsEl);if(!b)return;
-    tabsEl.appendChild(b);
     const c=cust.find(c=>c.id===id),o=c||S.tabs.builtin[id]||{};
     setLabel(b,c?(c.label||'Untitled'):(o.label||BI[id]||id),o.icon||'');
-    b.style.display=o.show===false?'none':'';
+    const d=o.show===false?'none':'';if(b.style.display!==d)b.style.display=d;
   });
   if(!$('.tabpanel:not([hidden])')){const hb=$('[data-tab="home"]',tabsEl)||brandEl;if(hb)hb.click();}
 }
@@ -142,9 +144,11 @@ function setText(el,val,fallback){if(!el)return;const v=val||fallback;if(el.text
 function applyText(S){
   const t=S.text||{};
   const main=t.title||ORIG.main,acc=t.accent||ORIG.accent;
-  if(brandEl){const img=$('img',brandEl);[...brandEl.childNodes].forEach(n=>{if(n!==img)n.remove();});
+  const same=(el)=>el.textContent.replace(/\s+/g,' ').trim()===(main+' '+acc).replace(/\s+/g,' ').trim();
+  /* only touch the title / brand when the words really changed: rebuilding them made the header flash */
+  if(brandEl&&!same(brandEl)){const img=$('img',brandEl);[...brandEl.childNodes].forEach(n=>{if(n!==img)n.remove();});
     brandEl.appendChild(document.createTextNode(' '+main+' '));const s=document.createElement('span');s.textContent=acc;brandEl.appendChild(s);}
-  if(h1){[...h1.childNodes].forEach(n=>n.remove());h1.appendChild(document.createTextNode(main+' '));const s=document.createElement('span');s.textContent=acc;h1.appendChild(s);}
+  if(h1&&!same(h1)){[...h1.childNodes].forEach(n=>n.remove());h1.appendChild(document.createTextNode(main+' '));const s=document.createElement('span');s.textContent=acc;h1.appendChild(s);}
   if(t.docTitle)document.title=t.docTitle;
   const ey=$('.hero .eyebrow');
   if(ey){let n=[...ey.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());const v=t.eyebrow||ORIG.eyebrow;if(!n){n=document.createTextNode(v);ey.appendChild(n);}else if(n.nodeValue.trim()!==v)n.nodeValue=v;}
@@ -165,7 +169,7 @@ function applyTheme(S){
   if(HEX.test(th.rust||''))css+='--rust:'+th.rust+';';
   if(HEX.test(th.maroon||''))css+='--maroon:'+th.maroon+';';
   let st=$('#bwTheme');if(!st){st=document.createElement('style');st.id='bwTheme';document.head.appendChild(st);}
-  st.textContent=css?':root{'+css+'}':'';
+  const v=css?':root{'+css+'}':'';if(st.textContent!==v)st.textContent=v;
 }
 function applyHome(S){
   const h=S.home||{},hero=$('.hero[data-panel="home"]')||$('.hero');
@@ -191,7 +195,8 @@ function applyHome(S){
 }
 function applyFx(S){
   const R=document.documentElement.classList,on=k=>!RM&&S.fx[k]!==false;
-  R.toggle('bw-trans',on('trans'));R.toggle('bw-par',on('par')&&true);R.toggle('bw-spot',on('spot')&&FINE);
+  R.toggle('bw-trans',on('trans'));R.remove('bw-par');   /* header art never drifts with the pointer any more */
+  R.toggle('bw-spot',on('spot')&&FINE);
   R.toggle('bw-rip',on('ripple'));R.toggle('bw-prog',on('prog'));
   try{if(S.fx.splash===false)localStorage.setItem('bw_splash_off','1');else localStorage.removeItem('bw_splash_off');}catch(e){}
 }
@@ -246,22 +251,13 @@ html.bw-no-week #weekStrip,html.bw-no-live .hero .live,html.bw-no-pens .hero .le
 @media (prefers-reduced-motion:reduce){.bwt-in{animation:none}#bwTicker{white-space:normal}.bwt-in{display:block}.bwt-in span[aria-hidden]{display:none}}
 /* ---- immersive ---- */
 .nav.bw-stuck{box-shadow:0 10px 18px -14px rgba(40,30,20,.55)}
-html.bw-trans .tabpanel.bw-in-r{animation:bwInR .34s cubic-bezier(.2,.8,.2,1)}
-html.bw-trans .tabpanel.bw-in-l{animation:bwInL .34s cubic-bezier(.2,.8,.2,1)}
-html.bw-trans .tabpanel.bw-in-u{animation:bwInU .34s cubic-bezier(.2,.8,.2,1)}
-@keyframes bwInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes bwInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
-@keyframes bwInU{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.bw-trans .tabpanel.bw-in:not(.hero){animation:bwFade .2s ease-out}
+@keyframes bwFade{from{opacity:0}to{opacity:1}}
 #bwProg{position:fixed;left:0;top:0;right:0;height:3px;z-index:36;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--rust),var(--accent));pointer-events:none;opacity:0;transition:opacity .2s}
 html.bw-prog #bwProg.on{opacity:1}
 html:not(.bw-prog) #bwProg{display:none}
 #bwSpot{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;background:radial-gradient(460px circle at var(--mx,50%) var(--my,30%),rgba(255,246,222,.55),transparent 70%)}
 html.bw-spot #bwSpot{display:block}
-html.bw-par .hero .lens{translate:calc(var(--px,0)*-12px) calc(var(--py,0)*-9px)}
-html.bw-par .hero .construct{translate:calc(var(--px,0)*10px) calc(var(--py,0)*8px)}
-html.bw-par .hero .tsquare{translate:calc(var(--px,0)*18px) calc(var(--py,0)*12px)}
-html.bw-par .hero .halftone{translate:calc(var(--px,0)*-8px) calc(var(--py,0)*-6px)}
-html.bw-par .hero .left-tools{translate:calc(var(--px,0)*-22px) calc(var(--py,0)*-14px + var(--sy,0)*-.1px)}
 .bwRing{position:fixed;z-index:9999;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:bwRing .5s ease-out forwards}
 @keyframes bwRing{to{transform:scale(4.2);opacity:0}}
 html.bw-rip :is(.btn,.tabs button,.admin-btn,.mini,.chips button,.bwc-btn,#bwQuick a,#bwQuick button):active{transform:scale(.96)}
@@ -290,7 +286,25 @@ body.decorating #bwStBtn{display:none!important}
 #bwSt *{box-sizing:border-box}
 .bs-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1.5px solid var(--ink);background:var(--paper);flex-wrap:wrap}
 .bs-top h2{font-family:var(--display);font-size:1.15rem;margin:0 auto 0 0}
-.bs-st{font:500 .72rem var(--mono);color:var(--muted);max-width:46vw}
+.bs-st{font:500 .76rem var(--mono);color:var(--muted);flex:1;min-width:0}
+.bs-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--board-2)}
+.bs-hello{margin:0;font-family:var(--display);font-size:1.3rem;color:var(--ink)}
+.bs-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bs-tile{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--ink);background:var(--paper);border-radius:10px;padding:14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;color:var(--ink);font:inherit}
+.bs-tile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.bs-tile .ic{font-size:1.8rem;line-height:1;flex:none}
+.bs-tile b{display:block;font:600 .82rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.bs-tile .d{display:block;font-size:.84rem;color:var(--muted);line-height:1.4;margin-top:3px}
+.bs-add{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bs-add .bs-b{text-align:left;padding:10px 12px}
+.bs-row.hid{opacity:.55}
+#bwSt .bs-row input.bs-ic{width:54px;flex:none;text-align:center;padding-left:4px;padding-right:4px}
+#bwSt .bs-row input.bs-lb{width:auto;flex:1 1 120px;min-width:110px}
+.bs-row{flex-wrap:nowrap}
+@media(max-width:420px){.bs-row{flex-wrap:wrap}}
+#bwPeek{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:4600;background:var(--ink);color:var(--paper);border:1.5px solid var(--paper);border-radius:999px;padding:12px 20px;font:600 .8rem var(--mono);letter-spacing:.05em;cursor:pointer;box-shadow:0 10px 24px -8px rgba(0,0,0,.55)}
+#bwPeek[hidden]{display:none!important}
+#bwSt.peek{display:none}
 .bs-b{border:1.5px solid var(--ink);background:var(--board);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;font:600 .76rem var(--mono)}
 .bs-b.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-2)}
 .bs-b.dng{color:#a3282b}.bs-b:disabled{opacity:.5}
@@ -312,7 +326,7 @@ body.decorating #bwStBtn{display:none!important}
 .bs-sw{display:flex;align-items:center;gap:6px;font:600 .74rem var(--mono);cursor:pointer;white-space:nowrap}
 .bs-sw input{width:18px;height:18px;accent-color:var(--accent)}
 .bs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:520px){.bs-two{grid-template-columns:1fr}.bs-st{display:none}}
+@media(max-width:520px){.bs-two{grid-template-columns:1fr}.bs-tiles{grid-template-columns:1fr}}
 .bs-sws{display:flex;flex-wrap:wrap;gap:10px}
 .bs-sws button{border:1.5px solid var(--ink);background:var(--paper);border-radius:8px;padding:8px 10px;cursor:pointer;font:600 .72rem var(--mono);display:flex;flex-direction:column;align-items:center;gap:6px}
 .bs-sws i{display:flex}.bs-sws i b{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25);margin-left:-4px}.bs-sws i b:first-child{margin-left:0}
@@ -342,7 +356,7 @@ addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onS
 let tx=0,ty=0,cx=0,cy=0,mx=innerWidth/2,my=innerHeight*.3,tmx=mx,tmy=my,raf=0;
 function loop(){
   raf=0;cx+=(tx-cx)*.09;cy+=(ty-cy)*.09;mx+=(tmx-mx)*.18;my+=(tmy-my)*.18;
-  const r=document.documentElement.style;r.setProperty('--px',cx.toFixed(3));r.setProperty('--py',cy.toFixed(3));r.setProperty('--mx',mx.toFixed(0)+'px');r.setProperty('--my',my.toFixed(0)+'px');
+  const r=document.documentElement.style;r.setProperty('--mx',mx.toFixed(0)+'px');r.setProperty('--my',my.toFixed(0)+'px');
   if(Math.abs(tx-cx)>.002||Math.abs(ty-cy)>.002||Math.abs(tmx-mx)>.6||Math.abs(tmy-my)>.6)raf=requestAnimationFrame(loop);
 }
 addEventListener('pointermove',e=>{
@@ -358,16 +372,14 @@ addEventListener('pointerdown',e=>{
   if(FX('haptic')&&e.pointerType==='touch'&&navigator.vibrate){try{navigator.vibrate(6);}catch(x){}}
 },{passive:true});
 
-/* page transition + keep the active tab visible in the scrolling tab strip */
+/* page transition: one short fade (the tab strip centres itself in index.html, so no second scroll is started here) */
 const visTabs=()=>$$('[data-tab]',tabsEl).filter(b=>b.style.display!=='none').map(b=>b.dataset.tab);
 let lastTab=null;
 addEventListener('blockwall-tab',()=>{
-  const p=$('.tabpanel:not([hidden])');if(!p)return;const id=p.dataset.panel,v=visTabs();
-  const dir=lastTab==null?0:Math.sign(v.indexOf(id)-v.indexOf(lastTab));lastTab=id;
-  const sel=$('[aria-selected="true"]',tabsEl);if(sel&&sel.scrollIntoView){try{sel.scrollIntoView({inline:'center',block:'nearest',behavior:RM?'auto':'smooth'});}catch(e){}}
-  if(performance.now()-T0<1600||!FX('trans'))return;
-  p.classList.remove('bw-in-r','bw-in-l','bw-in-u');void p.offsetWidth;
-  p.classList.add(dir>0?'bw-in-r':dir<0?'bw-in-l':'bw-in-u');setTimeout(()=>p.classList.remove('bw-in-r','bw-in-l','bw-in-u'),420);
+  const p=$('.tabpanel:not([hidden])');if(!p)return;const id=p.dataset.panel,same=lastTab===id;lastTab=id;
+  if(same||performance.now()-T0<1600||!FX('trans')||p.classList.contains('hero'))return;
+  p.classList.remove('bw-in');void p.offsetWidth;p.classList.add('bw-in');
+  clearTimeout(p._bwT);p._bwT=setTimeout(()=>p.classList.remove('bw-in'),300);
 });
 
 /* swipe left/right to change tab (phones). Ignores anything that scrolls sideways, inputs, games, dialogs, gallery/partners/calendar. */
@@ -413,10 +425,23 @@ function splash(S){
 const btn=document.createElement('button');btn.id='bwStBtn';btn.type='button';btn.className='admin-btn';btn.textContent='⚙ Studio';btn.setAttribute('aria-label','Open Site Studio');
 {const pb=$('#proBtn');if(pb&&pb.parentNode)pb.parentNode.insertBefore(btn,pb);else{btn.className='float';document.body.appendChild(btn);}}
 const ov=document.createElement('div');ov.id='bwSt';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Site Studio');
-ov.innerHTML='<div class="bs-top"><h2>Site Studio</h2><span class="bs-st" id="bsSt"></span><button class="bs-b pri" data-a="publish" id="bsPub">Save &amp; publish</button><button class="bs-b" data-a="close">Close</button></div><div class="bs-nav" id="bsNav"></div><div class="bs-body"><div class="bs-wrap" id="bsPane"></div></div>';
+ov.innerHTML='<div class="bs-top"><button class="bs-b" data-a="back" id="bsBack" hidden>‹ Back</button><h2 id="bsTitle">Site Studio</h2><button class="bs-b" data-a="close" aria-label="Close Site Studio">✕ Close</button></div>'+
+  '<div class="bs-bar"><span class="bs-st" id="bsSt"></span><button class="bs-b" data-a="peek">👁 Preview</button><button class="bs-b pri" data-a="publish" id="bsPub">Save for everyone</button></div>'+
+  '<div class="bs-body"><div class="bs-wrap" id="bsPane"></div></div>';
 document.body.appendChild(ov);
-const pane=$('#bsPane'),navb=$('#bsNav'),stEl=$('#bsSt');
-const PANES=[['tabs','Tabs'],['words','Words'],['look','Look'],['home','Home'],['motion','Motion'],['backup','Backup']];
+const pane=$('#bsPane'),stEl=$('#bsSt');
+/* Preview: hides this window so you can look at the real site, with one button to come back */
+const pk=document.createElement('button');pk.id='bwPeek';pk.type='button';pk.hidden=true;pk.textContent='‹ Back to editing';document.body.appendChild(pk);
+function peek(on){ov.classList.toggle('peek',!!on);pk.hidden=!on;document.documentElement.style.overflow=on?'':'hidden';}
+pk.addEventListener('click',()=>peek(false));
+const SECTIONS=[
+  ['tabs','🗂','Menu & pages','Rename, reorder or hide the menu tabs, or make a brand-new page.'],
+  ['words','✏️','Text & logo','Site name, wording on the home screen, its buttons, and the logo.'],
+  ['look','🎨','Colors','Pick a ready-made palette or choose your own colors.'],
+  ['home','🏠','Home extras','A scrolling notice, quick-link buttons, and what to hide on the home screen.'],
+  ['motion','✨','Animations','Turn the intro splash and the motion effects on or off.'],
+  ['backup','💾','Backup & reset','Keep a copy of every setting, restore it, or start over.']
+];
 const status=m=>{stEl.textContent=m;};
 const uid=()=>'c-'+Math.random().toString(36).slice(2,7);
 
@@ -428,38 +453,40 @@ function sel(path,label,opts,def){const v=getP(draft,path)||def||'';return '<lab
 const tabOpts=()=>orderedIds(draft).map(id=>[id,labelOf(id,draft)]);
 
 const BT={
-  heading:{n:'Heading',f:(p,b)=>inp(p+'.text','Heading text')},
-  text:{n:'Text',f:(p)=>inp(p+'.text','Text  (blank line = new paragraph · **bold** · [link text](https://…))',{area:1})},
-  image:{n:'Image',f:(p)=>inp(p+'.url','Image link (or upload below)')+inp(p+'.cap','Caption (optional)')+'<div><button type="button" class="bs-b" data-a="upload" data-p="'+p+'.url">⬆ Upload a photo</button></div>'},
-  links:{n:'Link buttons',f:(p)=>inp(p+'.lines','One per line:  Button name | link   (link can be a tab, like #calendar)',{area:1,ph:'Plate 1 folder | https://drive.google.com/…\nGo to calendar | #calendar'})},
-  table:{n:'Table / schedule',f:(p)=>inp(p+'.lines','One row per line, cells separated by |',{area:1,ph:'Day | Subject | Room\nMon | Design Studio | 301'})+chk(p+'.head','First row is a header',true)},
-  checklist:{n:'Checklist',f:(p)=>inp(p+'.lines','One item per line (people tick them on their own phone)',{area:1})},
-  faq:{n:'Questions & answers',f:(p)=>inp(p+'.lines','One per line:  Question :: Answer',{area:1,ph:'Where do we submit? :: Room 301, before 5 PM'})},
-  embed:{n:'Embed (video, Drive, Slides, Maps)',f:(p)=>inp(p+'.url','Link (YouTube, Google Drive / Docs / Slides / Forms, or any https page that allows embedding)')+inp(p+'.h','Height in px (optional, default 480)')},
-  callout:{n:'Highlight box',f:(p)=>sel(p+'.tone','Style',[['info','Info (blue)'],['warn','Heads-up (amber)'],['success','Good news (green)'],['urgent','Urgent (red)']],'info')+inp(p+'.text','Message',{area:1})},
-  divider:{n:'Divider line',f:()=>''}
+  heading:{i:'🔤',n:'Heading',f:(p)=>inp(p+'.text','Heading text')},
+  text:{i:'📝',n:'Text',f:(p)=>inp(p+'.text','Text  (blank line = new paragraph · **bold** · [link text](https://…))',{area:1})},
+  image:{i:'🖼',n:'Photo',f:(p)=>inp(p+'.url','Photo link (or upload below)')+inp(p+'.cap','Caption (optional)')+'<div><button type="button" class="bs-b" data-a="upload" data-p="'+p+'.url">⬆ Upload a photo</button></div>'},
+  links:{i:'🔗',n:'Link buttons',f:(p)=>inp(p+'.lines','One per line:  Button name | link   (link can be a tab, like #calendar)',{area:1,ph:'Plate 1 folder | https://drive.google.com/…\nGo to calendar | #calendar'})},
+  table:{i:'📊',n:'Table / schedule',f:(p)=>inp(p+'.lines','One row per line, cells separated by |',{area:1,ph:'Day | Subject | Room\nMon | Design Studio | 301'})+chk(p+'.head','First row is a header',true)},
+  checklist:{i:'✅',n:'Checklist',f:(p)=>inp(p+'.lines','One item per line (people tick them on their own phone)',{area:1})},
+  faq:{i:'❓',n:'Questions & answers',f:(p)=>inp(p+'.lines','One per line:  Question :: Answer',{area:1,ph:'Where do we submit? :: Room 301, before 5 PM'})},
+  embed:{i:'▶️',n:'Video / embed',f:(p)=>inp(p+'.url','Link (YouTube, Google Drive / Docs / Slides / Forms, or any https page that allows embedding)')+inp(p+'.h','Height in px (optional, default 480)')},
+  callout:{i:'💡',n:'Highlight box',f:(p)=>sel(p+'.tone','Style',[['info','Info (blue)'],['warn','Heads-up (amber)'],['success','Good news (green)'],['urgent','Urgent (red)']],'info')+inp(p+'.text','Message',{area:1})},
+  divider:{i:'➖',n:'Divider line',f:()=>''}
 };
 
 function paneTabs(){
   if(editIdx!=null){
     const c=draft.tabs.custom[editIdx];if(!c){editIdx=null;return paneTabs();}
     const p='tabs.custom.'+editIdx;
-    return '<div><button class="bs-b" data-a="back">‹ Back to tabs</button></div><div class="bs-card"><h3>Page details</h3><div class="bs-two">'+inp(p+'.label','Tab name')+inp(p+'.icon','Emoji (optional)',{ph:'📌'})+'</div></div>'+
-    (c.blocks||[]).map((b,i)=>{const d=BT[b.t]||{n:b.t,f:()=>''};
-      return '<div class="bs-blk"><div class="bs-bh"><b>'+esc(d.n)+'</b><button class="bs-b" data-a="bup" data-i="'+i+'">▲</button><button class="bs-b" data-a="bdn" data-i="'+i+'">▼</button><button class="bs-b dng" data-a="bdel" data-i="'+i+'">🗑</button></div>'+d.f(p+'.blocks.'+i,b)+'</div>';}).join('')+
-    '<div class="bs-card"><h3>Add a block</h3><div class="bs-row" style="border:0;padding:0;box-shadow:none"><select id="bsAddT" style="flex:1">'+Object.keys(BT).map(k=>'<option value="'+k+'">'+esc(BT[k].n)+'</option>').join('')+'</select><button class="bs-b pri" data-a="addblock">+ Add</button></div></div>'+
-    '<p class="bs-note">Everything you change here appears live on the site behind this window. Press <b>Save &amp; publish</b> when you are happy so everyone gets it.</p>';
+    const blocks=(c.blocks||[]).map((b,i)=>{const d=BT[b.t]||{i:'▫️',n:b.t,f:()=>''};
+      return '<div class="bs-blk"><div class="bs-bh"><b>'+d.i+' '+esc(d.n)+'</b><button class="bs-b" data-a="bup" data-i="'+i+'" aria-label="Move up">▲</button><button class="bs-b" data-a="bdn" data-i="'+i+'" aria-label="Move down">▼</button><button class="bs-b dng" data-a="bdel" data-i="'+i+'" aria-label="Remove this piece">🗑</button></div>'+d.f(p+'.blocks.'+i,b)+'</div>';}).join('');
+    return '<p class="bs-note">This page is its own tab in the menu. Build it from pieces, from top to bottom.</p>'+
+    '<div class="bs-card"><h3>1 · Name</h3><div class="bs-two">'+inp(p+'.label','Tab name')+inp(p+'.icon','Emoji (optional)',{ph:'📌'})+'</div></div>'+
+    '<div class="bs-card"><h3>2 · What is on the page</h3>'+(blocks||'<p class="bs-note">Nothing yet. Add your first piece below.</p>')+'</div>'+
+    '<div class="bs-card"><h3>3 · Add a piece</h3><div class="bs-add">'+Object.keys(BT).map(k=>'<button type="button" class="bs-b" data-a="addblock" data-t="'+k+'">'+BT[k].i+' '+esc(BT[k].n)+'</button>').join('')+'</div></div>';
   }
   const ids=orderedIds(draft);
-  return '<p class="bs-note">Reorder with ▲▼, rename, add an emoji, or hide any tab. Hidden tabs stay on the site, they just leave the menu. Create brand-new pages with the button at the bottom.</p>'+
-  ids.map((id,n)=>{const ci=draft.tabs.custom.findIndex(c=>c.id===id),cu=ci>=0;
+  const rows=ids.map((id,n)=>{const ci=draft.tabs.custom.findIndex(c=>c.id===id),cu=ci>=0;
     const p=cu?'tabs.custom.'+ci:'tabs.builtin.'+id;const o=cu?draft.tabs.custom[ci]:(draft.tabs.builtin[id]||{});
-    return '<div class="bs-row"><button class="bs-b" data-a="up" data-id="'+id+'"'+(n===0?' disabled':'')+'>▲</button><button class="bs-b" data-a="dn" data-id="'+id+'"'+(n===ids.length-1?' disabled':'')+'>▼</button>'+
+    return '<div class="bs-row'+(o.show===false?' hid':'')+'"><button class="bs-b" data-a="up" data-id="'+id+'"'+(n===0?' disabled':'')+' aria-label="Move up">▲</button><button class="bs-b" data-a="dn" data-id="'+id+'"'+(n===ids.length-1?' disabled':'')+' aria-label="Move down">▼</button>'+
       '<input type="text" class="bs-ic" maxlength="4" data-k="'+p+'.icon" value="'+esc(o.icon||'')+'" placeholder="🙂" aria-label="Emoji">'+
       '<input type="text" class="bs-lb" data-k="'+p+'.label" value="'+esc(o.label||'')+'" placeholder="'+esc(cu?'Tab name':BI[id])+'" aria-label="Tab name">'+
       '<label class="bs-sw"><input type="checkbox" data-k="'+p+'.show"'+(o.show===false?'':' checked')+'> Show</label>'+
-      (cu?'<button class="bs-b" data-a="edit" data-id="'+id+'">Edit page</button><button class="bs-b dng" data-a="deltab" data-id="'+id+'">🗑</button>':'<span class="bs-note" style="font-size:.72rem">built-in</span>')+'</div>';}).join('')+
-  '<div><button class="bs-b pri" data-a="addtab">+ New page</button></div>';
+      (cu?'<button class="bs-b" data-a="edit" data-id="'+id+'">Edit page</button><button class="bs-b dng" data-a="deltab" data-id="'+id+'" aria-label="Delete this page">🗑</button>':'')+'</div>';}).join('');
+  return '<p class="bs-note">These are the tabs in your menu bar, first to last. Use ▲▼ to move a tab, type to rename it, and untick <b>Show</b> to hide it.</p>'+
+  '<div class="bs-card"><h3>Menu tabs</h3>'+rows+'</div>'+
+  '<div class="bs-card"><h3>Make a new page</h3><p class="bs-note">A page is a new tab that you fill with text, photos, links, tables and more. No coding needed.</p><div><button class="bs-b pri" data-a="addtab">+ New page</button></div></div>';
 }
 function paneWords(){
   const T=tabOpts();
@@ -481,39 +508,49 @@ function paneLook(){
 function paneHome(){
   return '<div class="bs-card"><h3>Scrolling notice</h3><p class="bs-note">A moving banner on the home screen for something everyone should see.</p>'+chk('home.tickerOn','Show the scrolling notice',false)+inp('home.ticker','Notice text (new line = another message)',{area:1})+sel('home.tickerSpeed','Speed',[['slow','Slow'],['normal','Normal'],['fast','Fast']],'normal')+'</div>'+
   '<div class="bs-card"><h3>Quick links</h3><p class="bs-note">Pill buttons under the home buttons.</p>'+inp('home.quick','One per line:  Name | link   (link can be a tab, like #poll)',{area:1,ph:'Class GC | https://m.me/…\nPoll | #poll'})+'</div>'+
-  '<div class="bs-card"><h3>Hide parts of the home screen</h3>'+chk('home.hideWeek','Hide the "this week" box',false)+chk('home.hideLive','Hide the "Real-time updates" badge',false)+chk('home.hidePens','Hide the floating pencil &amp; ruler picture',false)+'</div>';
+  '<div class="bs-card"><h3>Hide parts of the home screen</h3>'+chk('home.hideWeek','Hide the "this week" box',false)+chk('home.hideLive','Hide the "Real-time updates" badge',false)+chk('home.hidePens','Hide the pencil &amp; ruler picture',false)+'</div>';
 }
 function paneMotion(){
-  return '<p class="bs-note">Immersive effects. They only add polish on top of the existing screens. People whose phone is set to "reduce motion" automatically get a calm version.</p>'+
-  '<div class="bs-card"><h3>Effects</h3>'+chk('fx.splash','Intro splash with the class logo (once per visit)',true)+sel('fx.splashLen','Splash length',[['short','Short'],['normal','Normal'],['long','Long']],'normal')+chk('fx.trans','Smooth slide between tabs',true)+chk('fx.prog','Scroll progress line at the top',true)+chk('fx.par','Parallax: header art drifts with your finger / mouse',true)+chk('fx.spot','Soft light that follows the mouse (computers)',true)+chk('fx.ripple','Tap rings and press feedback',true)+chk('fx.haptic','Tiny vibration on taps (Android)',true)+chk('fx.swipe','Swipe left / right to change tab (phones)',true)+'</div>';
+  return '<p class="bs-note">Gentle effects that sit on top of the site. Nothing here makes anything drift or float. People whose phone is set to “reduce motion” automatically get a calm version.</p>'+
+  '<div class="bs-card"><h3>Effects</h3>'+chk('fx.splash','Intro splash with the class logo (once per visit)',true)+sel('fx.splashLen','Splash length',[['short','Short'],['normal','Normal'],['long','Long']],'normal')+chk('fx.trans','Soft fade when you change tab',true)+chk('fx.prog','Scroll progress line at the top',true)+chk('fx.spot','Soft light that follows the mouse (computers)',true)+chk('fx.ripple','Tap rings and press feedback',true)+chk('fx.haptic','Tiny vibration on taps (Android)',true)+chk('fx.swipe','Swipe left / right to change tab (phones)',true)+'</div>';
 }
 function paneBackup(){
   return '<p class="bs-note">Copy this text somewhere safe to keep a backup of every setting. To restore, paste it into the second box.</p>'+
   '<div class="bs-card"><h3>Export</h3><textarea readonly id="bsExp" style="min-height:130px">'+esc(JSON.stringify(draft))+'</textarea><div><button class="bs-b" data-a="copy">Copy</button></div></div>'+
   '<div class="bs-card"><h3>Import</h3><textarea id="bsImp" placeholder="Paste a backup here"></textarea><div><button class="bs-b" data-a="import">Load it</button></div></div>'+
-  '<div class="bs-card"><h3>Start over</h3><p class="bs-note">Puts every Studio setting back to the original site (your announcements and data are not touched). It is only applied for everyone after you press Save &amp; publish.</p><div><button class="bs-b dng" data-a="reset">Reset everything</button></div></div>';
+  '<div class="bs-card"><h3>Start over</h3><p class="bs-note">Puts every Studio setting back to the original site (your announcements and data are not touched). Everyone only gets the reset after you press Save for everyone.</p><div><button class="bs-b dng" data-a="reset">Reset everything</button></div></div>';
 }
 function render(){
-  navb.innerHTML=PANES.map(([k,n])=>'<button data-a="pane" data-k="'+k+'" class="'+(k===view?'on':'')+'">'+n+'</button>').join('');
+  if(!SECTIONS.some(x=>x[0]===view))view='menu';
+  const sec=SECTIONS.find(x=>x[0]===view),c=editIdx!=null&&draft.tabs.custom[editIdx];
+  $('#bsBack').hidden=view==='menu';
+  $('#bsTitle').textContent=view==='menu'?'Site Studio':(c?'Editing: '+(c.label||'Untitled'):sec[2]);
+  if(view==='menu'){
+    pane.innerHTML='<p class="bs-hello">What would you like to change?</p>'+
+      '<p class="bs-note">Pick a topic. Your changes show on this device right away: tap <b>Preview</b> to look at the site. Nobody else sees them until you press <b>Save for everyone</b>.</p>'+
+      '<div class="bs-tiles">'+SECTIONS.map(x=>'<button type="button" class="bs-tile" data-a="pane" data-k="'+x[0]+'"><span class="ic">'+x[1]+'</span><span><b>'+esc(x[2])+'</b><span class="d">'+esc(x[3])+'</span></span></button>').join('')+'</div>';
+    return;
+  }
   pane.innerHTML=({tabs:paneTabs,words:paneWords,look:paneLook,home:paneHome,motion:paneMotion,backup:paneBackup}[view]||paneTabs)();
 }
+const top0=()=>{try{pane.parentElement.scrollTop=0;}catch(e){}};
 let aT=0;
-function touch(){dirty=true;$('#bsPub').disabled=false;status('Unpublished changes (shown live on this device)');clearTimeout(aT);aT=setTimeout(()=>{try{applyAll(draft);}catch(e){console.warn(e);}},160);}
-function openSt(){if(!document.body.classList.contains('admin'))return;draft=clone(saved);dirty=false;view='tabs';editIdx=null;render();ov.hidden=false;document.documentElement.style.overflow='hidden';status(ref?'Connected':'Connecting…');$('#bsPub').disabled=true;}
+function touch(){dirty=true;$('#bsPub').disabled=false;status('Unsaved changes. Preview them, then press Save for everyone.');clearTimeout(aT);aT=setTimeout(()=>{try{applyAll(draft);}catch(e){console.warn(e);}},160);}
+function openSt(){if(!document.body.classList.contains('admin'))return;draft=clone(saved);dirty=false;view='menu';editIdx=null;render();top0();ov.hidden=false;peek(false);status(ref?'No changes yet':'Connecting…');$('#bsPub').disabled=true;}
 function closeSt(force){
-  if(ov.hidden)return;if(dirty&&!force&&!confirm('Close without publishing? Your changes will be discarded.'))return;
-  if(dirty){applyAll(saved);}ov.hidden=true;document.documentElement.style.overflow='';dirty=false;draft=null;
+  if(ov.hidden)return;if(dirty&&!force&&!confirm('Close without saving? Your changes will be lost.'))return;
+  if(dirty){applyAll(saved);}ov.hidden=true;ov.classList.remove('peek');pk.hidden=true;document.documentElement.style.overflow='';dirty=false;draft=null;
 }
 async function publish(){
-  if(!ref){status('Still connecting to the database. Try again in a moment.');return;}
-  status('Publishing…');$('#bsPub').disabled=true;
+  if(!ref){status('Still connecting. Try again in a moment.');return;}
+  status('Saving…');$('#bsPub').disabled=true;
   try{
     await fs.setDoc(ref,{data:JSON.stringify(draft),updatedAt:fs.serverTimestamp()});
-    saved=clone(draft);cacheSave(saved);dirty=false;status('Published ✓ everyone sees it now');
+    saved=clone(draft);cacheSave(saved);dirty=false;status('Saved ✓ everyone can see it now');
   }catch(e){
     console.error(e);$('#bsPub').disabled=false;
-    status(e&&e.code==='permission-denied'?'Blocked by Firestore rules (see note below)':'Could not publish: '+(e.code||e.message));
-    if(e&&e.code==='permission-denied'&&!$('.bs-warn',pane))pane.insertAdjacentHTML('afterbegin','<div class="bs-warn"><b>Firestore blocked the save.</b> In Firebase Console › Firestore › Rules, allow admins to write the document <code>site_settings/studio</code> exactly like <code>site_settings/home_banner</code>, and allow everyone to read it. Then press Save &amp; publish again.</div>');
+    status(e&&e.code==='permission-denied'?'Blocked by Firestore rules (see note below)':'Could not save: '+(e.code||e.message));
+    if(e&&e.code==='permission-denied'&&!$('.bs-warn',pane))pane.insertAdjacentHTML('afterbegin','<div class="bs-warn"><b>Firestore blocked the save.</b> In Firebase Console › Firestore › Rules, allow admins to write the document <code>site_settings/studio</code> exactly like <code>site_settings/home_banner</code>, and allow everyone to read it. Then press Save for everyone again.</div>');
   }
 }
 async function uploadImg(file){
@@ -537,23 +574,24 @@ ov.addEventListener('click',e=>{
   switch(act){
     case 'close':closeSt();return;
     case 'publish':publish();return;
-    case 'pane':view=a.dataset.k;editIdx=null;render();return;
-    case 'back':editIdx=null;render();return;
+    case 'pane':view=a.dataset.k;editIdx=null;render();top0();return;
+    case 'back':if(editIdx!=null)editIdx=null;else view='menu';render();top0();return;
+    case 'peek':peek(true);return;
     case 'up':case 'dn':{const o=orderedIds(draft),n=o.indexOf(id),m=act==='up'?n-1:n+1;if(m<0||m>=o.length)return;[o[n],o[m]]=[o[m],o[n]];draft.tabs.order=o;touch();render();return;}
     case 'edit':editIdx=cu.findIndex(c=>c.id===id);render();pane.parentElement.scrollTop=0;return;
     case 'addtab':{const c={id:uid(),label:'New page',icon:'📄',show:true,blocks:[{t:'text',text:''}]};cu.push(c);draft.tabs.order=orderedIds(draft);editIdx=cu.length-1;touch();render();pane.parentElement.scrollTop=0;return;}
     case 'deltab':{const c=cu.find(c=>c.id===id);if(!c||!confirm('Delete the page "'+(c.label||'Untitled')+'" and everything on it?'))return;draft.tabs.custom=cu.filter(x=>x.id!==id);draft.tabs.order=(draft.tabs.order||[]).filter(x=>x!==id);touch();render();return;}
-    case 'addblock':{const t=$('#bsAddT').value,b={t};cu[editIdx].blocks=cu[editIdx].blocks||[];cu[editIdx].blocks.push(b);touch();render();return;}
+    case 'addblock':{const t=a.dataset.t,b={t};cu[editIdx].blocks=cu[editIdx].blocks||[];cu[editIdx].blocks.push(b);touch();render();return;}
     case 'bup':case 'bdn':{const bl=cu[editIdx].blocks,m=act==='bup'?i-1:i+1;if(m<0||m>=bl.length)return;[bl[i],bl[m]]=[bl[m],bl[i]];touch();render();return;}
     case 'bdel':{if(!confirm('Remove this block?'))return;cu[editIdx].blocks.splice(i,1);touch();render();return;}
     case 'preset':{draft.theme=clone(PRESETS[i][1]);touch();render();return;}
     case 'upload':{const p=a.dataset.p;pickFile(async f=>{const o=a.textContent;a.textContent='Uploading…';a.disabled=true;try{const u=await uploadImg(f);setP(draft,p,u);touch();render();}catch(x){a.textContent=o;a.disabled=false;status('Upload failed: '+x.message);}});return;}
     case 'copy':{const t=$('#bsExp');t.select();try{navigator.clipboard.writeText(t.value);}catch(x){document.execCommand('copy');}status('Copied');return;}
-    case 'import':{try{draft=norm(JSON.parse($('#bsImp').value));touch();render();status('Loaded. Press Save & publish to keep it.');}catch(x){status('That is not a valid backup.');}return;}
+    case 'import':{try{draft=norm(JSON.parse($('#bsImp').value));touch();render();status('Loaded. Press Save for everyone to keep it.');}catch(x){status('That is not a valid backup.');}return;}
     case 'reset':{if(confirm('Reset every Studio setting to the original site?')){draft=norm({});touch();render();}return;}
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeSt();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(ov.classList.contains('peek'))peek(false);else closeSt();}});
 btn.addEventListener('click',openSt);
 new MutationObserver(()=>{if(!document.body.classList.contains('admin')&&!ov.hidden)closeSt(true);}).observe(document.body,{attributes:true,attributeFilter:['class']});
 
