@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Malikhaing IDeya</title>
   <meta name="theme-color" content="#ece3d0">
+  <!-- intro splash: hides the page for a moment so there is no flash; site.js removes it (CSS failsafe after 3s) -->
+  <script>try{if(!sessionStorage.getItem("bw_splash")&&localStorage.getItem("bw_splash_off")!=="1")document.documentElement.classList.add("bw-pre")}catch(e){}</script>
+  <style>html.bw-pre body{visibility:hidden;animation:bwRev 0s linear 3s forwards}@keyframes bwRev{to{visibility:visible}}#bwSplash{visibility:visible}</style>
 
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
@@ -4286,7 +4289,7 @@ if (configured) {
 
 const TABS = ["home","announcement","calendar","gallery","officers","resources","partners","poll","feedback"];
 function showTab(name){
-  if (!TABS.includes(name)) name = "home";
+  if (!TABS.includes(name) && !document.querySelector('.tabpanel[data-panel="' + String(name).replace(/[^\w-]/g,"") + '"]')) name = "home";
   const panel = name;
   document.querySelectorAll(".tabs [role=tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll(".tabpanel").forEach(p => p.hidden = p.dataset.panel !== panel);
@@ -4631,5 +4634,6 @@ for (let i = 0; i < 14; i++){
 </script>
 <script src="picker.js"></script>
 <script src="games.js"></script>
+<script src="site.js"></script>
 </body>
 </html>

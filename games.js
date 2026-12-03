@@ -12,8 +12,10 @@ const PAL=['#a3452b','#6b2b3a','#4f677d','#3f7a5c','#c78100','#b99b6b'];
 const st=document.createElement('style');
 st.textContent=`
 #gmBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--maroon);border:1.5px solid var(--maroon);border-radius:6px;padding:8px 14px;font:600 .78rem var(--mono);letter-spacing:.06em;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-#gmBtn{width:64px;height:64px;padding:0;gap:0;justify-content:center;border-radius:12px;overflow:hidden;font-size:1.9rem;line-height:1}
-#gmBtn img{display:none;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:0;flex:none}
+#gmBtn{width:76px;height:auto;padding:0;gap:0;flex-direction:column;justify-content:flex-start;align-items:stretch;border-radius:12px;overflow:hidden;font-size:1.9rem;line-height:1}
+#gmBtn>span{display:flex;align-items:center;justify-content:center;height:76px}
+#gmBtn .gm-lbl{display:block;font:700 .6rem var(--mono);font-style:normal;letter-spacing:.04em;text-transform:uppercase;text-align:center;line-height:1.15;padding:5px 4px 6px;background:var(--maroon);color:var(--paper)}
+#gmBtn img{display:none;width:100%;height:76px;aspect-ratio:1/1;object-fit:cover;border-radius:0;flex:none}
 body.decorating #gmBtn{display:none!important}
 #gmOv{position:fixed;inset:0;z-index:4000;background:var(--board);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #gmOv[hidden]{display:none!important}
@@ -224,7 +226,9 @@ document.head.appendChild(st);
 /* ---------- launcher + overlay ---------- */
 const btn=document.createElement('button');btn.id='gmBtn';btn.type='button';btn.setAttribute('aria-label','Open games');
 /* ICON: assets/game-icon-512.png (512 x 512). It replaces the emoji once it loads. */
-btn.innerHTML='<img src="assets/game-icon-512.png" width="512" height="512" alt="" decoding="async" onload="this.style.display=\'block\';this.nextElementSibling.style.display=\'none\'"><span>🧩</span>';
+btn.innerHTML='<img src="assets/game-icon-512.png" width="512" height="512" alt="" decoding="async" onload="this.style.display=\'block\';this.nextElementSibling.style.display=\'none\'"><span>🧩</span><em class="gm-lbl"></em>';
+const GLBL=()=>((window.BW_SITE&&window.BW_SITE.gamesLabel)||'Entertainment Zone');
+const setLbl=()=>{const l=btn.querySelector('.gm-lbl');if(l)l.textContent=GLBL();};setLbl();addEventListener('bw-studio',setLbl);
 document.body.appendChild(btn);
 const ov=document.createElement('div');ov.id='gmOv';ov.hidden=true;
 ov.innerHTML='<div class="gm-top"><button class="gm-back" hidden>‹ Games</button><b class="gm-title">Studio Games</b><small class="gm-ver"></small><button class="gm-snd" aria-label="Sound on/off">🔊</button><button class="gm-x" aria-label="Close">✕</button></div><div class="gm-body"></div>';
@@ -414,7 +418,7 @@ addEventListener('resize',place);setTimeout(place,600);setTimeout(place,2500);
 function stop(){if(cur&&cur.stop)cur.stop();cur=null;}
 const icn=(f,e)=>`<span class="ic"><img src="assets/game-${f}.png" alt="" onload="this.style.display='block';this.nextElementSibling.style.display='none'"><span>${e}</span></span>`;
 function menu(){
-  stop();curView='menu';back.hidden=true;title.textContent='Studio Games';
+  stop();curView='menu';back.hidden=true;title.textContent=GLBL();
   const s=ls('cwStreak',{n:0}),ok=canPlay(),lk='<span class="chip lock">🔒 Sign in to play</span>';
   body.innerHTML=`<div class="gm-wrap"><div class="gm-hero"><h2>Studio <em>Break</em></h2><p>${ok?'Pick a game · climb the class leaderboard':'Sign in to play · everyone can watch the leaderboard'}</p></div>
   <div class="bento">

@@ -17,5 +17,38 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "description": "Class announcements, calendar, resources and more.",
+  "shortcuts": [
+    {
+      "name": "Announcements",
+      "url": "./index.html#announcement",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Calendar",
+      "url": "./index.html#calendar",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Resources",
+      "url": "./index.html#resources",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
