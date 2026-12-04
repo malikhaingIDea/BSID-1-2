@@ -1591,6 +1591,21 @@ html[data-theme="dark"]{--fbbg:#18191a}
   .nav{flex-wrap:nowrap; gap:14px}
   .tabs{order:0; flex:1 1 auto; width:auto; margin:0; justify-content:safe center}
 }
+
+/* ===== v1.6.14: chat extras, urgent alert, backup ===== */
+.tc-m{position:relative}
+.tc-x{position:absolute; top:2px; right:4px; border:0; background:transparent; color:inherit; opacity:.45; font-size:.7rem; cursor:pointer; padding:2px 4px; line-height:1}
+.tc-x:hover{opacity:1}
+.tc-m .tc-img{display:block; max-width:100%; max-height:260px; border-radius:10px; margin:2px 0}
+.tc-attach{display:grid; place-items:center; cursor:pointer}
+#urgOv{position:fixed; inset:0; z-index:3400; background:rgba(20,12,6,.6); display:grid; place-items:center; padding:16px}
+#urgOv[hidden]{display:none}
+.urg-card{width:min(460px,100%); max-height:85vh; overflow:auto; background:var(--paper); color:var(--ink); border:1.5px solid var(--ink); border-top:7px solid #d23b3b; border-radius:12px; padding:20px; box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.urg-tag{display:inline-block; background:#d23b3b; color:#fff; font:700 .7rem var(--mono); letter-spacing:.12em; text-transform:uppercase; padding:3px 9px; border-radius:3px}
+.urg-card h2{margin:10px 0 6px; font-family:var(--display)}
+.urg-card p{margin:0 0 10px; white-space:pre-wrap; overflow-wrap:anywhere}
+.urg-act{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+body:not(.admin) #bkBtn{display:none}
 </style>
 <script src="config.js"></script>
 </head>
@@ -1699,6 +1714,7 @@ html[data-theme="dark"]{--fbbg:#18191a}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/><path d="M9 13.5h6"/></svg>
         <span>Archive</span><b id="archN">0</b>
       </button>
+      <button type="button" class="arch-btn" id="bkBtn" title="Download a backup of the site data">⬇ <span>Backup</span></button>
     </div>
   </div>
   <main id="board" aria-live="polite"></main>
@@ -1984,11 +2000,13 @@ html[data-theme="dark"]{--fbbg:#18191a}
     <div class="tc-title"><b id="tcTitle">Chats</b><small id="tcSub"></small></div>
     <button type="button" id="tcAdd" class="tc-ic" aria-label="New chat" title="New chat" hidden>＋</button>
     <button type="button" id="tcEnd" class="tc-ic" aria-label="End chat" title="End this chat" hidden>🗑</button>
-    <button type="button" id="tcSnd" class="tc-ic" aria-label="Message sound" title="Message sound">🔔</button>
+    <button type="button" id="tcMute" class="tc-ic" aria-label="Mute this chat" title="Mute this chat" hidden>🔔</button>
+    <button type="button" id="tcSnd" class="tc-ic" aria-label="Message sound" title="Message sound on/off">🔊</button>
     <button type="button" id="tcClose" class="tc-ic" aria-label="Close">✕</button>
   </div>
   <div class="tc-body" id="tcBody"></div>
   <form class="tc-form" id="tcForm" hidden>
+    <label class="tc-ic tc-attach" title="Send a photo" aria-label="Send a photo">🖼<input type="file" id="tcFile" accept="image/*" hidden></label>
     <textarea id="tcText" rows="1" maxlength="1000" placeholder="Message…" aria-label="Message"></textarea>
     <button class="btn primary" type="submit" id="tcSend">Send</button>
   </form>
@@ -2155,6 +2173,8 @@ html[data-theme="dark"]{--fbbg:#18191a}
         <input class="field" id="pTime" type="time">
       </div>
     </div>
+    <label for="pPublish">Publish later <span class="opt">(optional, hidden from classmates until then)</span></label>
+    <input class="field" id="pPublish" type="datetime-local">
     <label for="pList">Checklist <span class="opt">(optional, one item per line)</span></label>
     <textarea class="field" id="pList" placeholder="Bring ID&#10;Submit plate 3&#10;Pay the fee"></textarea>
     <label class="check"><input type="checkbox" id="pPin"> Pin to the top</label>
@@ -2200,7 +2220,12 @@ const catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 const fallbackCat = catById.general || CATEGORIES[CATEGORIES.length - 1];
 
 const $ = (s) => document.querySelector(s);
-let posts = [];
+let posts = [], annAll = [], READS = {}, urgentShown = false;
+function applyPosts(){   /* scheduled posts stay hidden from classmates until their time */
+  const now = Date.now();
+  posts = annAll.filter((p) => isAdmin || !p.publishAt || Number(p.publishAt) <= now)
+    .map((p) => p.publishAt && Number(p.publishAt) <= now ? { ...p, createdAt: new Date(Number(p.publishAt)) } : p);
+}
 let annLimit = 80, annUnsub = null;   // newest 80 announcements load first; "Load older" adds 80 more
 /* ---------- "new since your last visit" (saved on each person's own device) ---------- */
 const SEEN_KEY = "blockwall-lastseen";
@@ -2372,6 +2397,7 @@ function cardHTML(p){
   return `
   <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
     <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
     <h2>${esc(p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
@@ -2407,6 +2433,7 @@ function groupBySubject(arr){
 function adminRow(p){
   if (!isAdmin) return "";
   const id = esc(p.id);
+  const seenBtn = (p.category === "urgent" || p.category === "deadline") ? `<button class="mini" data-seen="${id}">👁 Seen by ${(READS[p.id] || []).length}</button>` : "";
   return p.archived
     ? `<div class="admin-row">
       <button class="mini" data-act="restore" data-id="${id}">Restore</button>
@@ -2414,6 +2441,7 @@ function adminRow(p){
       <button class="mini danger" data-act="del" data-id="${id}">Delete</button>
     </div>`
     : `<div class="admin-row">
+      ${seenBtn}
       <button class="mini" data-act="pin" data-id="${id}">${p.pinned ? "Unpin" : "Pin"}</button>
       <button class="mini" data-act="edit" data-id="${id}">Edit</button>
       <button class="mini" data-act="archive" data-id="${id}">Archive</button>
@@ -2451,6 +2479,7 @@ function renderCards(list){
 }
 
 function renderExtras(){
+  urgentAlert();
   const live = posts.filter(p => !p.archived);   // archived posts stay out of the unread badge and the home "coming up" strip
   if (firstVisit && posts.length){ markSeen(); firstVisit = false; }
   // unread count on the Announcement tab
@@ -2519,8 +2548,8 @@ enableIndexedDbPersistence(db).catch(() => {});
     if (annUnsub) annUnsub();
     const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(annLimit));
     annUnsub = onSnapshot(q, (snap) => {
-      posts = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
-      render();
+      annAll = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+      applyPosts(); render();
     }, (err) => {
       console.error(err);
       $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
@@ -2551,6 +2580,7 @@ enableIndexedDbPersistence(db).catch(() => {});
     { const pb = $("#proBadge"); if (pb) pb.hidden = !isAdmin; }
     $("#proBtn").textContent = isAdmin ? "Log out" : "Admin";
     paintSign();
+    applyPosts();
     render();
     window.dispatchEvent(new Event("blockwall-auth"));
     if (user && !isAdmin && !member) autoClaimOrAsk();
@@ -3672,6 +3702,8 @@ function openPost(p, presetDate){
   $("#pDate").value = p ? (p.eventDate || "") : (presetDate || "");
   $("#pTime").value = p ? (p.eventTime || "") : "";
   $("#pList").value = p ? (p.checklist || []).join("\n") : "";
+  { const z = (n) => String(n).padStart(2, "0"), d = p && p.publishAt ? new Date(Number(p.publishAt)) : null;
+    $("#pPublish").value = d ? `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}` : ""; }
   $("#pPin").checked = p ? !!p.pinned : false;
   $("#postErr").textContent = "";
   $("#postDlg").showModal(); $("#pTitle").focus();
@@ -3691,7 +3723,8 @@ $("#postForm").addEventListener("submit", async (e) => {
     eventDate: date,
     eventTime: date ? $("#pTime").value : "",
     checklist: $("#pList").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 30),
-    pinned: $("#pPin").checked
+    pinned: $("#pPin").checked,
+    publishAt: $("#pPublish").value ? new Date($("#pPublish").value).getTime() : 0
   };
   const btn = $("#postGo"); btn.disabled = true;
   try{
@@ -4267,6 +4300,8 @@ if (configured) {
   const TC = { open:false, view:"list", chats:[], unsub:null, msgUnsub:null, cur:null, msgs:[], first:true, known:new Map(), uid:"", denied:false, sound:true, last:0, purging:new Set() };
   const TC_SEEN = "blockwall-tc-seen", TC_SND = "blockwall-tc-snd", TC_T0 = document.title;
   try { TC.sound = localStorage.getItem(TC_SND) !== "0"; } catch {}
+  const mutedIds = () => { try { return JSON.parse(localStorage.getItem("blockwall-tc-mute") || "[]"); } catch { return []; } };
+  const isMuted = (id) => mutedIds().includes(id);
   const seenMap = () => { try { return JSON.parse(localStorage.getItem(TC_SEEN) || "{}"); } catch { return {}; } };
   const setSeen = (id, t) => { const m = seenMap(); m[id] = t; try { localStorage.setItem(TC_SEEN, JSON.stringify(m)); } catch {} };
   const msOf = (v) => v ? (typeof v.toMillis === "function" ? v.toMillis() : new Date(v).getTime()) : 0;
@@ -4290,7 +4325,7 @@ if (configured) {
   const $b = () => $("#tcBody");
 
   function tcBadge(){
-    const n = TC.chats.filter(unread).length;
+    const n = TC.chats.filter((c) => unread(c) && !isMuted(c.id)).length;
     const b = $("#tcN"); b.hidden = !n; b.textContent = n > 9 ? "9+" : n;
     document.title = n ? `(${n}) ${TC_T0}` : TC_T0;
   }
@@ -4306,6 +4341,7 @@ if (configured) {
   }
   let bannerT = 0;
   function tcNotify(c, text){
+    if (isMuted(c.id)) return;
     const bn = $("#tcBanner");
     bn.dataset.id = c.id; bn.innerHTML = `<b>${esc(titleOf(c))}</b><span>${esc(text)}</span>`;
     bn.classList.add("show"); clearTimeout(bannerT); bannerT = setTimeout(() => bn.classList.remove("show"), 5000);
@@ -4365,7 +4401,8 @@ if (configured) {
     $("#tcBackBtn").hidden = TC.view === "list";
     $("#tcAdd").hidden = TC.view !== "list";
     $("#tcEnd").hidden = !(TC.view === "thread" && c && (isAdmin || c.createdByUid === TC.uid));
-    $("#tcSnd").textContent = TC.sound ? "🔔" : "🔕";
+    $("#tcSnd").textContent = TC.sound ? "🔊" : "🔇";
+    $("#tcMute").hidden = !(TC.view === "thread" && c); $("#tcMute").textContent = TC.cur && isMuted(TC.cur) ? "🔕" : "🔔";
     let t = "Chats", s = "Temporary · they end by themselves";
     if (TC.view === "new"){ t = "New chat"; s = "Pick who to message"; }
     else if (TC.view === "thread"){
@@ -4404,7 +4441,9 @@ if (configured) {
     const html = TC.msgs.map((m) => {
       const me = m.fromUid === TC.uid, first = m.fromUid !== prev; prev = m.fromUid;
       const who = !me && first ? `<span class="who">${esc(firstName(m.fromName || ""))}${m.admin ? ' <span class="pmark">ADMIN</span>' : ""}</span>` : "";
-      return `<div class="tc-m ${me ? "me" : ""} ${first ? "gap" : ""}">${who}<p>${linkify(esc(m.text))}</p><time>${esc(tm(m.createdAt))}</time></div>`;
+      const img = m.imageUrl ? `<a href="${esc(m.imageUrl)}" target="_blank" rel="noopener"><img class="tc-img" src="${esc(cld(m.imageUrl, 520))}" alt="Photo" loading="lazy"></a>` : "";
+      const del = (me || isAdmin) ? `<button type="button" class="tc-x" data-tcdel="${esc(m.id)}" aria-label="Delete message">✕</button>` : "";
+      return `<div class="tc-m ${me ? "me" : ""} ${first ? "gap" : ""}">${del}${who}${img}${m.text ? `<p>${linkify(esc(m.text))}</p>` : ""}<time>${esc(tm(m.createdAt))}</time></div>`;
     }).join("");
     body.innerHTML = `<div class="tc-msgs">${html || '<p class="tc-empty">Say hi 👋</p>'}</div>`;
     if (near || force) body.scrollTop = body.scrollHeight;
@@ -4440,17 +4479,17 @@ if (configured) {
   }
 
   /* ---- sending ---- */
-  async function tcSend(){
-    const ta = $("#tcText"), text = ta.value.trim().slice(0, 1000), c = curChat();
-    if (!text || !c || !alive(c) || !mine(c)) return;
-    if (Date.now() - TC.last < 600) return; TC.last = Date.now();
-    ta.value = ""; ta.style.height = "auto";
+  async function tcSend(imageUrl){
+    const ta = $("#tcText"), text = imageUrl ? "" : ta.value.trim().slice(0, 1000), c = curChat();
+    if ((!text && !imageUrl) || !c || !alive(c) || !mine(c)) return;
+    if (!imageUrl){ if (Date.now() - TC.last < 600) return; TC.last = Date.now(); ta.value = ""; ta.style.height = "auto"; }
     try {
-      const name = meName(), b = writeBatch(db);
-      b.set(doc(collection(db, "chats", c.id, "messages")), { text, fromUid: TC.uid, fromName: name, admin: isAdmin, createdAt: serverTimestamp() });
-      b.update(doc(db, "chats", c.id), { lastMsgAt: serverTimestamp(), lastMsgText: text.slice(0, 80), lastMsgBy: TC.uid, lastMsgByName: name });
+      const name = meName(), b = writeBatch(db), msg = { text, fromUid: TC.uid, fromName: name, admin: isAdmin, createdAt: serverTimestamp() };
+      if (imageUrl) msg.imageUrl = imageUrl;
+      b.set(doc(collection(db, "chats", c.id, "messages")), msg);
+      b.update(doc(db, "chats", c.id), { lastMsgAt: serverTimestamp(), lastMsgText: imageUrl ? "📷 Photo" : text.slice(0, 80), lastMsgBy: TC.uid, lastMsgByName: name });
       await b.commit();
-    } catch (e) { console.warn("send:", e.code || e); ta.value = text; toast("Couldn’t send. Check your connection."); }
+    } catch (e) { console.warn("send:", e.code || e); if (!imageUrl) ta.value = text; toast("Couldn’t send. Check your connection."); }
   }
 
   /* ---- admin: start a chat ---- */
@@ -4510,12 +4549,27 @@ if (configured) {
   $("#tcBackBtn").addEventListener("click", tcBack);
   $("#tcAdd").addEventListener("click", tcNewView);
   $("#tcSnd").addEventListener("click", () => { TC.sound = !TC.sound; try { localStorage.setItem(TC_SND, TC.sound ? "1" : "0"); } catch {} tcHead(); if (TC.sound) tcBeep(); });
+  $("#tcMute").addEventListener("click", () => {
+    if (!TC.cur) return;
+    const m = mutedIds(), i = m.indexOf(TC.cur); if (i < 0) m.push(TC.cur); else m.splice(i, 1);
+    try { localStorage.setItem("blockwall-tc-mute", JSON.stringify(m)); } catch {}
+    tcHead(); tcBadge(); toast(i < 0 ? "Chat muted" : "Chat unmuted");
+  });
+  $("#tcFile").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    if (!/^image\//.test(f.type)) return void toast("Only photos can be sent");
+    const c = curChat(); if (!c || !alive(c) || !mine(c)) return;
+    toast("Sending photo…");
+    try { const url = await uploadFile("chat", f); await tcSend(url); } catch { toast("Couldn’t send the photo"); }
+  });
   $("#tcEnd").addEventListener("click", async () => {
     const c = curChat(); if (!c || !confirm("End this chat for everyone and delete its messages?")) return;
     tcBack(); await tcPurge(c.id); toast("Chat ended");
   });
   $("#tcBanner").addEventListener("click", () => { const id = $("#tcBanner").dataset.id; $("#tcBanner").classList.remove("show"); if (id) tcOpenChat(id); });
   $b().addEventListener("click", (e) => {
+    const dl = e.target.closest("[data-tcdel]");
+    if (dl){ if (confirm("Delete this message?")) deleteDoc(doc(db, "chats", TC.cur, "messages", dl.dataset.tcdel)).catch(() => toast("Couldn’t delete")); return; }
     const r = e.target.closest("[data-tc]"); if (r) return tcOpenChat(r.dataset.tc);
     const q = e.target.closest("[data-tcq]");
     if (q) document.querySelectorAll("#tcNewForm .tc-pick input").forEach((i) => { i.checked = q.dataset.tcq === "online" ? i.dataset.on === "1" : false; });
@@ -4530,6 +4584,81 @@ if (configured) {
   window.addEventListener("blockwall-auth", tcStart);
   setInterval(() => { if (TC.open) tcPaint(); tcBadge(); }, 30000);
   if (curUser) tcStart();
+}
+
+/* ---------- urgent pop-up, "seen by", scheduled-post timer, backup ---------- */
+function urgentAlert(){
+  if (urgentShown || !configured || isAdmin || !posts.length) return;
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem("blockwall-urgent") || "{}"); } catch {}
+  const now = Date.now();
+  const p = posts.filter((x) => !x.archived && x.category === "urgent" && !seen[x.id] && x.createdAt && now - toDate(x.createdAt).getTime() < 3 * 86400000)
+    .sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt))[0];
+  if (!p) return;
+  urgentShown = true;
+  setTimeout(() => {
+    let ov = document.getElementById("urgOv");
+    if (!ov){ ov = document.createElement("div"); ov.id = "urgOv"; ov.setAttribute("role", "alertdialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); }
+    const due = dueText(p);
+    ov.innerHTML = `<div class="urg-card"><span class="urg-tag">Urgent</span><h2>${esc(p.title)}</h2>${due ? `<div class="due">${esc(due)}</div>` : ""}${p.body ? `<p>${linkify(esc(String(p.body).slice(0, 700)))}</p>` : ""}<div class="urg-act"><button type="button" class="btn primary" data-urg="ok">Got it</button><button type="button" class="btn" data-urg="view">Open announcements</button></div></div>`;
+    ov.hidden = false;
+    ov.onclick = (e) => {
+      const b = e.target.closest("[data-urg]"); if (!b && e.target !== ov) return;
+      seen[p.id] = 1; try { localStorage.setItem("blockwall-urgent", JSON.stringify(seen)); } catch {}
+      ov.hidden = true;
+      if (b && b.dataset.urg === "view"){ const t = document.querySelector('.tabs [data-tab="announcement"]'); if (t) t.click(); }
+      markReads([p.id]);
+    };
+    const ok = ov.querySelector('[data-urg="ok"]'); if (ok) ok.focus();
+  }, 1800);
+}
+async function markReads(onlyIds){
+  if (!configured || !db || !curUser || !member || isAdmin) return;
+  if (!onlyIds && !annViewed) return;
+  let done = {}; try { done = JSON.parse(localStorage.getItem("blockwall-reads") || "{}"); } catch {}
+  const now = Date.now();
+  const todo = posts.filter((p) => !p.archived && (p.category === "urgent" || p.category === "deadline") && !done[p.id] && (!onlyIds || onlyIds.includes(p.id)) && p.createdAt && now - toDate(p.createdAt).getTime() < 45 * 86400000).slice(0, 10);
+  for (const p of todo){
+    try { await setDoc(doc(db, "ann_reads", p.id), { uids: arrayUnion(curUser.uid), names: arrayUnion(member.name) }, { merge: true }); done[p.id] = 1; }
+    catch (e) { console.warn("ann_reads:", e.code || e); break; }
+  }
+  try { localStorage.setItem("blockwall-reads", JSON.stringify(done)); } catch {}
+}
+if (configured) {
+  let readsUnsub = null;
+  window.addEventListener("blockwall-auth", () => {
+    if (readsUnsub){ readsUnsub(); readsUnsub = null; } READS = {};
+    if (isAdmin && db) readsUnsub = onSnapshot(collection(db, "ann_reads"), (snap) => {
+      READS = {}; snap.docs.forEach((d) => { READS[d.id] = d.data().names || []; }); render();
+    }, () => {});
+    markReads();
+  });
+  setInterval(markReads, 20000);
+  setInterval(() => { const n = posts.length; applyPosts(); if (posts.length !== n) render(); }, 60000);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-seen]"); if (!b) return;
+    const seen = READS[b.dataset.seen] || [], norm = (s) => String(s).trim().toLowerCase(), set = new Set(seen.map(norm));
+    const missing = (CFG.roster || []).filter((n) => !set.has(norm(n)));
+    alert(`Seen by ${seen.length}:\n${seen.slice().sort().join("\n") || "no one yet"}\n\nNot yet (${missing.length}, includes classmates who haven't signed in):\n${missing.join("\n") || "everyone"}`);
+  });
+  const bk = document.getElementById("bkBtn");
+  if (bk) bk.addEventListener("click", async () => {
+    if (!isAdmin || !db) return;
+    bk.disabled = true; toast("Preparing backup…");
+    const names = ["announcements", "calendar_days", "calendar_legends", "resource_folders", "resources", "courses", "roster", "polls", "poll_votes", "officers", "gallery", "teams", "feedback", "site_settings"];
+    const out = { exportedAt: new Date().toISOString(), site: BOARD_TITLE, data: {} };
+    for (const n of names){
+      try { out.data[n] = (await getDocs(collection(db, n))).docs.map((d) => ({ id: d.id, ...d.data() })); }
+      catch { out.data[n] = "unavailable"; }
+    }
+    try {
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `bsid-1-2-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast("Backup downloaded");
+    } catch { toast("Couldn’t create the backup"); }
+    bk.disabled = false;
+  });
 }
 
 function openAsDlg(){
