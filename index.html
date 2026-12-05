@@ -1606,6 +1606,12 @@ html[data-theme="dark"]{--fbbg:#18191a}
 .urg-card p{margin:0 0 10px; white-space:pre-wrap; overflow-wrap:anywhere}
 .urg-act{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
 body:not(.admin) #bkBtn{display:none}
+
+.inapp{margin:8px 0; padding:10px 12px; border:1px solid #d23b3b; background:rgba(210,59,59,.09); border-radius:8px; font-size:.86rem; line-height:1.45}
+.inapp .mini{margin-top:6px}
+
+.alt{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px}
+.alt summary{cursor:pointer; font-size:.86rem; font-weight:600}
 </style>
 <script src="config.js"></script>
 </head>
@@ -2099,6 +2105,7 @@ body:not(.admin) #bkBtn{display:none}
     <h3 id="signHead">Sign in to BSID 1-2</h3>
     <div id="signStep1">
       <p class="note">Pick <b>your name</b> from the class list, then continue with your Google account. No password or email link needed. Each name can only be claimed once.</p>
+      <div class="inapp" id="signInApp" hidden><b>You're inside Messenger / Facebook.</b> Google doesn't allow sign-in in that browser, so nothing opens. Tap the <b>⋮</b> or <b>…</b> menu and choose <b>Open in Chrome</b> (or Safari), then sign in there. Or use <b>email &amp; password</b> below. <button type="button" class="mini" id="signCopy">Copy link</button></div>
       <label for="signPick">Your name</label>
       <select class="field" id="signPick"><option value="">Choose your name</option></select>
       <p class="hint" id="signPickHint" hidden></p>
@@ -2108,6 +2115,19 @@ body:not(.admin) #bkBtn{display:none}
         <button class="btn" type="button" data-close>Cancel</button>
         <button class="btn primary" type="button" id="googleSignBtn">Continue with Google</button>
       </div>
+      <details class="alt" id="signAlt">
+        <summary>Google not working? Use email &amp; password</summary>
+        <p class="hint">Works in the installed app and inside Messenger. Choose your name above, then <b>Create account</b> the first time. After that, just <b>Sign in</b>.</p>
+        <label for="altEmail">Email</label>
+        <input class="field" id="altEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off">
+        <label for="altPass">Password <span class="opt">(6 or more characters)</span></label>
+        <input class="field" id="altPass" type="password" autocomplete="current-password">
+        <div class="actions">
+          <button class="btn" type="button" id="altNew">Create account</button>
+          <button class="btn primary" type="button" id="altIn">Sign in</button>
+        </div>
+        <button type="button" class="mini" id="altForgot">Forgot password?</button>
+      </details>
     </div>
     <div id="signStep2" hidden>
       <p class="note">Signed in as <b id="signWho"></b>. Pick your name from the class list. You can't change it later, but the P.R.O. can reset it if you picked wrong.</p>
@@ -2194,7 +2214,7 @@ import {
   limit, where, arrayUnion, arrayRemove, getDocs, getCountFromServer, getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail,
   GoogleAuthProvider, signInWithPopup,
   setPersistence, browserLocalPersistence, browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -4700,6 +4720,11 @@ function signPickHint(){
 }
 function openSignDlg(step){
   const dlg = $("#signDlg"); if (!dlg) return;
+  { const inApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(navigator.userAgent);
+    const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    const ia = $("#signInApp"); if (ia) ia.hidden = !inApp;
+    const alt = $("#signAlt"); if (alt && (inApp || standalone)) alt.open = true; }
+  window.dispatchEvent(new Event("bw-sign-open"));
   $("#signErr").textContent = ""; $("#claimErr").textContent = "";
   const claimStep = step === "claim" && !!curUser;
   $("#signStep1").hidden = claimStep; $("#signStep2").hidden = !claimStep;
@@ -4748,8 +4773,14 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 const signErr = (e) => !e ? "Couldn't sign in. Check your connection and try again."
   : e.code === "app/not-on-list" ? "That name isn't on the class list."
   : e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request" ? "Sign-in popup was closed before finishing."
-  : e.code === "auth/popup-blocked" ? "Popup was blocked by your browser. Allow popups for this site and try again."
-  : e.code === "auth/operation-not-allowed" ? "Google sign-in isn't turned on in Firebase yet."
+  : e.code === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow popups for this site, or open the site in Chrome / Safari, then try again."
+  : e.code === "auth/web-storage-unsupported" ? "Your browser is blocking storage. Turn off private mode and allow cookies, or open the site in Chrome."
+  : e.code === "auth/network-request-failed" ? "No internet connection. Check your data or Wi-Fi and try again."
+  : e.code === "auth/operation-not-allowed" ? "This sign-in method isn't turned on in Firebase yet (Authentication, Sign-in method)."
+  : e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" || e.code === "auth/user-not-found" ? "That email and password don't match. If you're new, tap Create account."
+  : e.code === "auth/email-already-in-use" ? "That email already has an account. Tap Sign in instead."
+  : e.code === "auth/weak-password" ? "Use a password with at least 6 characters."
+  : e.code === "auth/invalid-email" ? "That email doesn't look right."
   : e.code === "auth/unauthorized-domain" ? "This website address isn't approved in Firebase yet (Authentication, Settings, Authorized domains)."
   : e.code === "auth/account-exists-with-different-credential" ? "This email is already linked to a different sign-in method."
   : "Couldn't do that. Check your connection and try again.";
@@ -4771,22 +4802,49 @@ if (configured) {
   });
   $("#signPick").addEventListener("change", signPickHint);
   $("#signForm").addEventListener("submit", (e) => { e.preventDefault(); if (!$("#signStep1").hidden) $("#googleSignBtn").click(); });
-  $("#googleSignBtn").addEventListener("click", async () => {
+  const applyPersist = () => { try { setPersistence(auth, $("#signRemember").checked ? browserLocalPersistence : browserSessionPersistence).catch(() => {}); } catch {} };
+  window.addEventListener("bw-sign-open", applyPersist);
+  $("#signRemember").addEventListener("change", applyPersist);
+  $("#googleSignBtn").addEventListener("click", () => {
     const name = $("#signPick").value;
     $("#signErr").textContent = "";
-    if (!name) return void ($("#signErr").textContent = "Choose your name from the class list first.");
+    if (!name){ $("#signErr").textContent = "Choose your name from the class list first."; $("#signPick").focus(); toast("Pick your name first"); return; }
     const btn = $("#googleSignBtn"); btn.disabled = true;
+    lsSet(PENDING_KEY, name);
+    const slow = setTimeout(() => { $("#signErr").textContent = "No Google window? Open this site in Chrome or Safari (not inside Messenger or Facebook), allow popups, and try again."; }, 20000);
+    /* called straight from the tap, so browsers don't block the popup */
+    signInWithPopup(auth, googleProvider)
+      .then(() => { if ($("#signDlg").open) $("#signDlg").close(); })
+      .catch((err) => { console.error(err); $("#signErr").textContent = signErr(err); })
+      .finally(() => { clearTimeout(slow); btn.disabled = false; });
+  });
+  const altDo = async (mode) => {
+    const name = $("#signPick").value, email = $("#altEmail").value.trim(), pw = $("#altPass").value, err = $("#signErr");
+    err.textContent = "";
+    if (!name){ err.textContent = "Choose your name from the class list first."; $("#signPick").focus(); return; }
+    if (!email || !pw){ err.textContent = "Type your email and a password."; return; }
+    const btns = [$("#altIn"), $("#altNew")]; btns.forEach((b) => { b.disabled = true; });
     try {
       lsSet(PENDING_KEY, name);
       await setPersistence(auth, $("#signRemember").checked ? browserLocalPersistence : browserSessionPersistence);
-      await signInWithPopup(auth, googleProvider);
+      if (mode === "new") await createUserWithEmailAndPassword(auth, email, pw); else await signInWithEmailAndPassword(auth, email, pw);
       if ($("#signDlg").open) $("#signDlg").close();
-    } catch (err) {
-      console.error(err);
-      $("#signErr").textContent = signErr(err);
-    } finally {
-      btn.disabled = false;
-    }
+    } catch (e2) { console.error(e2); err.textContent = signErr(e2); }
+    finally { btns.forEach((b) => { b.disabled = false; }); }
+  };
+  $("#altIn").addEventListener("click", () => altDo("in"));
+  $("#altNew").addEventListener("click", () => altDo("new"));
+  $("#altForgot").addEventListener("click", async () => {
+    const email = $("#altEmail").value.trim(), err = $("#signErr");
+    if (!email){ err.textContent = "Type your email first, then tap Forgot password."; return; }
+    try { await sendPasswordResetEmail(auth, email); err.textContent = ""; toast("Reset link sent. Check your email (and spam)."); }
+    catch (e2) { err.textContent = signErr(e2); }
+  });
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest("#signCopy")) return;
+    const url = location.href.split("#")[0];
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in Chrome or Safari."); }
+    catch { prompt("Copy this link and open it in Chrome or Safari:", url); }
   });
   $("#signOutBtn").addEventListener("click", async () => { await signOut(auth); $("#signDlg").close(); });
   $("#claimGo").addEventListener("click", async () => {
