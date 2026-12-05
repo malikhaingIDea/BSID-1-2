@@ -2472,9 +2472,9 @@ function cardHTML(p){
   const due = dueText(p);
   return `
   <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
-    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${urgBadge(p)}${p.subject && !catIsTitle(p) && evParts(p).second !== "" ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${urgBadge(p)}${p.subject && !catIsTitle(p) && evParts(p).second !== "" ? `<span class="subj">${esc(p.title)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
-    <h2>${esc(catIsTitle(p) ? p.subject : p.title)}</h2>
+    <h2>${esc(p.subject ? p.subject : p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
