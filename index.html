@@ -833,7 +833,7 @@ body.member .guest-only{display:none!important}
 .cday:not(.out):hover{transform:translateY(-2px); box-shadow:0 8px 16px -10px rgba(40,30,20,.55); border-color:var(--ink); z-index:1}
 .cday.out{border:0; background:transparent; cursor:default; pointer-events:none}
 .cday.past:not(.today){opacity:.72}
-.cday.dim{opacity:.28; filter:grayscale(.8)}
+.cday.cfade{opacity:.28; filter:grayscale(.8)}
 .cday.sel{outline:2.5px solid var(--ink); outline-offset:1px; z-index:2}
 .cnum{position:relative; font:600 .9rem var(--mono); align-self:flex-start; padding:1px 5px; line-height:1.4}
 .cday.today .cnum{color:var(--paper); background:var(--rust); border-radius:50%; width:28px; height:28px; display:grid; place-items:center; padding:0}
@@ -855,8 +855,19 @@ body.member .guest-only{display:none!important}
 .ev span{color:var(--muted)}
 .evmore{align-self:flex-start; max-width:100%; font:600 .68rem var(--mono); color:var(--accent-2); padding:1px 7px; border:1px dashed currentColor; border-radius:99px; cursor:pointer; white-space:nowrap}
 .evmore:hover{background:color-mix(in srgb, var(--accent-2) 12%, transparent)}
-.cday.dim,.cday.dim.past:not(.today){opacity:.28; filter:grayscale(.8)}
-.cday.dim:not(.out):hover{transform:none; box-shadow:none; border-color:var(--line)}
+.pchips{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px}
+.pchips .chip{padding:7px 14px}
+.pchips .cwrap{gap:0}
+.sx{display:none; border:0; background:none; color:var(--muted); cursor:pointer; font-size:1rem; padding:0 4px}
+.sx:hover{color:#d23b3b}
+#postDlg.editsubs .sx{display:inline-block}
+.pedit{display:flex; gap:8px; margin:6px 0 8px}
+.pedit .field{flex:1; min-width:0}
+.urgtag{background:#d23b3b; color:#fff; font:700 .62rem var(--mono); padding:2px 7px; border-radius:3px; letter-spacing:.06em; white-space:nowrap}
+.cday{width:100%; max-width:100%; box-sizing:border-box; justify-self:stretch}   /* a <button> sizes itself to its content unless told otherwise; this keeps every cell exactly one column wide */
+.ctags,.cpills{min-width:0; max-width:100%}
+.cday.cfade,.cday.cfade.past:not(.today){opacity:.28; filter:grayscale(.8)}
+.cday.cfade:not(.out):hover{transform:none; box-shadow:none; border-color:var(--line)}
 .cdots{display:none}
 .cdots i{width:7px; height:7px; border-radius:50%}
 @media (max-width:719px){
@@ -2184,13 +2195,25 @@ body:not(.admin) #bkBtn{display:none}
 <dialog id="postDlg">
   <form class="dlg" id="postForm" method="dialog" novalidate>
     <h3 id="postHead">New announcement</h3>
-    <label for="pTitle">Title</label>
-    <input class="field" id="pTitle" maxlength="120" required>
-    <label for="pCat">Category</label>
-    <select class="field" id="pCat"></select>
-    <label for="pSubject">Subject <span class="opt">(optional, plates of the same subject are grouped in one card)</span></label>
-    <input class="field" id="pSubject" list="pSubjectList" maxlength="60" placeholder="e.g., Art Appreciation">
-    <datalist id="pSubjectList"></datalist>
+    <label>Subject or event</label>
+    <div class="pchips" id="pSubChips" role="group" aria-label="Subject or event"></div>
+    <button type="button" class="mini" id="pSubEdit">&#9998; Edit subjects</button>
+    <div class="pedit" id="pSubTools" hidden>
+      <input class="field" id="pSubNew" maxlength="60" placeholder="New subject, e.g. Drafting">
+      <button type="button" class="btn" id="pSubAdd">Add</button>
+    </div>
+    <div id="pTitleBox" hidden>
+      <label for="pTitle">Event title</label>
+      <input class="field" id="pTitle" maxlength="120" placeholder="e.g., Class picture day">
+    </div>
+    <div id="pCatBox">
+      <label>Category</label>
+      <div class="pchips" id="pCatChips" role="group" aria-label="Category"></div>
+      <label for="pLabel">Short name <span class="opt" id="pLabelOpt">(optional, e.g. Plate 3, Midterm)</span></label>
+      <input class="field" id="pLabel" maxlength="80">
+    </div>
+    <label class="check"><input type="checkbox" id="pUrgent"> Mark as urgent</label>
+    <p class="opt" style="margin:-4px 0 8px">Adds a red URGENT tag on top of the category, like an urgent Quiz.</p>
     <label for="pBody">Details <span class="opt">(optional)</span></label>
     <textarea class="field" id="pBody" maxlength="3000" placeholder="What does everyone need to know?"></textarea>
     <div class="two">
@@ -2238,13 +2261,28 @@ const SHARED_ADMIN = String(CFG.adminEmail || "").trim().toLowerCase();
 const firebaseConfig = CFG.firebaseConfig || {};
 const BOARD_TITLE = CFG.title || "Malikhaing IDeya";
 const BOARD_SUBTITLE = CFG.subtitle || "";
-const CATEGORIES = CFG.categories || [
+const LEGACY_CATS = CFG.categories || [
   { id: "urgent", name: "Urgent", color: "#d23b3b" },
   { id: "deadline", name: "Plates & deadlines", color: "#c78100" },
   { id: "schedule", name: "Schedule changes", color: "#2f6fdb" },
   { id: "event", name: "Events", color: "#238a62" },
   { id: "general", name: "General", color: "#6b7c87" }
 ];
+/* categories offered when posting for a subject (old categories stay known so older posts still show) */
+const SUBJECT_CATS = [
+  { id: "quiz", name: "Quiz", color: "#2f6fdb" },
+  { id: "exam", name: "Exam", color: "#7b4fd1" },
+  { id: "plates", name: "Plates", color: "#c78100" },
+  { id: "activity", name: "Activity", color: "#238a62" },
+  { id: "assignment", name: "Assignment", color: "#0f8f9e" },
+  { id: "project", name: "Project", color: "#b5527a" },
+  { id: "reporting", name: "Reporting", color: "#8a6d3b" },
+  { id: "schedule", name: "Schedule change", color: "#3a6ea5" },
+  { id: "materials", name: "Materials", color: "#6b8e23" },
+  { id: "general", name: "General", color: "#6b7c87" }
+];
+const CATEGORIES = [...SUBJECT_CATS, ...LEGACY_CATS.filter((c) => !SUBJECT_CATS.some((x) => x.id === c.id))];
+const URGENT_COLOR = "#d23b3b";
 const configured = !!firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith("PASTE");
 const catById = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 const fallbackCat = catById.general || CATEGORIES[CATEGORIES.length - 1];
@@ -2376,7 +2414,12 @@ function countdown(p){
   if (n <= 14) return "Due in " + n + " days";
   return "";
 }
-const catOf = (p) => catById[p.category] || fallbackCat;
+/* "urgent" is an add-on flag, so a post can be an urgent Quiz, an urgent Plate, and so on (old posts used urgent as their category) */
+const isUrgent = (p) => !!p.urgent || p.category === "urgent";
+const DEADLINE_LIKE = new Set(["deadline", "quiz", "exam", "plates", "activity", "assignment", "project", "reporting"]);
+const isImportant = (p) => isUrgent(p) || DEADLINE_LIKE.has(p.category);
+const catOf = (p) => { const c = catById[p.category] || fallbackCat; return p.urgent && p.category !== "urgent" ? { ...c, color: URGENT_COLOR } : c; };
+const urgBadge = (p) => p.urgent && p.category !== "urgent" ? '<span class="urgtag">URGENT</span>' : "";
 let toastTimer;
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -2390,7 +2433,9 @@ let done = loadDone();
 
 /* ---------- filter chips ---------- */
 function buildChips(){
-  const all = [{ id: "all", name: "All", color: "var(--ink)" }, ...CATEGORIES];
+  const all = [{ id: "all", name: "All", color: "var(--ink)" }, { id: "urgent", name: "Urgent", color: URGENT_COLOR },
+    ...SUBJECT_CATS.filter((c) => c.id !== "general"), catById.event || { id: "event", name: "Events", color: "#238a62" },
+    ...(posts.some((p) => p.category === "deadline") ? [catById.deadline] : []), catById.general];
   $("#chips").innerHTML = all.map(c =>
     `<button type="button" class="chip" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${filterCat === c.id}"><i></i>${esc(c.name)}</button>`
   ).join("");
@@ -2403,7 +2448,6 @@ $("#q").addEventListener("input", (e) => { searchText = e.target.value.trim().to
 function setArchive(on){ showArchive = on; render(); if (on) scrollTo({ top: 0 }); }
 $("#archBtn").addEventListener("click", () => setArchive(!showArchive));
 $("#board").addEventListener("click", (e) => { if (e.target.closest("[data-arch-back]")) setArchive(false); });
-$("#pCat").innerHTML = CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
 
 /* ---------- card markup ---------- */
 function checklistHTML(p){
@@ -2418,6 +2462,8 @@ function checklistHTML(p){
     <span class="hint">Your ticks are saved on this device only.</span>
   </div>`;
 }
+/* a subject post titled just "Quiz" shows the subject as its heading, with Quiz as the tag */
+function catIsTitle(p){ const c = catById[p.category]; return !!(p.subject && c && String(p.title || "").trim().toLowerCase() === c.name.toLowerCase()); }
 function cardHTML(p){
   const cat = catOf(p);
   const created = toDate(p.createdAt);
@@ -2426,9 +2472,9 @@ function cardHTML(p){
   const due = dueText(p);
   return `
   <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
-    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject && evParts(p).second !== "" ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${urgBadge(p)}${p.subject && !catIsTitle(p) && evParts(p).second !== "" ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
-    <h2>${esc(p.title)}</h2>
+    <h2>${esc(catIsTitle(p) ? p.subject : p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
@@ -2439,7 +2485,7 @@ function cardHTML(p){
 
 /* ---------- views ---------- */
 function filtered(){
-  let list = posts.filter(p => !!p.archived === showArchive && (filterCat === "all" || p.category === filterCat));
+  let list = posts.filter(p => !!p.archived === showArchive && (filterCat === "all" || (filterCat === "urgent" ? isUrgent(p) : p.category === filterCat)));
   if (searchText){
     list = list.filter(p => [p.title, p.body, p.subject, catOf(p).name, ...(p.checklist || [])].join(" ").toLowerCase().includes(searchText));
   }
@@ -2463,7 +2509,7 @@ function groupBySubject(arr){
 function adminRow(p){
   if (!isAdmin) return "";
   const id = esc(p.id);
-  const seenBtn = (p.category === "urgent" || p.category === "deadline") ? `<button class="mini" data-seen="${id}">👁 Seen by ${(READS[p.id] || []).length}</button>` : "";
+  const seenBtn = isImportant(p) ? `<button class="mini" data-seen="${id}">👁 Seen by ${(READS[p.id] || []).length}</button>` : "";
   return p.archived
     ? `<div class="admin-row">
       <button class="mini" data-act="restore" data-id="${id}">Restore</button>
@@ -2481,10 +2527,10 @@ function adminRow(p){
 function stackHTML(g){
   const items = [...g.items].sort((a, b) => (a.eventDate || "9999").localeCompare(b.eventDate || "9999") || toDate(b.createdAt) - toDate(a.createdAt));
   const anyNew = items.some(isNew), anyPin = items.some((p) => p.pinned);
-  const first = items.find((p) => p.category === "deadline") || items[0];
+  const first = items.find(isUrgent) || items.find((p) => DEADLINE_LIKE.has(p.category)) || items[0];
   const row = (p) => {
     const cat = catOf(p), due = dueText(p), cd = countdown(p);
-    const head = `<b class="sr-t">${esc(p.title)}</b>${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
+    const head = `<b class="sr-t">${esc(p.title)}</b>${urgBadge(p)}${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
     const more = `${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${checklistHTML(p)}<div class="meta"><span>Posted ${esc(fmt.format(toDate(p.createdAt)))}</span></div>`;
     const hasMore = p.body || (Array.isArray(p.checklist) && p.checklist.length);
     return `<div class="srow" style="--c:${esc(cat.color)}">` + (hasMore
@@ -2582,7 +2628,7 @@ enableIndexedDbPersistence(db).catch(() => {});
     const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"), limit(annLimit));
     annUnsub = onSnapshot(q, (snap) => {
       annAll = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
-      applyPosts(); render();
+      applyPosts(); buildChips(); render();
     }, (err) => {
       console.error(err);
       $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
@@ -3723,14 +3769,81 @@ $("#loginForm").addEventListener("submit", async (e) => {
 });
 
 /* ---------- create / edit ---------- */
+let fSub = "", fEvent = false, fCat = "quiz", subEdit = false;
+function renderSubChips(){
+  const host = document.getElementById("pSubChips"); if (!host) return;
+  const subs = [...COURSES]; if (fSub && !subs.includes(fSub)) subs.push(fSub);   // keeps the subject of an older post even if it left the list
+  host.innerHTML = subs.map((c) => `<span class="cwrap"><button type="button" class="chip" data-sub="${esc(c)}" aria-pressed="${!fEvent && fSub === c}">${esc(c)}</button>${COURSES.includes(c) ? `<button type="button" class="sx" data-sx="${esc(c)}" aria-label="Remove subject ${esc(c)}">&#10005;</button>` : ""}</span>`).join("")
+    + `<button type="button" class="chip" data-sub="__event" style="--c:#238a62" aria-pressed="${fEvent}"><i></i>Event</button>`;
+}
+function renderCatChips(){
+  $("#pCatChips").innerHTML = SUBJECT_CATS.map((c) => `<button type="button" class="chip" data-pcat="${c.id}" style="--c:${esc(c.color)}" aria-pressed="${fCat === c.id}"><i></i>${esc(c.name)}</button>`).join("");
+  $("#pLabelOpt").textContent = fCat === "general" ? "(required, what is this about?)" : "(optional, e.g. Plate 3, Midterm)";
+}
+function syncFormMode(){ $("#pTitleBox").hidden = !fEvent; $("#pCatBox").hidden = fEvent; }
+function setSubEdit(on){
+  subEdit = on; $("#postDlg").classList.toggle("editsubs", on); $("#pSubTools").hidden = !on;
+  $("#pSubEdit").innerHTML = on ? "Done editing" : "&#9998; Edit subjects";
+}
+/* the subject list is the same list the Partners tab uses (the "courses" collection) */
+async function addSubject(raw){
+  if (!isAdmin || !db) return;
+  const name = String(raw || "").trim().replace(/\s+/g, " "); if (!name) return;
+  if (COURSES.some((c) => c.toLowerCase() === name.toLowerCase())) return toast("That subject is already on the list");
+  try {
+    const batch = writeBatch(db);
+    if (!courseDocs.length) FALLBACK_COURSES.forEach((c, i) => batch.set(doc(collection(db, "courses")), { name: c, order: i }));
+    batch.set(doc(collection(db, "courses")), { name, order: Date.now() });
+    await batch.commit();
+    $("#pSubNew").value = ""; fSub = name; fEvent = false; renderSubChips(); syncFormMode(); toast("Subject added");
+  } catch (err) { console.error(err); toast("Couldn't add. Check the Firestore rules for courses."); }
+}
+async function removeSubject(name){
+  if (!isAdmin || !db) return;
+  if (COURSES.length < 2) return toast("Keep at least one subject");
+  const gone = allTeams.filter((t) => courseOf(t) === name);
+  if (!confirm(`Remove "${name}" from the subject list?\n\nOld announcements keep their subject name.` + (gone.length ? `\n\nThis also deletes its ${gone.length} Partners team${gone.length === 1 ? "" : "s"}.` : ""))) return;
+  try {
+    const batch = writeBatch(db), d = courseDocs.find((x) => x.name === name);
+    if (d) batch.delete(doc(db, "courses", d.id));
+    else FALLBACK_COURSES.filter((c) => c !== name).forEach((c, i) => batch.set(doc(collection(db, "courses")), { name: c, order: i }));   // list was never saved yet: save it without this one
+    gone.forEach((t) => batch.delete(doc(db, "teams", t.id)));
+    await batch.commit();
+    if (fSub === name) fSub = "";
+    renderSubChips(); toast("Subject removed");
+  } catch (err) { console.error(err); toast("Couldn't remove. Check the Firestore rules."); }
+}
+$("#postDlg").addEventListener("click", async (e) => {
+  const sub = e.target.closest("[data-sub]");
+  if (sub){
+    if (sub.dataset.sub === "__event"){ fEvent = true; fSub = ""; } else { fEvent = false; fSub = sub.dataset.sub; }
+    renderSubChips(); syncFormMode(); return;
+  }
+  const pc = e.target.closest("[data-pcat]"); if (pc){ fCat = pc.dataset.pcat; renderCatChips(); return; }
+  const sx = e.target.closest("[data-sx]"); if (sx){ await removeSubject(sx.dataset.sx); return; }
+  if (e.target.closest("#pSubEdit")){ setSubEdit(!subEdit); return; }
+  if (e.target.closest("#pSubAdd")) await addSubject($("#pSubNew").value);
+});
+$("#pSubNew").addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); addSubject(e.target.value); } });
+
 function openPost(p, presetDate){
   editingId = p ? p.id : null;
   $("#postHead").textContent = p ? "Edit announcement" : "New announcement";
   $("#postGo").textContent = p ? "Save changes" : "Post";
-  $("#pTitle").value = p ? p.title : "";
-  $("#pSubject").value = p ? (p.subject || "") : "";
-  $("#pSubjectList").innerHTML = COURSES.map((c) => `<option value="${esc(c)}">`).join("");
-  $("#pCat").value = p ? p.category : CATEGORIES[0].id;
+  fEvent = false; fSub = ""; fCat = "quiz"; let label = "", evTitle = "";
+  if (p){
+    const sb = String(p.subject || "").trim();
+    if (p.category === "event" || !sb){ fEvent = true; evTitle = p.title || ""; }   // older posts with no subject open as events, keeping their title
+    else {
+      fSub = sb;
+      fCat = SUBJECT_CATS.some((c) => c.id === p.category) ? p.category : ({ deadline: "plates", urgent: "general" }[p.category] || "general");
+      label = String(p.title || "").trim();
+      if (label.toLowerCase() === catById[fCat].name.toLowerCase()) label = "";
+    }
+  }
+  $("#pTitle").value = evTitle; $("#pLabel").value = label;
+  $("#pUrgent").checked = p ? isUrgent(p) : false;
+  setSubEdit(false); renderSubChips(); renderCatChips(); syncFormMode();
   $("#pBody").value = p ? (p.body || "") : "";
   $("#pDate").value = p ? (p.eventDate || "") : (presetDate || "");
   $("#pTime").value = p ? (p.eventTime || "") : "";
@@ -3739,19 +3852,27 @@ function openPost(p, presetDate){
     $("#pPublish").value = d ? `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}` : ""; }
   $("#pPin").checked = p ? !!p.pinned : false;
   $("#postErr").textContent = "";
-  $("#postDlg").showModal(); $("#pTitle").focus();
+  $("#postDlg").showModal();
 }
 $("#fab").addEventListener("click", () => openPost(null, view === "calendar" ? calSel : ""));
 
 $("#postForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const title = $("#pTitle").value.trim();
-  if (!title){ $("#postErr").textContent = "Add a title so classmates know what this is about."; return; }
+  const fail = (m) => { $("#postErr").textContent = m; };
+  let title, subject, category;
+  if (fEvent){
+    title = $("#pTitle").value.trim(); subject = ""; category = "event";
+    if (!title) return fail("Add an event title so classmates know what it is.");
+  } else {
+    if (!fSub) return fail("Pick a subject, or choose Event.");
+    const label = $("#pLabel").value.trim();
+    if (fCat === "general" && !label) return fail("Type what this is about in the short name box.");
+    category = fCat; subject = fSub.slice(0, 60); title = label || catById[fCat].name;
+  }
   const date = $("#pDate").value;
   const data = {
-    title,
-    subject: $("#pSubject").value.trim().slice(0, 60),
-    category: $("#pCat").value,
+    title, subject, category,
+    urgent: $("#pUrgent").checked,
     body: $("#pBody").value.trim(),
     eventDate: date,
     eventTime: date ? $("#pTime").value : "",
@@ -4029,7 +4150,7 @@ if (configured){
   onSnapshot(collection(db, "courses"), (snap) => {
     courseDocs = snap.docs.map(d => ({ id: d.id, name: String(d.data().name || ""), order: Number(d.data().order) || 0 })).filter(d => d.name).sort((a, b) => a.order - b.order);
     COURSES = courseDocs.length ? courseDocs.map(d => d.name) : [...FALLBACK_COURSES];
-    renderTeams(); teamPreview();
+    renderTeams(); teamPreview(); renderSubChips();
   }, (ex) => console.error(ex));
   onSnapshot(collection(db, "teams"), (snap) => {
     allTeams = snap.docs.map(d => ({ id: d.id, course: String(d.data().course || ""), members: Array.isArray(d.data().members) ? d.data().members : [] })).filter(t => t.members.length);
@@ -4628,7 +4749,7 @@ function urgentAlert(){
   if (urgentShown || !configured || isAdmin || !posts.length) return;
   let seen = {}; try { seen = JSON.parse(localStorage.getItem("blockwall-urgent") || "{}"); } catch {}
   const now = Date.now();
-  const p = posts.filter((x) => !x.archived && x.category === "urgent" && !seen[x.id] && x.createdAt && now - toDate(x.createdAt).getTime() < 3 * 86400000)
+  const p = posts.filter((x) => !x.archived && isUrgent(x) && !seen[x.id] && x.createdAt && now - toDate(x.createdAt).getTime() < 3 * 86400000)
     .sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt))[0];
   if (!p) return;
   urgentShown = true;
@@ -4636,7 +4757,7 @@ function urgentAlert(){
     let ov = document.getElementById("urgOv");
     if (!ov){ ov = document.createElement("div"); ov.id = "urgOv"; ov.setAttribute("role", "alertdialog"); ov.setAttribute("aria-modal", "true"); document.body.appendChild(ov); }
     const due = dueText(p);
-    ov.innerHTML = `<div class="urg-card"><span class="urg-tag">Urgent</span><h2>${esc(p.title)}</h2>${due ? `<div class="due">${esc(due)}</div>` : ""}${p.body ? `<p>${linkify(esc(String(p.body).slice(0, 700)))}</p>` : ""}<div class="urg-act"><button type="button" class="btn primary" data-urg="ok">Got it</button><button type="button" class="btn" data-urg="view">Open announcements</button></div></div>`;
+    ov.innerHTML = `<div class="urg-card"><span class="urg-tag">Urgent${p.category !== "urgent" && catById[p.category] ? " · " + esc(catById[p.category].name) : ""}</span><h2>${esc([evParts(p).first, evParts(p).second].filter(Boolean).join(" · "))}</h2>${due ? `<div class="due">${esc(due)}</div>` : ""}${p.body ? `<p>${linkify(esc(String(p.body).slice(0, 700)))}</p>` : ""}<div class="urg-act"><button type="button" class="btn primary" data-urg="ok">Got it</button><button type="button" class="btn" data-urg="view">Open announcements</button></div></div>`;
     ov.hidden = false;
     ov.onclick = (e) => {
       const b = e.target.closest("[data-urg]"); if (!b && e.target !== ov) return;
@@ -4653,7 +4774,7 @@ async function markReads(onlyIds){
   if (!onlyIds && !annViewed) return;
   let done = {}; try { done = JSON.parse(localStorage.getItem("blockwall-reads") || "{}"); } catch {}
   const now = Date.now();
-  const todo = posts.filter((p) => !p.archived && (p.category === "urgent" || p.category === "deadline") && !done[p.id] && (!onlyIds || onlyIds.includes(p.id)) && p.createdAt && now - toDate(p.createdAt).getTime() < 45 * 86400000).slice(0, 10);
+  const todo = posts.filter((p) => !p.archived && isImportant(p) && !done[p.id] && (!onlyIds || onlyIds.includes(p.id)) && p.createdAt && now - toDate(p.createdAt).getTime() < 45 * 86400000).slice(0, 10);
   for (const p of todo){
     try { await setDoc(doc(db, "ann_reads", p.id), { uids: arrayUnion(curUser.uid), names: arrayUnion(member.name) }, { merge: true }); done[p.id] = 1; }
     catch (e) { console.warn("ann_reads:", e.code || e); break; }
@@ -4900,7 +5021,7 @@ function calCellHTML(iso, d, idx, byDate, todayISO){
   const legs = dayLegends(iso), evs = byDate[iso] || [], note = (calDays[iso] || {}).note || "";
   const dow = parseISO(iso).getDay();
   const dim = calFocus && !legs.some((l) => l.id === calFocus);
-  const cls = ["cday", iso === todayISO ? "today" : "", iso === calSel ? "sel" : "", dow === 0 || dow === 6 ? "wkend" : "", legs.length ? "has" : "", dim ? "dim" : "", iso < todayISO ? "past" : ""].join(" ");
+  const cls = ["cday", iso === todayISO ? "today" : "", iso === calSel ? "sel" : "", dow === 0 || dow === 6 ? "wkend" : "", legs.length ? "has" : "", dim ? "cfade" : "", iso < todayISO ? "past" : ""].join(" ");
   const label = `${fmtDayLong.format(parseISO(iso))}${legs.length ? ", " + legs.map((l) => l.name).join(", ") : ""}, ${evs.length} announcement${evs.length === 1 ? "" : "s"}`;
   return `<button type="button" class="${cls}" data-act="calday" data-d="${iso}" style="--c0:${esc(legs[0] ? legs[0].color : "transparent")}; --d:${idx * 14}ms" aria-label="${esc(label)}">
     <span class="cnum">${d}${iso === todayISO ? COMPASS : ""}</span>
@@ -5076,7 +5197,7 @@ calHost.addEventListener("click", (e) => {
     // update in place (no full redraw), so nothing flickers or re-animates
     document.querySelectorAll("#calGrid .cday[data-d]").forEach((c) => {
       const hit = (((calDays[c.dataset.d] || {}).legends) || []).includes(calFocus);
-      c.classList.toggle("dim", !!calFocus && !hit);
+      c.classList.toggle("cfade", !!calFocus && !hit);
     });
     document.querySelectorAll(".legend-bar .lchip[data-l]").forEach((ch) => {
       const on = ch.dataset.l === calFocus; ch.classList.toggle("on", on); ch.setAttribute("aria-pressed", String(on));
