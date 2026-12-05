@@ -848,19 +848,29 @@ body.member .guest-only{display:none!important}
 .ctag em{font-style:normal}
 .ctag > span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .ctag.big{font-size:.85rem; padding:4px 10px; border-radius:6px}
-.cpills{display:none}
-.cdots{display:flex; gap:3px; flex-wrap:wrap; margin-top:auto}
+.cpills{display:flex; flex-direction:column; gap:2px; margin-top:auto; min-width:0}
+.ev{display:block; min-width:0; font-size:.72rem; line-height:1.2; padding:2px 5px; border-left:3px solid var(--c); background:var(--board); border-radius:2px; overflow:hidden}
+.ev b,.ev span{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ev b{font-weight:700}
+.ev span{color:var(--muted)}
+.evmore{align-self:flex-start; max-width:100%; font:600 .68rem var(--mono); color:var(--accent-2); padding:1px 7px; border:1px dashed currentColor; border-radius:99px; cursor:pointer; white-space:nowrap}
+.evmore:hover{background:color-mix(in srgb, var(--accent-2) 12%, transparent)}
+.cday.dim,.cday.dim.past:not(.today){opacity:.28; filter:grayscale(.8)}
+.cday.dim:not(.out):hover{transform:none; box-shadow:none; border-color:var(--line)}
+.cdots{display:none}
 .cdots i{width:7px; height:7px; border-radius:50%}
 @media (max-width:719px){
   .ctag > span{display:none}
   .ctag{padding:1px 3px}
   .cday{min-height:58px; padding:5px 3px}
   .cnum{font-size:.8rem}
+  .ev{font-size:.58rem; padding:1px 2px; border-left-width:2px}
+  .ev span{display:none}
+  .evmore{font-size:.58rem; padding:0 4px}
 }
 @media (min-width:720px){
   .cday{min-height:112px; padding:8px 8px 6px}
   .cdots{display:none}
-  .cpills{display:block; margin-top:auto}
 }
 .cal-sum{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:14px 0 4px; padding-top:12px; border-top:1px dashed var(--line); font-size:.85rem}
 .cal-sum-t{font:600 .7rem var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent-2)}
@@ -2209,7 +2219,7 @@ body:not(.admin) #bkBtn{display:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, enableIndexedDbPersistence, collection, query, orderBy, onSnapshot,
+  getFirestore, initializeFirestore, enableIndexedDbPersistence, collection, query, orderBy, onSnapshot,
   addDoc, setDoc, updateDoc, deleteDoc, doc, serverTimestamp, writeBatch,
   limit, where, arrayUnion, arrayRemove, getDocs, getCountFromServer, getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2416,7 +2426,7 @@ function cardHTML(p){
   const due = dueText(p);
   return `
   <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
-    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${p.subject && evParts(p).second !== "" ? `<span class="subj">${esc(p.subject)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
     <h2>${esc(p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
@@ -2482,7 +2492,7 @@ function stackHTML(g){
       : `<div class="sr-line">${head}</div>${adminRow(p)}`) + `</div>`;
   };
   return `<article class="card stack ${anyPin ? "pinned" : ""} ${items.length >= 3 ? "wide" : ""}" style="--c:${esc(catOf(first).color)}">
-    <div class="tagrow"><span class="tag">${esc(g.subject)}</span><span class="pinmark">${items.length} items</span>${anyNew ? '<span class="newmark">NEW</span>' : ""}${anyPin ? '<span class="pinmark">Pinned</span>' : ""}</div>
+    <div class="tagrow"><span class="pinmark">${items.length} ${items.length === 1 ? "task" : "tasks"}</span>${anyNew ? '<span class="newmark">NEW</span>' : ""}${anyPin ? '<span class="pinmark">Pinned</span>' : ""}</div>
     <h2>${esc(g.subject)}</h2>
     <div class="srows">${items.map(row).join("")}</div>
   </article>`;
@@ -2558,7 +2568,10 @@ if (!configured){
   render();
 } else {
   const app = initializeApp(firebaseConfig);
-  db = getFirestore(app);
+  // Auto-detect long polling: some Wi-Fi networks, school/office proxies and phone carriers block Firestore's
+  // default streaming connection even though the internet works. This falls back to a connection they allow.
+  try { db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); }
+  catch (e) { db = getFirestore(app); }
 enableIndexedDbPersistence(db).catch(() => {});
   auth = getAuth(app);
   // Firebase keeps people signed in on this device by default; the sign-in dialogs choose otherwise only when "Keep me signed in" is unticked.
@@ -3760,7 +3773,11 @@ $("#postForm").addEventListener("submit", async (e) => {
     console.error(err);
     $("#postErr").textContent = err.code === "permission-denied"
       ? "Not allowed. Log in again, and check the Firestore rules in the setup guide."
-      : "Couldn't save. Check your connection and try again.";
+      : err.code === "resource-exhausted" ? "The free Firebase daily limit was reached. It resets every day at around 3 to 4 PM Philippine time. Try again then."
+      : err.code === "unauthenticated" ? "You were signed out. Log in again, then post."
+      : err.code === "invalid-argument" ? "Something in the post isn't valid. Check the date and time fields. (invalid-argument)"
+      : (err.code === "unavailable" || err.code === "deadline-exceeded" || !navigator.onLine) ? "Couldn't reach the server. Try switching between Wi-Fi and mobile data. (" + (err.code || "offline") + ")"
+      : "Couldn't save. (" + (err.code || err.message || "unknown error") + ")";
   }finally{ btn.disabled = false; }
 });
 
@@ -4866,6 +4883,19 @@ const WD_LONG = ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Friday
 const legMap = () => Object.fromEntries(LEGENDS.map((l) => [l.id, l]));
 function dayLegends(iso){ const m = legMap(); return (((calDays[iso] || {}).legends) || []).map((id) => m[id]).filter(Boolean); }
 const COMPASS = `<svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" pathLength="1"/></svg>`;
+const calOpen = new Set();   // days whose full announcement list is expanded
+/* subject + task for a calendar date; if the title just repeats the subject, it is shown once */
+function evParts(p){
+  const norm = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const subj = String(p.subject || "").trim();
+  let title = String(p.title || "").trim();
+  if (subj && norm(title).startsWith(norm(subj))) title = title.slice(subj.length).replace(/^[\s:\-–—·|]+/, "").trim();
+  return { first: subj || title, second: subj ? title : "" };
+}
+function evRowHTML(p){
+  const { first, second } = evParts(p);
+  return `<span class="ev" style="--c:${esc(catOf(p).color)}" title="${esc([first, second].filter(Boolean).join(" · "))}">${first ? `<b>${esc(first)}</b>` : ""}${second ? `<span>${esc(second)}</span>` : ""}</span>`;
+}
 function calCellHTML(iso, d, idx, byDate, todayISO){
   const legs = dayLegends(iso), evs = byDate[iso] || [], note = (calDays[iso] || {}).note || "";
   const dow = parseISO(iso).getDay();
@@ -4877,8 +4907,7 @@ function calCellHTML(iso, d, idx, byDate, todayISO){
     ${note ? `<span class="cnote" title="${esc(note)}">✎</span>` : ""}
     <span class="cbands">${legs.map((l) => `<i style="--c:${esc(l.color)}"></i>`).join("")}</span>
     <span class="ctags">${legs.slice(0, 3).map((l) => `<span class="ctag" style="--c:${esc(l.color)}"><em>${esc(l.icon || "•")}</em><span>${esc(l.name)}</span></span>`).join("")}${legs.length > 3 ? `<span class="more">+${legs.length - 3}</span>` : ""}</span>
-    <span class="cpills">${evs.slice(0, 2).map((p) => `<span class="pill" style="--c:${esc(catOf(p).color)}">${esc(p.title)}</span>`).join("")}${evs.length > 2 ? `<span class="more">+${evs.length - 2} more</span>` : ""}</span>
-    <span class="cdots">${evs.slice(0, 4).map((p) => `<i style="background:${esc(catOf(p).color)}"></i>`).join("")}</span>
+    <span class="cpills">${(calOpen.has(iso) ? evs : evs.slice(0, 2)).map(evRowHTML).join("")}${evs.length > 2 ? `<span class="evmore" role="button" tabindex="0" data-act="calmore" data-d="${iso}">${calOpen.has(iso) ? "Show less" : "+" + (evs.length - 2) + " more"}</span>` : ""}</span>
   </button>`;
 }
 function calByDate(){ const o = {}; posts.forEach((p) => { if (p.eventDate) (o[p.eventDate] ||= []).push(p); }); return o; }
@@ -5018,6 +5047,9 @@ calHost.addEventListener("touchend", (e) => {
   if (!calSwipe) return; const t = e.changedTouches[0], dx = t.clientX - calSwipe.x, dy = t.clientY - calSwipe.y; calSwipe = null;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6){ calDir = dx < 0 ? 1 : -1; calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + calDir, 1); renderCal(); }
 });
+calHost.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".evmore")){ e.preventDefault(); e.target.click(); }
+});
 calHost.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act;
@@ -5032,10 +5064,24 @@ calHost.addEventListener("click", (e) => {
     if (calSel) requestAnimationFrame(() => { const d = document.querySelector("#calDay .cal-day"); if (d && d.getBoundingClientRect().top > innerHeight * .7) d.scrollIntoView({ behavior: "smooth", block: "start" }); });
     return;
   }
+  if (act === "calmore"){
+    e.stopPropagation();
+    const d = b.dataset.d; if (calOpen.has(d)) calOpen.delete(d); else calOpen.add(d);
+    renderCal(); return;
+  }
   if (act === "calleg"){
     const id = b.dataset.l;
-    if (calPaint) calPaint = id; else calFocus = calFocus === id ? null : id;
-    renderCal(); return;
+    if (calPaint){ calPaint = id; renderCal(); return; }
+    calFocus = calFocus === id ? null : id;
+    // update in place (no full redraw), so nothing flickers or re-animates
+    document.querySelectorAll("#calGrid .cday[data-d]").forEach((c) => {
+      const hit = (((calDays[c.dataset.d] || {}).legends) || []).includes(calFocus);
+      c.classList.toggle("dim", !!calFocus && !hit);
+    });
+    document.querySelectorAll(".legend-bar .lchip[data-l]").forEach((ch) => {
+      const on = ch.dataset.l === calFocus; ch.classList.toggle("on", on); ch.setAttribute("aria-pressed", String(on));
+    });
+    return;
   }
   if (act === "calpaint"){ if (!isAdmin) return; calPaint = calPaint ? null : (LEGENDS[0] ? LEGENDS[0].id : null); calFocus = null; renderCal(); return; }
   if (act === "caleditleg"){ openLegendDlg(); return; }
