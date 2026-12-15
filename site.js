@@ -178,7 +178,7 @@ function applyText(S){
     if(b.textContent!==(L||o.label))b.textContent=L||o.label;b.dataset.go=G||o.go;});
   const logo=t.logo||ORIG.logo;$$('.brand .logo,.hero .lens img').forEach(i=>{if(i.getAttribute('src')!==logo)i.setAttribute('src',logo);});
   applyHeads(t);
-  window.BW_SITE=Object.assign(window.BW_SITE||{},{gamesLabel:t.gamesLabel||'',pk:{teams:t.pkTeams||'',toggle:t.pkToggle||'',title:t.pkTitle||'',tag:t.pkTag||'',rouletteName:t.pkRouletteName||'',rouletteSub:t.pkRouletteSub||'',ringName:t.pkRingName||'',ringSub:t.pkRingSub||'',stageRingSub:t.pkRingStage||''}});
+  window.BW_SITE=Object.assign(window.BW_SITE||{},{gamesLabel:t.gamesLabel||'',pk:{teams:t.pkTeams||'',toggle:t.pkToggle||'',title:t.pkTitle||'',tag:t.pkTag||'',rouletteName:t.pkRouletteName||'',rouletteSub:t.pkRouletteSub||'',ringName:t.pkRingName||'',ringSub:t.pkRingSub||'',stageRingSub:t.pkRingStage||'',chaos:t.pkChaos||'',luck:t.pkLuck||''}});
   try{dispatchEvent(new Event('bw-studio'));}catch(e){}
 }
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -526,7 +526,8 @@ function paneWords(){
   '<div class="bs-two">'+inp('text.pkTeams','Switch button 1 (the teams view)',{ph:'👥 Teams'})+inp('text.pkToggle','Switch button 2 (opens the picker)',{ph:'🎲 Partner picker'})+'</div>'+
   '<div class="bs-two">'+inp('text.pkRouletteName','Mode 1 name',{ph:'Roulette'})+inp('text.pkRouletteSub','Mode 1 caption',{ph:'Spin the wheel'})+'</div>'+
   '<div class="bs-two">'+inp('text.pkRingName','Mode 2 name',{ph:'Boxing ring'})+inp('text.pkRingSub','Mode 2 caption',{ph:'Last stickman standing'})+'</div>'+
-  inp('text.pkRingStage','Mode 2 line above the ring',{ph:'Last one standing'})+'</div>';
+  inp('text.pkRingStage','Mode 2 line above the ring',{ph:'Last one standing'})+
+  inp('text.pkChaos','Mode 2 checkbox (everyone fights)',{ph:'💥 Pure chaos: everyone fights'})+inp('text.pkLuck','Mode 2 note under the ring',{ph:'Everyone has equal stats: pure luck. 🍀'})+'</div>';
 }
 const PRESETS=[['Original',{}],['Terracotta',{accent:'#a3452b',rust:'#c78100',maroon:'#6b2b3a'}],['Forest',{accent:'#3f7a5c',rust:'#b5651d',maroon:'#2f4f3e'}],['Ocean',{accent:'#3b6ea5',rust:'#d2793b',maroon:'#1f3b57'}],['Plum',{accent:'#7b5ea7',rust:'#c2587a',maroon:'#4a2c5a'}],['Graphite',{accent:'#4b5563',rust:'#b45309',maroon:'#1f2937'}]];
 function paneLook(){

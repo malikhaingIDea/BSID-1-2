@@ -115,7 +115,7 @@ st.textContent=`
 document.head.appendChild(st);
 
 /* ---------- editable words (admin: Studio > Words > Partner picker). Blank = the original wording below ---------- */
-const PKW={teams:'👥 Teams',toggle:'🎲 Partner picker',title:'Partner Picker',tag:"Random na, walang awayan. 😂 Pick who's in, then let luck (or fists) decide.",rouletteName:'Roulette',rouletteSub:'Spin the wheel',ringName:'Boxing ring',ringSub:'Last stickman standing',stageRingSub:'Last one standing'};
+const PKW={teams:'👥 Teams',toggle:'🎲 Partner picker',title:'Partner Picker',tag:"Random na, walang awayan. 😂 Pick who's in, then let luck (or fists) decide.",rouletteName:'Roulette',rouletteSub:'Spin the wheel',ringName:'Boxing ring',ringSub:'Last stickman standing',stageRingSub:'Last one standing',chaos:'💥 Pure chaos: everyone fights',luck:'Everyone has equal stats: pure luck. 🍀'};
 const W=k=>{const o=(window.BW_SITE&&window.BW_SITE.pk)||{};const v=o[k];return(typeof v==='string'&&v.trim())?v.trim():PKW[k];};
 
 /* ---------- toggle + shell ---------- */
@@ -126,8 +126,8 @@ seg.innerHTML='<button type="button" data-v="teams" aria-pressed="true">'+esc(W(
 const root=document.createElement('div');root.id='pkRoot';root.hidden=true;
 seg.after(root);
 root.innerHTML=`<div class="pk-hero"><h3 id="pkHT">${esc(W('title'))}</h3><p id="pkHP">${esc(W('tag'))}</p>
-<button type="button" class="pk-b pk-edit" id="pkEdit">✎ Edit title &amp; caption</button>
-<form class="pk-ef" id="pkEF" hidden autocomplete="off"><input class="field" id="pkEt" maxlength="60" aria-label="Picker title"><input class="field" id="pkEc" maxlength="160" aria-label="Picker caption"><div class="pk-efb"><button type="submit" class="pk-b pri">Save for everyone</button><button type="button" class="pk-b" id="pkEx">Cancel</button></div></form></div>
+<button type="button" class="pk-b pk-edit" id="pkEdit">✎ Edit words</button>
+<form class="pk-ef" id="pkEF" hidden autocomplete="off"><input class="field" id="pkEt" maxlength="60" aria-label="Picker title"><input class="field" id="pkEc" maxlength="160" aria-label="Picker caption"><input class="field" id="pkEk" maxlength="60" aria-label="Chaos option label" placeholder="Chaos option label"><input class="field" id="pkEl" maxlength="120" aria-label="Ring note" placeholder="Note under the ring"><div class="pk-efb"><button type="submit" class="pk-b pri">Save for everyone</button><button type="button" class="pk-b" id="pkEx">Cancel</button></div></form></div>
 <div class="pk-modes"><button type="button" class="pk-mode" data-m="roulette"><i>🎡</i><div><b id="pkRN">${esc(W('rouletteName'))}</b><span id="pkRS">${esc(W('rouletteSub'))}</span></div></button><button type="button" class="pk-mode" data-m="boxing"><i>🥊</i><div><b id="pkBN">${esc(W('ringName'))}</b><span id="pkBS">${esc(W('ringSub'))}</span></div></button></div>
 <div class="pk-grid">
 <section class="pk-card pk-pool"><h4>Who's in? <small id="pkCount"></small></h4>
@@ -506,7 +506,7 @@ function drawBox(){
 function paintBoxUI(){
   const n=B.list.length,alive=B.state==='bell'?n:B.list.filter(f=>f.state==='fight').length;
   let h='';
-  if(B.state==='ready')h=`<p>${n?`${n} fighter${n==1?'':'s'} in the ring.`:'Nobody in the ring yet.'}</p><p style="font-weight:400">${B.over?`Max ${ringCap()} per fight, so ${B.over} random ${B.over==1?'name was':'names were'} left out. Tick 💥 Pure chaos to include everyone. `:''}Everyone has equal stats: pure luck. 🍀</p>`;
+  if(B.state==='ready')h=`<p>${n?`${n} fighter${n==1?'':'s'} in the ring.`:'Nobody in the ring yet.'}</p><p style="font-weight:400">${B.over?`Max ${ringCap()} per fight, so ${B.over} random ${B.over==1?'name was':'names were'} left out. Tick “${esc(W('chaos'))}” to include everyone. `:''}${esc(W('luck'))}</p>`;
   else if(B.state==='bell'||B.state==='fight')h=`<p>${alive} still standing…</p>`+B.log.slice(0,5).map(l=>`<p style="font-weight:400">${esc(l)}</p>`).join('');
   else if(B.state==='done')h=`<p>Final standings</p><div class="pk-chips">${B.standings.map((f,i)=>`<span class="pk-chip"><span class="pk-head" style="${PH[f.p.k]?`background-image:url(${PH[f.p.k]})`:''}">${PH[f.p.k]?'':(i+1)}</span>${i<B.winners.length?'🏆 ':(i+1)+'. '}${esc(full(f.p.name))}</span>`).join('')}</div>`;
   logEl.innerHTML=h;
@@ -531,18 +531,19 @@ function applyWords(){
   const a=$('button[data-v="teams"]',seg),b=$('button[data-v="picker"]',seg);
   if(a&&a.textContent!==W('teams'))a.textContent=W('teams');
   if(b&&b.textContent!==W('toggle'))b.textContent=W('toggle');
-  stageTitle();
+  set('#pkChaosT',W('chaos'));
+  stageTitle();try{paintBoxUI();}catch(e){}
 }
 addEventListener('bw-studio',applyWords);
 /* admin-only: edit the title + caption right here */
 {const es=document.createElement('style');es.textContent='body:not(.admin) .pk-edit{display:none!important}.pk-edit{margin-top:8px}.pk-ef{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:560px}.pk-ef .field{margin:0}.pk-efb{display:flex;gap:8px;flex-wrap:wrap}.pk-ef[hidden]{display:none}';document.head.appendChild(es);}
-{const ef=$('#pkEF',root),et=$('#pkEt',root),ec=$('#pkEc',root),eb=$('#pkEdit',root);
- eb.addEventListener('click',()=>{et.value=W('title');ec.value=W('tag');ef.hidden=false;eb.hidden=true;ec.focus();});
+{const ef=$('#pkEF',root),et=$('#pkEt',root),ec=$('#pkEc',root),ek=$('#pkEk',root),el=$('#pkEl',root),eb=$('#pkEdit',root);
+ eb.addEventListener('click',()=>{et.value=W('title');ec.value=W('tag');ek.value=W('chaos');el.value=W('luck');ef.hidden=false;eb.hidden=true;ec.focus();});
  $('#pkEx',root).addEventListener('click',()=>{ef.hidden=true;eb.hidden=false;});
  ef.addEventListener('submit',async e=>{e.preventDefault();
-   const t=et.value.trim(),c=ec.value.trim();
+   const t=et.value.trim(),c=ec.value.trim(),k=ek.value.trim(),l=el.value.trim();
    if(typeof window.BW_QUICKEDIT!=='function')return toast('Open Studio > Text & logo to change this.');
-   const ok=await window.BW_QUICKEDIT({'text.pkTitle':t===PKW.title?'':t,'text.pkTag':c===PKW.tag?'':c});
+   const ok=await window.BW_QUICKEDIT({'text.pkTitle':t===PKW.title?'':t,'text.pkTag':c===PKW.tag?'':c,'text.pkChaos':k===PKW.chaos?'':k,'text.pkLuck':l===PKW.luck?'':l});
    if(ok){ef.hidden=true;eb.hidden=false;applyWords();toast('Saved for everyone');}
    else toast('Could not save. Try again, or use Studio > Text & logo.');
  });}
@@ -556,7 +557,7 @@ function paintMode(){
     paintRouletteUI();
   }else{
     size(BW,BH);stageTitle();
-    optsEl.innerHTML=`<label>Winners <input type="number" id="pkWn" min="1" step="1" inputmode="numeric"></label><label title="Put everyone you ticked into the ring (up to 60)"><input type="checkbox" id="pkChaos"> 💥 Pure chaos: everyone fights</label><label>Speed <select id="pkSp"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Share <select id="pkShare"><option value="1">📡 Live for everyone</option><option value="0">🔒 Just me (practice)</option></select></label>`;shareUI();
+    optsEl.innerHTML=`<label>Winners <input type="number" id="pkWn" min="1" step="1" inputmode="numeric"></label><label title="Put everyone you ticked into the ring (up to 60)"><input type="checkbox" id="pkChaos"> <span id="pkChaosT">${esc(W('chaos'))}</span></label><label>Speed <select id="pkSp"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Share <select id="pkShare"><option value="1">📡 Live for everyone</option><option value="0">🔒 Just me (practice)</option></select></label>`;shareUI();
     $('#pkChaos',root).checked=!!S.chaos;$('#pkSp',root).value=String(S.speed);syncWn();
     btnsEl.innerHTML=`<button type="button" class="pk-b pri" id="pkGo">🔔 Ring the bell</button><button type="button" class="pk-b" id="pkSkip">⏩ Skip to result</button><button type="button" class="pk-b" id="pkRes">🔀 Reshuffle ring</button>`;
     bSetup();
