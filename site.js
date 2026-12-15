@@ -583,6 +583,15 @@ async function publish(){
     if(e&&e.code==='permission-denied'&&!$('.bs-warn',pane))pane.insertAdjacentHTML('afterbegin','<div class="bs-warn"><b>Firestore blocked the save.</b> In Firebase Console › Firestore › Rules, allow admins to write the document <code>site_settings/studio</code> exactly like <code>site_settings/home_banner</code>, and allow everyone to read it. Then press Save for everyone again.</div>');
   }
 }
+/* quick edit from the page itself (used by the Partner picker's "Edit" button): saves like Studio > Save for everyone */
+window.BW_QUICKEDIT=async function(changes){
+  if(!document.body.classList.contains('admin')||!ref||!ov.hidden)return false;
+  draft=clone(saved);Object.keys(changes).forEach(k=>setP(draft,k,changes[k]));
+  let ok=false;
+  try{applyAll(draft);await publish();ok=JSON.stringify(saved)===JSON.stringify(draft);if(!ok)applyAll(saved);}
+  catch(e){console.warn(e);try{applyAll(saved);}catch(x){}}
+  draft=null;dirty=false;return ok;
+};
 async function uploadImg(file){
   const c=CFG.cloudinary||{};if(!c.cloudName||!c.uploadPreset)throw new Error('Cloudinary is not set in config.js');
   const fd=new FormData();fd.append('file',file);fd.append('upload_preset',c.uploadPreset);

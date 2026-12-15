@@ -125,7 +125,9 @@ seg.innerHTML='<button type="button" data-v="teams" aria-pressed="true">'+esc(W(
 (title?title.after(seg):panel.prepend(seg));
 const root=document.createElement('div');root.id='pkRoot';root.hidden=true;
 seg.after(root);
-root.innerHTML=`<div class="pk-hero"><h3 id="pkHT">${esc(W('title'))}</h3><p id="pkHP">${esc(W('tag'))}</p></div>
+root.innerHTML=`<div class="pk-hero"><h3 id="pkHT">${esc(W('title'))}</h3><p id="pkHP">${esc(W('tag'))}</p>
+<button type="button" class="pk-b pk-edit" id="pkEdit">✎ Edit title &amp; caption</button>
+<form class="pk-ef" id="pkEF" hidden autocomplete="off"><input class="field" id="pkEt" maxlength="60" aria-label="Picker title"><input class="field" id="pkEc" maxlength="160" aria-label="Picker caption"><div class="pk-efb"><button type="submit" class="pk-b pri">Save for everyone</button><button type="button" class="pk-b" id="pkEx">Cancel</button></div></form></div>
 <div class="pk-modes"><button type="button" class="pk-mode" data-m="roulette"><i>🎡</i><div><b id="pkRN">${esc(W('rouletteName'))}</b><span id="pkRS">${esc(W('rouletteSub'))}</span></div></button><button type="button" class="pk-mode" data-m="boxing"><i>🥊</i><div><b id="pkBN">${esc(W('ringName'))}</b><span id="pkBS">${esc(W('ringSub'))}</span></div></button></div>
 <div class="pk-grid">
 <section class="pk-card pk-pool"><h4>Who's in? <small id="pkCount"></small></h4>
@@ -532,6 +534,18 @@ function applyWords(){
   stageTitle();
 }
 addEventListener('bw-studio',applyWords);
+/* admin-only: edit the title + caption right here */
+{const es=document.createElement('style');es.textContent='body:not(.admin) .pk-edit{display:none!important}.pk-edit{margin-top:8px}.pk-ef{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:560px}.pk-ef .field{margin:0}.pk-efb{display:flex;gap:8px;flex-wrap:wrap}.pk-ef[hidden]{display:none}';document.head.appendChild(es);}
+{const ef=$('#pkEF',root),et=$('#pkEt',root),ec=$('#pkEc',root),eb=$('#pkEdit',root);
+ eb.addEventListener('click',()=>{et.value=W('title');ec.value=W('tag');ef.hidden=false;eb.hidden=true;ec.focus();});
+ $('#pkEx',root).addEventListener('click',()=>{ef.hidden=true;eb.hidden=false;});
+ ef.addEventListener('submit',async e=>{e.preventDefault();
+   const t=et.value.trim(),c=ec.value.trim();
+   if(typeof window.BW_QUICKEDIT!=='function')return toast('Open Studio > Text & logo to change this.');
+   const ok=await window.BW_QUICKEDIT({'text.pkTitle':t===PKW.title?'':t,'text.pkTag':c===PKW.tag?'':c});
+   if(ok){ef.hidden=true;eb.hidden=false;applyWords();toast('Saved for everyone');}
+   else toast('Could not save. Try again, or use Studio > Text & logo.');
+ });}
 function paintMode(){
   $$('.pk-mode',root).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===S.mode)));
   hideWin();P=[];
