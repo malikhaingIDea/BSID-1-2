@@ -11,6 +11,7 @@
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
   <script>try{if(localStorage.getItem("bw_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+  <script>try{if(localStorage.getItem("bw_calm")==="1")document.documentElement.classList.add("bw-calm")}catch(e){}</script>
   <!-- PWA Manifest & Icons -->
   <link rel="manifest" href="manifest.json">
   <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
@@ -2471,14 +2472,14 @@ function cardHTML(p){
   const rel = ago(created);
   const due = dueText(p);
   return `
-  <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" style="--c:${esc(cat.color)}">
+  <article class="card ${p.pinned ? "pinned" : ""} ${p.archived ? "archived" : ""}" data-pid="${esc(p.id)}" style="--c:${esc(cat.color)}">
     <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${urgBadge(p)}${p.subject && !catIsTitle(p) && evParts(p).second !== "" ? `<span class="subj">${esc(p.title)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
     <h2>${esc(p.subject ? p.subject : p.title)}</h2>
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
-    <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}</div>
+    <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}<button type="button" class="mini" data-share="${esc(p.id)}" aria-label="Share this announcement">🔗 Share</button></div>
     ${adminRow(p)}
   </article>`;
 }
@@ -2629,6 +2630,7 @@ enableIndexedDbPersistence(db).catch(() => {});
     annUnsub = onSnapshot(q, (snap) => {
       annAll = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
       applyPosts(); buildChips(); render();
+      (window.BW_DATA = window.BW_DATA || {}).posts = posts; window.dispatchEvent(new Event("bw-data"));
     }, (err) => {
       console.error(err);
       $("#board").innerHTML = `<div class="empty"><b>Couldn't load announcements</b>Check your connection and the Firestore rules in the setup guide.</div>`;
@@ -3413,6 +3415,7 @@ if (configured) {
   onSnapshot(query(collection(db, "resources"), orderBy("createdAt", "desc")), (snap) => {
     allResources = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderResources();
+    (window.BW_DATA = window.BW_DATA || {}).resources = allResources; window.dispatchEvent(new Event("bw-data"));
   });
 
 
@@ -5927,6 +5930,7 @@ if (configured) {
     polls = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p && typeof p.question === "string" && Array.isArray(p.options) && p.options.length >= 2)
       .map((p) => ({ ...p, options: p.options.filter((o) => o && o.id && typeof o.text === "string") }));
     renderPolls();
+    (window.BW_DATA = window.BW_DATA || {}).polls = polls; window.dispatchEvent(new Event("bw-data"));
   }, (err) => {
     console.error(err);
     listEl.innerHTML = '<div class="empty"><b>Couldn\'t load the polls</b>Check your connection and the Firestore rules for polls.</div>';
@@ -6283,6 +6287,7 @@ for (let i = 0; i < 14; i++){
 <script src="picker.js"></script>
 <script src="games.js"></script>
 <script src="site.js"></script>
+<script src="extras.js"></script>
 <script>
 (function(){
   var btn=document.getElementById("sizeBtn"),pop=document.getElementById("sizePop"),rg=document.getElementById("szRange"),val=document.getElementById("szVal");

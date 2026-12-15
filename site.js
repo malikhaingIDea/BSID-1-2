@@ -17,7 +17,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const CFG=window.BLOCKWALL||{};
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const CK='bw_studio_cache';
-const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem('bw_calm')==='1'}catch(e){return false}})();
 const FINE=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}})();
 const T0=performance.now();
 
@@ -157,7 +157,7 @@ function applyText(S){
   $$('.hero .cta .btn[data-go]').forEach((b,i)=>{const o=ORIG.cta[i]||{};const L=t['cta'+(i+1)],G=t['cta'+(i+1)+'Go'];
     if(b.textContent!==(L||o.label))b.textContent=L||o.label;b.dataset.go=G||o.go;});
   const logo=t.logo||ORIG.logo;$$('.brand .logo,.hero .lens img').forEach(i=>{if(i.getAttribute('src')!==logo)i.setAttribute('src',logo);});
-  window.BW_SITE=Object.assign(window.BW_SITE||{},{gamesLabel:t.gamesLabel||''});
+  window.BW_SITE=Object.assign(window.BW_SITE||{},{gamesLabel:t.gamesLabel||'',pk:{teams:t.pkTeams||'',toggle:t.pkToggle||'',title:t.pkTitle||'',tag:t.pkTag||'',rouletteName:t.pkRouletteName||'',rouletteSub:t.pkRouletteSub||'',ringName:t.pkRingName||'',ringSub:t.pkRingSub||'',stageRingSub:t.pkRingStage||''}});
   try{dispatchEvent(new Event('bw-studio'));}catch(e){}
 }
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -496,7 +496,13 @@ function paneWords(){
   '<div class="bs-two">'+inp('text.cta1','Button 1 text',{ph:(ORIG.cta[0]||{}).label})+sel('text.cta1Go','Button 1 opens',T,(ORIG.cta[0]||{}).go)+'</div>'+
   '<div class="bs-two">'+inp('text.cta2','Button 2 text',{ph:(ORIG.cta[1]||{}).label})+sel('text.cta2Go','Button 2 opens',T,(ORIG.cta[1]||{}).go)+'</div></div>'+
   '<div class="bs-card"><h3>Logo</h3>'+inp('text.logo','Logo image link (empty = original)')+'<div><button type="button" class="bs-b" data-a="upload" data-p="text.logo">⬆ Upload a logo</button></div></div>'+
-  '<div class="bs-card"><h3>Games button</h3>'+inp('text.gamesLabel','Name shown under the game icon',{ph:'Entertainment Zone'})+'</div>';
+  '<div class="bs-card"><h3>Games button</h3>'+inp('text.gamesLabel','Name shown under the game icon',{ph:'Entertainment Zone'})+'</div>'+
+  '<div class="bs-card"><h3>Partner picker (Partners tab)</h3><p class="bs-note">Rename the picker and its subtitle. Leave a box empty to keep the original.</p>'+
+  inp('text.pkTitle','Picker title',{ph:'Partner Picker'})+inp('text.pkTag','Subtitle (the line under the title)',{ph:"Random na, walang awayan. 😂 Pick who's in, then let luck (or fists) decide.",area:1})+
+  '<div class="bs-two">'+inp('text.pkTeams','Switch button 1 (the teams view)',{ph:'👥 Teams'})+inp('text.pkToggle','Switch button 2 (opens the picker)',{ph:'🎲 Partner picker'})+'</div>'+
+  '<div class="bs-two">'+inp('text.pkRouletteName','Mode 1 name',{ph:'Roulette'})+inp('text.pkRouletteSub','Mode 1 caption',{ph:'Spin the wheel'})+'</div>'+
+  '<div class="bs-two">'+inp('text.pkRingName','Mode 2 name',{ph:'Boxing ring'})+inp('text.pkRingSub','Mode 2 caption',{ph:'Last stickman standing'})+'</div>'+
+  inp('text.pkRingStage','Mode 2 line above the ring',{ph:'Last one standing'})+'</div>';
 }
 const PRESETS=[['Original',{}],['Terracotta',{accent:'#a3452b',rust:'#c78100',maroon:'#6b2b3a'}],['Forest',{accent:'#3f7a5c',rust:'#b5651d',maroon:'#2f4f3e'}],['Ocean',{accent:'#3b6ea5',rust:'#d2793b',maroon:'#1f3b57'}],['Plum',{accent:'#7b5ea7',rust:'#c2587a',maroon:'#4a2c5a'}],['Graphite',{accent:'#4b5563',rust:'#b45309',maroon:'#1f2937'}]];
 function paneLook(){

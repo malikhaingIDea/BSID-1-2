@@ -114,15 +114,19 @@ st.textContent=`
 `;
 document.head.appendChild(st);
 
+/* ---------- editable words (admin: Studio > Words > Partner picker). Blank = the original wording below ---------- */
+const PKW={teams:'👥 Teams',toggle:'🎲 Partner picker',title:'Partner Picker',tag:"Random na, walang awayan. 😂 Pick who's in, then let luck (or fists) decide.",rouletteName:'Roulette',rouletteSub:'Spin the wheel',ringName:'Boxing ring',ringSub:'Last stickman standing',stageRingSub:'Last one standing'};
+const W=k=>{const o=(window.BW_SITE&&window.BW_SITE.pk)||{};const v=o[k];return(typeof v==='string'&&v.trim())?v.trim():PKW[k];};
+
 /* ---------- toggle + shell ---------- */
 const title=$('.section-title',panel);
 const seg=document.createElement('div');seg.id='pkSeg';seg.className='pk-seg';
-seg.innerHTML='<button type="button" data-v="teams" aria-pressed="true">👥 Teams</button><button type="button" data-v="picker" aria-pressed="false">🎲 Partner picker</button>';
+seg.innerHTML='<button type="button" data-v="teams" aria-pressed="true">'+esc(W('teams'))+'</button><button type="button" data-v="picker" aria-pressed="false">'+esc(W('toggle'))+'</button>';
 (title?title.after(seg):panel.prepend(seg));
 const root=document.createElement('div');root.id='pkRoot';root.hidden=true;
 seg.after(root);
-root.innerHTML=`<div class="pk-hero"><h3>Partner Picker</h3><p>Random na, walang awayan. 😂 Pick who's in, then let luck (or fists) decide.</p></div>
-<div class="pk-modes"><button type="button" class="pk-mode" data-m="roulette"><i>🎡</i><div><b>Roulette</b><span>Spin the wheel</span></div></button><button type="button" class="pk-mode" data-m="boxing"><i>🥊</i><div><b>Boxing ring</b><span>Last stickman standing</span></div></button></div>
+root.innerHTML=`<div class="pk-hero"><h3 id="pkHT">${esc(W('title'))}</h3><p id="pkHP">${esc(W('tag'))}</p></div>
+<div class="pk-modes"><button type="button" class="pk-mode" data-m="roulette"><i>🎡</i><div><b id="pkRN">${esc(W('rouletteName'))}</b><span id="pkRS">${esc(W('rouletteSub'))}</span></div></button><button type="button" class="pk-mode" data-m="boxing"><i>🥊</i><div><b id="pkBN">${esc(W('ringName'))}</b><span id="pkBS">${esc(W('ringSub'))}</span></div></button></div>
 <div class="pk-grid">
 <section class="pk-card pk-pool"><h4>Who's in? <small id="pkCount"></small></h4>
 <div class="pk-pre"><button type="button" class="pk-b" data-p="all">All</button><button type="button" class="pk-b" data-p="none">None</button><button type="button" class="pk-b" data-p="free" id="pkFree" hidden>Still looking</button></div>
@@ -512,16 +516,32 @@ function paintBoxUI(){
 
 /* ---------- panels: options / buttons per mode ---------- */
 function busy(){root.classList.toggle('busy',R.spinning||starting||B.state==='bell'||B.state==='fight');}
+function stageTitle(){
+  const t=$('#pkTitle',root),s=$('#pkSub',root);if(!t||!s)return;
+  if(S.mode==='roulette'){t.textContent='🎡 '+W('rouletteName');s.textContent='';}
+  else{t.textContent='🥊 '+W('ringName');s.textContent=W('stageRingSub');}
+}
+/* re-word everything live when the admin saves new words in Studio (no reload needed) */
+function applyWords(){
+  const set=(sel,v)=>{const e=$(sel,root);if(e&&e.textContent!==v)e.textContent=v;};
+  set('#pkHT',W('title'));set('#pkHP',W('tag'));
+  set('#pkRN',W('rouletteName'));set('#pkRS',W('rouletteSub'));set('#pkBN',W('ringName'));set('#pkBS',W('ringSub'));
+  const a=$('button[data-v="teams"]',seg),b=$('button[data-v="picker"]',seg);
+  if(a&&a.textContent!==W('teams'))a.textContent=W('teams');
+  if(b&&b.textContent!==W('toggle'))b.textContent=W('toggle');
+  stageTitle();
+}
+addEventListener('bw-studio',applyWords);
 function paintMode(){
   $$('.pk-mode',root).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===S.mode)));
   hideWin();P=[];
   if(S.mode==='roulette'){
-    size(480,500);$('#pkTitle',root).textContent='🎡 Roulette';$('#pkSub',root).textContent='';
+    size(480,500);stageTitle();
     optsEl.innerHTML=`<label><input type="checkbox" id="pkRm" ${S.rm?'checked':''}> Remove the winner after each spin</label><label>Share <select id="pkShare"><option value="1">📡 Live for everyone</option><option value="0">🔒 Just me (practice)</option></select></label>`;shareUI();
     btnsEl.innerHTML=`<button type="button" class="pk-b pri" id="pkSpin">🎡 Spin the wheel</button><button type="button" class="pk-b" id="pkRst">Reset wheel</button>`;
     paintRouletteUI();
   }else{
-    size(BW,BH);$('#pkTitle',root).textContent='🥊 Boxing ring';$('#pkSub',root).textContent='Last one standing';
+    size(BW,BH);stageTitle();
     optsEl.innerHTML=`<label>Winners <input type="number" id="pkWn" min="1" step="1" inputmode="numeric"></label><label title="Put everyone you ticked into the ring (up to 60)"><input type="checkbox" id="pkChaos"> 💥 Pure chaos: everyone fights</label><label>Speed <select id="pkSp"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><label>Share <select id="pkShare"><option value="1">📡 Live for everyone</option><option value="0">🔒 Just me (practice)</option></select></label>`;shareUI();
     $('#pkChaos',root).checked=!!S.chaos;$('#pkSp',root).value=String(S.speed);syncWn();
     btnsEl.innerHTML=`<button type="button" class="pk-b pri" id="pkGo">🔔 Ring the bell</button><button type="button" class="pk-b" id="pkSkip">⏩ Skip to result</button><button type="button" class="pk-b" id="pkRes">🔀 Reshuffle ring</button>`;
@@ -595,7 +615,7 @@ async function publish(d){
     return true;
   }catch(e){
     console.warn('picker: could not go live',e);
-    toast(e&&e.code==='permission-denied'?'Live sharing is blocked by the Firestore rules (picker_live). Running just for you.':'Could not go live. Running just for you.');
+    toast(e&&e.code==='permission-denied'?'Live sharing is off: the Firestore rules need to allow the picker_live collection. This round runs just for you.':'Could not share this round live (check your connection). It runs just for you.');
     return false;
   }
 }
