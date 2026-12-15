@@ -1592,6 +1592,90 @@ html[data-theme="dark"]{--fbbg:#18191a}
   footer{padding:18px 0 80px}
 }
 
+/* ===== v1.7.5: phone spacing - compact text, but room to breathe ===== */
+@media (max-width:760px){
+  body{padding-bottom:76px; line-height:1.55}
+  .wrap{padding:0 16px}
+
+  /* quieter background so the page feels calmer */
+  .left-tools{opacity:.35}
+  .tsquare{opacity:.3}
+  .halftone{opacity:.3}
+
+  /* top bar */
+  .nav{padding:10px 16px 0; gap:8px}
+  .tabs{width:calc(100% + 32px); margin:4px -16px 0}
+  .tabs button{padding:0 16px}
+
+  /* home */
+  .hero{padding:24px 0 36px; gap:14px}
+  .cta{gap:10px; margin-top:8px}
+  .week{margin-top:18px; padding:14px 16px}
+
+  /* search + filters */
+  .controls{padding:12px 0 10px}
+  .toolrow{padding-top:12px; gap:10px}
+  .chips{gap:10px}
+  .chip{padding:7px 14px}
+  .section-title{margin:26px 4px 12px}
+
+  /* feed */
+  .grid{gap:16px}
+  .card{padding:16px 16px 14px; gap:10px}
+  .card h2{line-height:1.25}
+  .card p{line-height:1.6}
+  .meta{padding-top:10px}
+  .admin-row{padding-top:12px; margin-top:8px; gap:10px}
+  .srows{gap:8px}
+  .srow{padding:9px 12px}
+  .chk{padding:6px 0}
+  .empty{padding:44px 16px}
+  .banner{padding:14px 16px; margin:10px 0 18px}
+  .admin-panel{padding:16px; margin-bottom:20px}
+
+  /* calendar */
+  .cal-sheet{padding:16px 12px 14px}
+  .cal-top{padding-bottom:12px; margin-bottom:12px}
+  .legend-bar{gap:8px; margin-bottom:12px}
+  .cal-tools{padding:10px 12px; margin-bottom:12px}
+  .cgrid{gap:4px}
+  .cday{min-height:50px}
+  .cal-day{margin-top:18px; padding:16px}
+
+  /* gallery */
+  #galleryGrid{column-gap:8px}
+  .gcard{margin-bottom:8px; border-radius:8px}
+  .gal-bar{gap:10px; margin-bottom:14px}
+
+  /* officers */
+  #officersGrid{--gap:14px}
+  .off-intro{margin-bottom:16px}
+
+  /* partners */
+  .stats{gap:12px; margin:10px 0 16px}
+  .stat{padding:10px 12px}
+  .pbox{padding:16px}
+  .pwrap{gap:16px}
+  .prow,.trow{padding:9px 12px}
+  .phead{margin-bottom:12px}
+
+  /* poll */
+  .poll-hero{padding:18px 16px; margin-bottom:14px}
+  .poll-q,.poll-vote,.poll-res{padding:16px}
+  .poll-opt{min-height:44px; margin-bottom:10px}
+  .poll-list{gap:10px}
+
+  /* pop-ups */
+  .dlg{padding:20px 18px 22px}
+  .dlg h3{margin-bottom:14px}
+  label{margin:14px 0 6px}
+  .field{padding:11px 14px}
+  .actions{margin-top:20px; gap:12px}
+  .two{gap:12px}
+
+  footer{padding:28px 0 90px}
+}
+
 /* ===== v1.6.13: balanced desktop header ===== */
 @media (min-width:761px){
   .nav{row-gap:8px}
