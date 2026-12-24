@@ -16,11 +16,19 @@
 .frame-blueprint{background:#2f5578!important;padding:8px!important;outline:1px dashed #dbe8f5;outline-offset:-5px}
 .frame-stamp{background:#fffaf0!important;padding:10px!important;border:5px dotted #b99b6b}
 .frame-film .ci-cap{color:#fff}.frame-blueprint .ci-cap{color:#fff}.frame-stamp .ci-cap{color:#2c3440}
-.task-row{display:flex; flex:0 0 auto; width:100%; box-sizing:border-box; justify-content:flex-end; align-items:center; gap:8px; margin-top:auto; padding-top:8px; border-top:1px dashed var(--line)}
-.od-badge{margin-right:auto; padding:1px 6px; border:1px solid var(--urgent); border-radius:3px; color:var(--urgent); font:600 .72rem ui-monospace,monospace}
-.done-btn{min-height:32px; padding:4px 12px; border:1px solid var(--accent); border-radius:var(--radius); background:transparent; color:var(--accent-2); font-family:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
-.done-btn:hover{background:var(--accent-soft)}
-.done-btn.undo{border-color:var(--line); color:var(--muted)}
+.task-row{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; flex:0 0 auto; width:100%; box-sizing:border-box; margin-top:auto; padding-top:10px; border-top:1px dashed var(--line)}
+.od-badge,.done-btn{display:flex; align-items:center; justify-content:center; height:36px; box-sizing:border-box; padding:0 8px; border:0; border-radius:var(--radius); font-family:inherit; font-size:.8rem; font-weight:700; line-height:1; white-space:nowrap; color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.od-badge{grid-column:1; background:linear-gradient(#a0603a,#8f5230); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #643820}
+.done-btn{grid-column:2; cursor:pointer; background:linear-gradient(#557558,#466349); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #2f4532}
+.done-btn:hover{filter:brightness(1.07)}
+.done-btn:active{transform:translateY(3px); box-shadow:none}
+.done-btn.undo{background:linear-gradient(#77746b,#66635b); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #47453f}
+.task-row{margin-bottom:3px}
+#board .card{transform:none; rotate:0deg}
+#board .card .admin-row{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+#board .card .admin-row>button{min-width:0; min-height:34px; margin:0; padding:4px 2px; font-size:.78rem}
+#board .card .admin-row>[data-seen]{grid-column:1/-1}
+.fbar{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; align-items:center}.fbar .field{flex:1 1 200px; width:auto}.fchip{display:flex; gap:8px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:var(--radius)}
 </style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
@@ -2604,10 +2612,82 @@ document.addEventListener("click", async (e) => {
     catch { toast("Couldn't archive. Check your admin sign-in."); }
   }
 }, true);
+let FOLD = [], foldSub = false;   /* admin-made folders, oldest first; the last one is current */
+const folderOf = (p) => p.folder || termOf(p.createdAt);
+function folderBar(){
+  if (!foldSub && db){ foldSub = true; onSnapshot(doc(db, "site_settings", "folders"), (d) => { const x = d.data() || {}; FOLD = x.list || []; NEXT = x.next || ""; render(); semNotice(); }); }
+  let bar = $("#folderBar");
+  if (!bar){ bar = document.createElement("div"); bar.id = "folderBar"; $("#board").before(bar); }
+  const open = posts.filter((p) => !p.archived);
+  const html = showArchive && isAdmin ? `<div class="fbar"><input id="folderName" class="field" maxlength="40" placeholder="e.g. 2026–2027, 2nd sem" aria-label="New folder name"><button type="button" class="btn" id="folderAdd">+ New folder</button></div><div class="fbar">${NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`}</div><div class="fbar">${[...FOLD].reverse().map((f, i) => `<span class="fchip">📁 ${esc(f)}${i ? "" : " (current)"} <button type="button" class="mini" data-farch="${esc(f)}">Archive all (${open.filter((p) => folderOf(p) === f).length})</button></span>`).join("")}</div>` : "";
+  if (bar.dataset.h !== html){ bar.dataset.h = html; bar.innerHTML = html; }
+}
+document.addEventListener("click", async (e) => {
+  const add = e.target.closest("#folderAdd"), all = e.target.closest("[data-farch]");
+  if (!add && !all) return;
+  try {
+    if (add){
+      const name = $("#folderName").value.trim();
+      if (!name || FOLD.includes(name)) return void toast("Type a new folder name");
+      await setDoc(doc(db, "site_settings", "folders"), { list: [...FOLD, name] }, { merge: true });
+      toast("Folder added");
+    } else {
+      const f = all.dataset.farch, items = posts.filter((p) => !p.archived && folderOf(p) === f);
+      if (!items.length || !confirm(`Archive ${items.length} posts in "${f}"?`)) return;
+      for (const p of items) await updateDoc(doc(db, "announcements", p.id), { archived: true, folder: f });
+      toast("Archived");
+    }
+  } catch (err) { console.error(err); toast("Couldn't save. Check your admin sign-in."); }
+});
+let NEXT = "";
+function semDialog(title, text, ok, withInput){
+  return new Promise((done) => {
+    const d = document.createElement("dialog");
+    d.innerHTML = `<form class="dlg" method="dialog"><h2></h2><p></p>${withInput ? '<input class="field" maxlength="40" aria-label="Semester name" placeholder="e.g. 2026–2027, 2nd sem">' : ""}<div class="fbar">${ok !== "Got it" ? '<button class="btn" value="">Not yet</button>' : ""}<button class="btn primary" value="ok"></button></div></form>`;
+    d.querySelector("h2").textContent = title; d.querySelector("p").textContent = text; d.querySelector("[value=ok]").textContent = ok;
+    d.addEventListener("close", () => { const v = d.returnValue === "ok" ? (withInput ? d.querySelector("input").value.trim() : true) : null; d.remove(); done(v); });
+    document.body.append(d); d.showModal();
+  });
+}
+async function semNotice(){
+  if (isAdmin) return;
+  const key = NEXT ? "next:" + NEXT : FOLD.length ? "now:" + FOLD.at(-1) : "";
+  if (!key || localStorage.getItem("blockwall-sem-seen") === key || document.querySelector("dialog[open]")) return;
+  const ok = await semDialog(NEXT ? "New semester coming" : "Welcome to " + FOLD.at(-1),
+    NEXT ? `${NEXT} is about to start. Current posts will move to the Archive, where you can still open them.` : "Last semester's posts are in the Archive.", "Got it");
+  if (ok) localStorage.setItem("blockwall-sem-seen", key);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("#semPlan, #semStart, #semCancel"); if (!b) return;
+  const ref = doc(db, "site_settings", "folders");
+  try {
+    if (b.id === "semPlan"){
+      const name = await semDialog("Start new semester", "Name it. Classmates get a heads-up first; nothing moves until you tap Start it now.", "Send heads-up", true);
+      if (!name) return;
+      if (FOLD.includes(name)) return void toast("That folder already exists");
+      await setDoc(ref, { next: name }, { merge: true }); toast("Heads-up sent");
+    } else if (b.id === "semCancel"){ await setDoc(ref, { next: "" }, { merge: true }); }
+    else {
+      const name = NEXT, all = (await getDocs(collection(db, "announcements"))).docs.map((d) => ({ id: d.id, ...d.data() }));
+      const old = all.filter((p) => !p.archived && !p.pinned && !(p.publishAt > Date.now())).slice(0, 499);
+      if (!await semDialog("Start " + name + "?", `${old.length} posts will move to the Archive. Pinned and scheduled posts stay.`, "Start semester")) return;
+      const batch = writeBatch(db);
+      old.forEach((p) => batch.update(doc(db, "announcements", p.id), { archived: true, folder: folderOf(p) }));
+      batch.set(ref, { list: [...FOLD, name], next: "" });
+      await batch.commit(); toast(name + " started");
+    }
+  } catch (err) { console.error(err); toast("Couldn't save. Check your admin sign-in."); }
+});
+function fillFolder(){
+  if (!$("#pFolder")) $("#pPublish").insertAdjacentHTML("afterend", '<label style="display:block;margin:8px 0">Folder <select id="pFolder" class="field"></select></label>');
+  const p = editingId && posts.find((x) => x.id === editingId), val = p ? p.folder || "" : FOLD.at(-1) || "";
+  $("#pFolder").innerHTML = '<option value="">Automatic (by date posted)</option>' + FOLD.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+  $("#pFolder").value = val;
+}
 function folders(list){
   const g = {};
-  list.forEach((p) => (g[termOf(p.createdAt)] ||= []).push(p));
-  return Object.keys(g).sort().reverse().map((t, i) => `<details class="term" ${i || searchText ? (searchText ? "open" : "") : "open"}><summary>📁 ${t} (${g[t].length})</summary>${renderCards(g[t])}</details>`).join("");
+  list.forEach((p) => (g[folderOf(p)] ||= []).push(p));
+  return Object.keys(g).sort((a, b) => FOLD.indexOf(b) - FOLD.indexOf(a) || b.localeCompare(a)).map((t, i) => `<details class="term" ${i || searchText ? (searchText ? "open" : "") : "open"}><summary>📁 ${esc(t)} (${g[t].length})</summary>${renderCards(g[t])}</details>`).join("");
 }
 function cardHTML(p){
   const cat = catOf(p);
@@ -2735,6 +2815,7 @@ function render(){
   const list = filtered();
   const nArch = posts.filter(p => p.archived).length;
   $("#archN").textContent = nArch;
+  folderBar();
   if (!$("#doneViewBtn")) $("#archBtn").insertAdjacentHTML("afterend", '<button type="button" class="chip" id="doneViewBtn"></button>');
   $("#doneViewBtn").textContent = "My done";
   $("#doneViewBtn").setAttribute("aria-pressed", String(showDone));
@@ -2753,7 +2834,7 @@ function render(){
       : `<div class="empty"><b>${bare ? "All caught up" : "No matches"}</b>${bare ? "No active announcements right now. Older ones are in the Archive." : "Try a different word or choose another category."}</div>`);
     return;
   }
-  const tools = (showDone ? "<p>Your finished tasks. Tap Undo done to bring one back.</p>" : "") + (showArchive && isAdmin ? '<button type="button" class="btn" id="oldTermBtn">Archive past semesters</button>' : "");
+  const tools = (showDone ? "<p>Your finished tasks. Tap Undo done to bring one back.</p>" : "");
   board.innerHTML = head + tools + (showArchive ? folders(list) : renderCards(list)) + (posts.length >= annLimit ? `<div style="text-align:center;margin:18px 0"><button type="button" class="btn" id="annMore">Load older announcements</button></div>` : "");
 }
 
@@ -4027,7 +4108,7 @@ function openPost(p, presetDate){
     $("#pPublish").value = d ? `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}` : ""; }
   $("#pPin").checked = p ? !!p.pinned : false;
   $("#postErr").textContent = "";
-  $("#postDlg").showModal();
+  (fillFolder(), $("#postDlg").showModal());
 }
 $("#fab").addEventListener("click", () => openPost(null, view === "calendar" ? calSel : ""));
 
@@ -4053,6 +4134,7 @@ $("#postForm").addEventListener("submit", async (e) => {
     eventTime: date ? $("#pTime").value : "",
     checklist: $("#pList").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 30),
     pinned: $("#pPin").checked,
+    folder: $("#pFolder") ? $("#pFolder").value : "",
     publishAt: $("#pPublish").value ? new Date($("#pPublish").value).getTime() : 0
   };
   const btn = $("#postGo"); btn.disabled = true;
