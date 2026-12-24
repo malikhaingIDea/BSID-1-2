@@ -7,7 +7,10 @@
   <meta name="theme-color" content="#ece3d0">
   <!-- intro splash: hides the page for a moment so there is no flash; site.js removes it (CSS failsafe after 3s) -->
   <script>try{if(!sessionStorage.getItem("bw_splash")&&localStorage.getItem("bw_splash_off")!=="1")document.documentElement.classList.add("bw-pre")}catch(e){}</script>
-  <style>html.bw-pre body{visibility:hidden;animation:bwRev 0s linear 3s forwards}@keyframes bwRev{to{visibility:visible}}#bwSplash{visibility:visible}</style>
+  <style>html.bw-pre body{visibility:hidden;animation:bwRev 0s linear 3s forwards}@keyframes bwRev{to{visibility:visible}}#bwSplash{visibility:visible}html[data-theme="dark"] .btn.arrange[aria-pressed="true"]{color:var(--accent-ink)}
+.skip{position:absolute;left:8px;top:-80px;z-index:9999;padding:10px 14px;background:var(--paper);color:var(--ink);border:2px solid var(--accent)}
+.skip:focus{top:8px}
+</style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
   <script>try{if(localStorage.getItem("bw_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
@@ -1371,30 +1374,42 @@ body.admin .poll-adminonly{display:inline-block}
    Toggle button next to the sound button; the choice is saved on the device (bw_theme). */
 html[data-theme="dark"]{
   color-scheme:dark;
-  --board:#1b1f27 !important; --board-2:#232832 !important; --paper:#262b35 !important;
-  --ink:#ece6d8 !important; --muted:#a4abb7 !important; --line:#3b4252 !important;
-  --accent:#5d819f !important; --accent-2:#486a87 !important; --accent-soft:rgba(93,129,159,.2) !important; --accent-ink:#fdfbf7 !important;
-  --maroon:#d6788b !important; --rust:#e0845f !important; --wood:#5a4e3a !important; --wood-2:#7a6a4d !important;
-  --urgent:#e0845f !important; --general:#a89f8c !important;
-  --shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 10px 22px -14px rgba(0,0,0,.7) !important;
+  --board:#1e1d1b !important;
+  --board-2:#262421 !important;
+  --paper:#2e2b27 !important;
+  --ink:#ece5d8 !important;
+  --muted:#b8ae9f !important;
+  --line:#4a453d !important;
+  --accent:#9db8c9 !important;
+  --accent-2:#b5cbd9 !important;
+  --accent-ink:#1e1d1b !important;
+  --maroon:#d9a5a8 !important;
+  --rust:#d9a57e !important;
+  --urgent:#e09a86 !important;
+  --general:#b5ac9a !important;
+  --wood:#5a4e3c !important;
+  --wood-2:#7d6d52 !important;
+  --pin:#d9a57e !important;
+  --accent-soft:rgba(157,184,201,.16) !important;
+  --shadow:0 1px 0 rgba(255,245,230,.04) inset, 0 10px 22px -14px rgba(0,0,0,.65) !important;
 }
 html[data-theme="dark"] body{
   background-image:
-    linear-gradient(rgba(150,180,210,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150,180,210,.07) 1px, transparent 1px),
-    linear-gradient(rgba(150,180,210,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150,180,210,.035) 1px, transparent 1px);
+    linear-gradient(rgba(236,229,216,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236,229,216,.045) 1px, transparent 1px),
+    linear-gradient(rgba(236,229,216,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236,229,216,.022) 1px, transparent 1px);
   background-size:120px 120px,120px 120px,24px 24px,24px 24px;
 }
-html[data-theme="dark"] .nav{background:rgba(27,31,39,.92)}
+html[data-theme="dark"] .nav{background:rgba(30,29,27,.94)}
 html[data-theme="dark"] .left-tools{filter:drop-shadow(8px 12px 10px rgba(0,0,0,.45)) brightness(.78)}
 html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select{background-color:var(--board); color:var(--ink)}
 html[data-theme="dark"] ::placeholder{color:var(--muted); opacity:.85}
 html[data-theme="dark"] img.logo, html[data-theme="dark"] .brand .logo{background:#ece3d0}
-html[data-theme="dark"] #swatchDock > button{background:#8a2a2a !important; color:#fdfbf7 !important; border-color:#0e1014 !important; box-shadow:3px 3px 0 #0e1014 !important}
-html[data-theme="dark"] #moodboardBanner{background:#262b35 !important; background-image:none !important; color:var(--ink) !important; border-color:#6b6454 !important}
-html[data-theme="dark"] #moodboardBanner *{border-color:#6b6454 !important}
-html[data-theme="dark"] #moodboardBanner [style*="color:#7a1c1c"], html[data-theme="dark"] #bannerTag{color:#e59aa8 !important}
+html[data-theme="dark"] #swatchDock > button{background:var(--accent) !important; color:var(--accent-ink) !important; border-color:var(--board) !important; box-shadow:3px 3px 0 #121110 !important}
+html[data-theme="dark"] #moodboardBanner{background:var(--paper) !important; background-image:none !important; color:var(--ink) !important; border-color:var(--line) !important}
+html[data-theme="dark"] #moodboardBanner *{border-color:var(--line) !important}
+html[data-theme="dark"] #moodboardBanner [style*="color:#7a1c1c"], html[data-theme="dark"] #bannerTag{color:var(--maroon) !important}
 html[data-theme="dark"] #themeBtn{color:var(--maroon)}
 html[data-theme="dark"] #bwSpot{opacity:.12}
 
@@ -1722,6 +1737,7 @@ body:not(.admin) #bkBtn{display:none}
 <script src="config.js"></script>
 </head>
 <body>
+<a class="skip" href="#board" onclick="event.preventDefault();var m=document.getElementById('board');m.tabIndex=-1;m.focus()">Skip to main content</a>
 <nav class="nav">
   <a class="brand" href="#home" data-tab="home">
     <img src="assets/logo.png" alt="" class="logo"> BSID <span>1-2</span>
@@ -2997,6 +3013,7 @@ function paintOfBar(){
       + `<button class="btn" type="button" id="ofInboxBtn" hidden>Inbox <span id="ofInboxN"></span></button>`;
   }
   if (mine){
+    ofAutoOnline(mine);
     const st = ofStatus(mine);
     bar.querySelectorAll("[data-of-status]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ofStatus === st)));
     const inp = $("#ofNow");   // never overwrite what the officer is typing
@@ -3005,6 +3022,28 @@ function paintOfBar(){
   bar.hidden = false;
   ofSubscribeInbox(); paintInboxBadge();
 }
+/* Online on sign-in, unless the officer last chose Busy */
+let ofAutoKey = "";
+async function ofAutoOnline(mine){
+  if (!curUser || !db) return;
+  const key = curUser.uid + "/" + mine.id;
+  if (ofAutoKey === key) return;
+  ofAutoKey = key;
+  const busy = (mine.statusPref || mine.status) === "busy";
+  try { await updateDoc(doc(db, "officers", mine.id), { status: busy ? "busy" : "online", ...(busy ? { statusPref: "busy" } : {}), statusAt: serverTimestamp() }); }
+  catch (err) { console.error(err); ofAutoKey = ""; }
+}
+/* show Offline before signing out; statusPref is left alone */
+async function ofSignOut(){
+  const mine = curUser && ofMine();
+  if (mine && db){
+    const keep = (mine.statusPref || mine.status) === "busy" ? { statusPref: "busy" } : {};
+    const write = updateDoc(doc(db, "officers", mine.id), { status: "offline", ...keep, statusAt: serverTimestamp() }).catch(console.error);
+    await Promise.race([write, new Promise((r) => setTimeout(r, 2000))]);
+  }
+  ofAutoKey = "";
+  await signOut(auth);
+}
 async function ofSave(patch, okMsg){
   const mine = ofMine(); if (!mine || !db) return;
   try { await updateDoc(doc(db, "officers", mine.id), { ...patch, statusAt: serverTimestamp() }); toast(okMsg); }
@@ -3012,7 +3051,7 @@ async function ofSave(patch, okMsg){
 }
 $("#ofMe").addEventListener("click", (e) => {
   const s = e.target.closest("[data-of-status]");
-  if (s) return void ofSave({ status: s.dataset.ofStatus }, "Status: " + OF_STATUS[s.dataset.ofStatus]);
+  if (s) return void ofSave({ status: s.dataset.ofStatus, statusPref: s.dataset.ofStatus }, "Status: " + OF_STATUS[s.dataset.ofStatus]);
   if (e.target.closest("#ofInboxBtn")) ofOpenInbox();
 });
 $("#ofMe").addEventListener("submit", (e) => {
@@ -3824,7 +3863,7 @@ $("#pwEye").addEventListener("click", () => {
 });
 $("#password").addEventListener("keyup", (e) => { if (e.getModifierState) $("#capsHint").hidden = !e.getModifierState("CapsLock"); });
 $("#proBtn").addEventListener("click", async () => {
-  if (isAdmin){ await signOut(auth); toast("Logged out"); return; }
+  if (isAdmin){ await ofSignOut(); toast("Logged out"); return; }
   if (!SHARED_ADMIN){ toast("The admin account isn't set in config.js yet (adminEmail)."); return; }
   $("#loginErr").textContent = "";
   $("#email").value = SHARED_ADMIN;
@@ -5022,7 +5061,7 @@ if (configured) {
   });
   $("#signBtn").addEventListener("click", async () => {
     if (isAdmin){ openAsDlg(); return; }
-    if (member){ if (confirm("Sign out?")) { await signOut(auth); lsSet("blockwall-me", ""); document.body.classList.remove("member"); toast("Signed out"); } return; }
+    if (member){ if (confirm("Sign out?")) { await ofSignOut(); lsSet("blockwall-me", ""); document.body.classList.remove("member"); toast("Signed out"); } return; }
     openSignDlg(curUser ? "claim" : "google");
   });
   $("#signPick").addEventListener("change", signPickHint);
@@ -5071,7 +5110,7 @@ if (configured) {
     try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it in Chrome or Safari."); }
     catch { prompt("Copy this link and open it in Chrome or Safari:", url); }
   });
-  $("#signOutBtn").addEventListener("click", async () => { await signOut(auth); $("#signDlg").close(); });
+  $("#signOutBtn").addEventListener("click", async () => { await ofSignOut(); $("#signDlg").close(); });
   $("#claimGo").addEventListener("click", async () => {
     const name = $("#signName").value; $("#claimErr").textContent = "";
     if (!name) return void ($("#claimErr").textContent = "Choose your name from the list.");
