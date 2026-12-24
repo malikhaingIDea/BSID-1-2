@@ -36,6 +36,43 @@
 #doneViewBtn, .arch-head [data-arch-back]{display:none}
 .atabs [aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
 #board .card .task-row{margin-top:10px}
+dialog.sempage{border-radius:0 !important; position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; padding:clamp(12px,4vw,48px); box-sizing:border-box; overflow:auto; color:#2c3440; background:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px) 0 0/28px 28px,#3d5266}
+dialog.sempage[open]{display:flex}
+.sempage .sheet{margin:auto; width:min(370px,100%); max-height:100%; overflow:auto; box-sizing:border-box; padding:34px 26px 24px; border:2px solid var(--ink); outline:9px solid var(--paper); border-radius:2px; background:var(--paper); color:var(--ink); text-align:center; font-family:var(--body); box-shadow:0 30px 60px -18px rgba(0,0,0,.6); animation:semIn .5s cubic-bezier(.2,.9,.3,1)}
+.sempage img{display:block; width:auto; height:128px; margin:0 auto}
+.sempage h2{font-family:var(--display); font-weight:700; font-size:1.9rem; line-height:1.12; letter-spacing:-.02em; color:var(--maroon); margin:16px 0 14px; text-wrap:balance}
+.sempage .semdim{display:flex; justify-content:center; color:var(--accent-2); margin-bottom:24px}
+.sempage .lead{margin:0; font-weight:600; font-size:1rem; overflow-wrap:anywhere}
+.sempage .acts{display:grid; gap:10px}
+.sempage button{min-height:50px; border-radius:8px; border:1.5px solid var(--accent-2); background:transparent; color:var(--accent-2); font-family:inherit; font-size:1rem; font-weight:600; cursor:pointer}
+.sempage button[data-s="go"],.sempage button[data-s="info"]:only-child{background:var(--accent-2); color:var(--paper); box-shadow:0 4px 0 var(--ink)}
+.sempage button:active{transform:translateY(2px)}
+.sempage button:focus-visible{outline:3px solid var(--wood-2); outline-offset:2px}
+.sempage ul{list-style:none; margin:22px 0 0; padding:0; text-align:left}
+.sempage ul[hidden]{display:none}
+.sempage li{margin-top:10px}
+.sempage summary{cursor:pointer; list-style:none; font-weight:600; overflow-wrap:anywhere}
+.sempage summary::-webkit-details-marker{display:none}
+.sempage summary::after{content:"+"; float:right; margin-left:8px}
+.sempage details[open]>summary::after{content:"−"}
+.sempage li>details>summary{padding:12px 14px; border-radius:4px 14px 4px 4px; background:var(--wood); box-shadow:0 2px 0 var(--wood-2); font-family:var(--display); font-size:1.05rem}
+.sempage summary span{font-family:var(--mono); font-size:.75rem; margin-left:6px}
+.sempage .sf-item{margin:6px 0 0 10px; padding:10px 12px; border:1px solid var(--line); border-radius:4px; background:#fffdf7}
+.sempage .sf-item p{margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere}
+.sempage .sf-item small{display:block; margin-top:6px; color:var(--rust); font-family:var(--mono)}
+dialog.sempage{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/28px 28px, linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/28px 28px, #3d5266}
+dialog.sempage::before,dialog.sempage::after{content:""; position:fixed; width:80vmax; height:80vmax; border-radius:50%; pointer-events:none; background:radial-gradient(circle,rgba(216,194,154,.38),transparent 65%); top:-30vmax; left:-30vmax; animation:semGlow 11s ease-in-out infinite alternate}
+dialog.sempage::after{background:radial-gradient(circle,rgba(160,60,85,.4),transparent 65%); top:auto; left:auto; bottom:-30vmax; right:-30vmax; animation-duration:14s; animation-direction:alternate-reverse}
+.sempage .sheet{position:relative; z-index:1; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.7),transparent 70%)}
+dialog.sempage::before{width:auto; height:auto; inset:-20% -80%; border-radius:0; background:linear-gradient(115deg,transparent 36%,rgba(255,232,190,.3) 43%,transparent 49%,transparent 52%,rgba(255,232,190,.18) 56%,transparent 61%); animation:semRay 7s ease-in-out infinite alternate}
+@keyframes semRay{from{transform:translateX(-28%)} to{transform:translateX(28%)}}
+@keyframes semGlow{to{transform:translate(22vmax,18vmax) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){dialog.sempage,dialog.sempage::before,dialog.sempage::after{animation:none}}
+.sempage .semhint{display:block; margin:18px 0 -8px; font-size:.75rem; color:var(--muted)}
+#semLock img{transition:transform .2s, filter .2s}
+#semLock img:active{transform:scale(1.12); filter:drop-shadow(0 0 14px var(--wood-2)); transition-duration:2s}
+@keyframes semIn{from{opacity:0; transform:translateY(24px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.sempage .sheet{animation:none}}
 </style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
@@ -2633,7 +2670,7 @@ function folderBar(){
   if (home){
     let box = $("#semHome");
     if (!box){ box = document.createElement("div"); box.id = "semHome"; home.prepend(box); }
-    const h = !isAdmin ? "" : NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`;
+    const h = !isAdmin ? "" : `<button type="button" class="mini" id="semPreview">Preview notice page</button>` + (NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`);
     if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
   }
   if (bar.dataset.h !== html){ bar.dataset.h = html; bar.innerHTML = html; }
@@ -2663,21 +2700,61 @@ let NEXT = "";
 function semDialog(title, text, ok, withInput){
   return new Promise((done) => {
     const d = document.createElement("dialog");
-    d.innerHTML = `<form class="dlg" method="dialog"><h2></h2><p></p>${withInput ? '<input class="field" maxlength="40" aria-label="Semester name" placeholder="e.g. 2026–2027, 2nd sem">' : ""}<div class="fbar">${ok !== "Got it" ? '<button class="btn" value="">Not yet</button>' : ""}<button class="btn primary" value="ok"></button></div></form>`;
+    d.innerHTML = `<form class="dlg" method="dialog"><h2></h2><p></p>${withInput ? '<input class="field" maxlength="40" aria-label="Semester name" placeholder="e.g. 1st Year, 2nd Sem">' : ""}<div class="fbar">${ok !== "Got it" ? '<button class="btn" value="">Not yet</button>' : ""}<button class="btn primary" value="ok"></button></div></form>`;
     d.querySelector("h2").textContent = title; d.querySelector("p").textContent = text; d.querySelector("[value=ok]").textContent = ok;
     d.addEventListener("close", () => { const v = d.returnValue === "ok" ? (withInput ? d.querySelector("input").value.trim() : true) : null; d.remove(); done(v); });
     document.body.append(d); d.showModal();
   });
 }
-async function semNotice(){
+function semPage(name, coming, done, locked){
+  const d = document.createElement("dialog"); d.className = "sempage";
+  d.innerHTML = `<div class="sheet"><img src="assets/logo.png" alt="BSID 1-2"><h2>${coming ? "New semester incoming" : "New semester is here"}</h2><div class="semdim"><p class="lead"></p></div><div class="acts">${locked ? "" : '<button type="button" data-s="go">Continue</button>'}<button type="button" data-s="info">Open announcements</button></div><ul hidden></ul>${locked ? '<small class="semhint">Admin? Hold the logo.</small>' : ""}</div>`;
+  d.querySelector(".lead").textContent = name;
+  d.addEventListener("click", (e) => {
+    const k = e.target.dataset.s;
+    if (k === "go") d.close();
+    if (k === "info"){
+      const ul = d.querySelector("ul"); ul.hidden = !ul.hidden; if (ul.hidden) return;
+      const g = {};
+      posts.filter((p) => !p.archived && !(Number(p.publishAt) > Date.now())).forEach((p) => (g[p.subject || catOf(p).name] ||= []).push(p));
+      const item = (p) => `<details class="sf-item"><summary>${esc(p.title || p.subject || catOf(p).name)}</summary>${dueText(p) ? `<small>${esc(dueText(p))}</small>` : ""}${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${(p.checklist || []).map((t) => `<p>• ${esc(t)}</p>`).join("")}${!p.body && !(p.checklist || []).length ? "<p>No other details.</p>" : ""}</details>`;
+      ul.innerHTML = Object.keys(g).sort((x, y) => x.localeCompare(y)).map((k) => `<li><details><summary>${esc(k)} <span>${g[k].length}</span></summary>${g[k].map(item).join("")}</details></li>`).join("") || "<li>No announcements right now.</li>";
+    }
+  });
+  if (locked){
+    d.id = "semLock";
+    d.addEventListener("cancel", (e) => e.preventDefault());
+    /* hidden admin way in: press and hold the icon for 2 seconds */
+    const icon = d.querySelector("img"); let hold;
+    icon.draggable = false;
+    icon.style.cssText = "-webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:none";
+    icon.addEventListener("contextmenu", (e) => e.preventDefault());
+    icon.addEventListener("pointerdown", () => { clearTimeout(hold); hold = setTimeout(() => $("#proBtn").click(), 2000); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((t) => icon.addEventListener(t, () => clearTimeout(hold)));
+  }
+  d.addEventListener("close", () => {
+    if (locked && !d.dataset.release) return void d.showModal();   // some phones force-close on Back
+    d.remove(); if (done) done();
+  });
+  document.body.append(d); d.showModal();
+}
+window.addEventListener("blockwall-auth", () => { if (foldSub) semNotice(); });
+function semNotice(){
+  const lock = $("#semLock");
+  if (lock && (isAdmin || !NEXT)){ lock.dataset.release = "1"; lock.close(); lock.remove(); }
   if (isAdmin) return;
-  const key = NEXT ? "next:" + NEXT : FOLD.length ? "now:" + FOLD.at(-1) : "";
+  if (NEXT){
+    const open = $("#semLock");
+    if (open) open.querySelector(".lead").textContent = NEXT;
+    else semPage(NEXT, true, null, true);
+    return;
+  }
+  const key = FOLD.length ? "now:" + FOLD.at(-1) : "";
   if (!key || localStorage.getItem("blockwall-sem-seen") === key || document.querySelector("dialog[open]")) return;
-  const ok = await semDialog(NEXT ? "New semester coming" : "Welcome to " + FOLD.at(-1),
-    NEXT ? `${NEXT} is about to start. Current posts will move to the Archive, where you can still open them.` : "Last semester's posts are in the Archive.", "Got it");
-  if (ok) localStorage.setItem("blockwall-sem-seen", key);
+  semPage(FOLD.at(-1), false, () => localStorage.setItem("blockwall-sem-seen", key));
 }
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("#semPreview")) return semPage(NEXT || "1st Year, 2nd Sem", true);
   const b = e.target.closest("#semPlan, #semStart, #semCancel"); if (!b) return;
   const ref = doc(db, "site_settings", "folders");
   try {
