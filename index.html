@@ -16,11 +16,11 @@
 .frame-blueprint{background:#2f5578!important;padding:8px!important;outline:1px dashed #dbe8f5;outline-offset:-5px}
 .frame-stamp{background:#fffaf0!important;padding:10px!important;border:5px dotted #b99b6b}
 .frame-film .ci-cap{color:#fff}.frame-blueprint .ci-cap{color:#fff}.frame-stamp .ci-cap{color:#2c3440}
-.task-row{display:flex; flex:0 0 auto; width:100%; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:8px 0}
-.od-badge{padding:5px 10px; border-radius:4px; background:#b3261e; color:#fff; font-weight:700; font-size:.8rem}
-.done-btn{margin-left:auto; min-height:44px; padding:9px 18px; border:0; border-radius:22px; background:#1f7a4d; color:#fff; font:700 .9rem inherit; font-family:inherit; cursor:pointer; box-shadow:0 3px 0 #13502f}
-.done-btn:active{transform:translateY(3px); box-shadow:none}
-.done-btn.undo{background:var(--paper); color:var(--ink); border:2px solid var(--line); box-shadow:none}
+.task-row{display:flex; flex:0 0 auto; width:100%; box-sizing:border-box; justify-content:flex-end; align-items:center; gap:8px; margin-top:auto; padding-top:8px; border-top:1px dashed var(--line)}
+.od-badge{margin-right:auto; padding:1px 6px; border:1px solid var(--urgent); border-radius:3px; color:var(--urgent); font:600 .72rem ui-monospace,monospace}
+.done-btn{min-height:32px; padding:4px 12px; border:1px solid var(--accent); border-radius:var(--radius); background:transparent; color:var(--accent-2); font-family:inherit; font-size:.8rem; font-weight:600; cursor:pointer}
+.done-btn:hover{background:var(--accent-soft)}
+.done-btn.undo{border-color:var(--line); color:var(--muted)}
 </style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
@@ -2585,7 +2585,7 @@ let showDone = false;
 const myDone = () => new Set((member && member.done) || JSON.parse(localStorage.getItem("blockwall-mine") || "[]"));
 const isMine = (p) => myDone().has(p.id);
 const doneBtn = (p) => DEADLINE_LIKE.has(p.category) || dueText(p)
-  ? `<span class="task-row">${isPast(p) && !isMine(p) ? '<span class="od-badge">⚠ Overdue</span>' : ""}<button type="button" class="done-btn${isMine(p) ? " undo" : ""}" data-mine="${esc(p.id)}">${isMine(p) ? "↩ Undo done" : "✓ Mark as done"}</button></span>` : "";
+  ? `<span class="task-row">${isPast(p) && !isMine(p) ? '<span class="od-badge">Overdue</span>' : ""}<button type="button" class="done-btn${isMine(p) ? " undo" : ""}" data-mine="${esc(p.id)}">${isMine(p) ? "↩ Undo done" : "✓ Done"}</button></span>` : "";
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-mine]");
   if (b){
@@ -2620,12 +2620,12 @@ function cardHTML(p){
     <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${urgBadge(p)}${p.subject && !catIsTitle(p) && evParts(p).second !== "" ? `<span class="subj">${esc(p.title)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
     <h2>${esc(p.subject ? p.subject : p.title)}</h2>
-    ${doneBtn(p)}
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
     <div class="meta"><span>Posted ${esc(fmt.format(created))}</span>${rel ? `<span>(${rel})</span>` : ""}${edited ? `<span>Edited ${esc(fmt.format(toDate(p.updatedAt)))}</span>` : ""}<button type="button" class="mini" data-share="${esc(p.id)}" aria-label="Share this announcement">🔗 Share</button></div>
     ${adminRow(p)}
+    ${doneBtn(p)}
   </article>`;
 }
 
