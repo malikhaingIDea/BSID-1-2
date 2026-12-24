@@ -10,6 +10,12 @@
   <style>html.bw-pre body{visibility:hidden;animation:bwRev 0s linear 3s forwards}@keyframes bwRev{to{visibility:visible}}#bwSplash{visibility:visible}html[data-theme="dark"] .btn.arrange[aria-pressed="true"]{color:var(--accent-ink)}
 .skip{position:absolute;left:8px;top:-80px;z-index:9999;padding:10px 14px;background:var(--paper);color:var(--ink);border:2px solid var(--accent)}
 .skip:focus{top:8px}
+.tabs:not(.more-open) button.extra:not([aria-selected="true"]):not(.active){display:none}
+.term{margin:12px 0}.term>summary{cursor:pointer;font-weight:700;padding:10px 0}
+.frame-film{background:#161616!important;padding:14px 6px!important;border-block:6px dashed #eee}
+.frame-blueprint{background:#2f5578!important;padding:8px!important;outline:1px dashed #dbe8f5;outline-offset:-5px}
+.frame-stamp{background:#fffaf0!important;padding:10px!important;border:5px dotted #b99b6b}
+.frame-film .ci-cap{color:#fff}.frame-blueprint .ci-cap{color:#fff}.frame-stamp .ci-cap{color:#2c3440}
 </style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
@@ -2565,6 +2571,39 @@ function checklistHTML(p){
 }
 /* a subject post titled just "Quiz" shows the subject as its heading, with Quiz as the tag */
 function catIsTitle(p){ const c = catById[p.category]; return !!(p.subject && c && String(p.title || "").trim().toLowerCase() === c.name.toLowerCase()); }
+/* semester: 1st = Sep-Jan, 2nd = Feb-Jun, Midyear = Jul-Aug. Change the months here. */
+function termOf(d){
+  const x = d ? toDate(d) : new Date(), m = x.getMonth(), y = x.getFullYear(), a = m >= 8 ? y : y - 1;
+  return `${a}–${a + 1} · ${m >= 8 || m === 0 ? "1st sem" : m <= 5 ? "2nd sem" : "Midyear"}`;
+}
+let showDone = false;
+const myDone = () => new Set((member && member.done) || JSON.parse(localStorage.getItem("blockwall-mine") || "[]"));
+const isMine = (p) => myDone().has(p.id);
+const doneBtn = (p) => DEADLINE_LIKE.has(p.category) || dueText(p)
+  ? `<button type="button" class="mini" data-mine="${esc(p.id)}">${isMine(p) ? "Undo done" : "✓ Done"}</button>${isPast(p) && !isMine(p) ? '<span class="due past">Overdue</span>' : ""}` : "";
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-mine]");
+  if (b){
+    e.preventDefault(); e.stopPropagation();
+    const set = myDone(), id = b.dataset.mine;
+    set.has(id) ? set.delete(id) : set.add(id);
+    const list = [...set];
+    try { localStorage.setItem("blockwall-mine", JSON.stringify(list)); } catch {}
+    if (member && curUser){ member.done = list; setDoc(doc(db, "members", curUser.uid), { uid: curUser.uid, done: list }, { merge: true }).catch(() => toast("Saved on this device only")); }
+    render();
+  } else if (e.target.closest("#doneViewBtn")){ showDone = !showDone; showArchive = false; render(); }
+  else if (e.target.closest("#archBtn")) showDone = false;
+  else if (e.target.closest("#oldTermBtn") && confirm("Archive all posts from past semesters?")){
+    const old = posts.filter((p) => !p.archived && !p.pinned && p.createdAt && termOf(p.createdAt) !== termOf());
+    try { for (const p of old) await updateDoc(doc(db, "announcements", p.id), { archived: true }); toast(old.length + " archived"); }
+    catch { toast("Couldn't archive. Check your admin sign-in."); }
+  }
+}, true);
+function folders(list){
+  const g = {};
+  list.forEach((p) => (g[termOf(p.createdAt)] ||= []).push(p));
+  return Object.keys(g).sort().reverse().map((t, i) => `<details class="term" ${i || searchText ? (searchText ? "open" : "") : "open"}><summary>📁 ${t} (${g[t].length})</summary>${renderCards(g[t])}</details>`).join("");
+}
 function cardHTML(p){
   const cat = catOf(p);
   const created = toDate(p.createdAt);
@@ -2576,6 +2615,7 @@ function cardHTML(p){
     <div class="tagrow"><span class="tag">${esc(cat.name)}</span>${urgBadge(p)}${p.subject && !catIsTitle(p) && evParts(p).second !== "" ? `<span class="subj">${esc(p.title)}</span>` : ""}${p.archived ? '<span class="archmark">Archived</span>' : isNew(p) ? '<span class="newmark">NEW</span>' : ""}${p.pinned ? '<span class="pinmark">Pinned</span>' : ""}</div>
     ${p.publishAt && Number(p.publishAt) > Date.now() ? `<div class="due soon">Scheduled · shows to classmates ${esc(fmt.format(new Date(Number(p.publishAt))))}</div>` : ""}
     <h2>${esc(p.subject ? p.subject : p.title)}</h2>
+    ${doneBtn(p)}
     ${due ? `<div class="due ${isPast(p) ? "past" : ""}">${esc(due)}${isPast(p) ? " (passed)" : ""}</div>${countdown(p) ? `<div class="due soon">${esc(countdown(p))}</div>` : ""}${isPast(p) ? "" : `<button type="button" class="mini" data-ics="${esc(p.id)}">+ Add to calendar</button>`}` : ""}
     ${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}
     ${checklistHTML(p)}
@@ -2586,7 +2626,7 @@ function cardHTML(p){
 
 /* ---------- views ---------- */
 function filtered(){
-  let list = posts.filter(p => !!p.archived === showArchive && (filterCat === "all" || (filterCat === "urgent" ? isUrgent(p) : p.category === filterCat)));
+  let list = posts.filter(p => (searchText || (!!p.archived === showArchive && (showArchive || isMine(p) === showDone))) && (filterCat === "all" || (filterCat === "urgent" ? isUrgent(p) : p.category === filterCat)));
   if (searchText){
     list = list.filter(p => [p.title, p.body, p.subject, catOf(p).name, ...(p.checklist || [])].join(" ").toLowerCase().includes(searchText));
   }
@@ -2631,7 +2671,7 @@ function stackHTML(g){
   const first = items.find(isUrgent) || items.find((p) => DEADLINE_LIKE.has(p.category)) || items[0];
   const row = (p) => {
     const cat = catOf(p), due = dueText(p), cd = countdown(p);
-    const head = `<b class="sr-t">${esc(p.title)}</b>${urgBadge(p)}${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
+    const head = `${doneBtn(p)}<b class="sr-t">${esc(p.title)}</b>${urgBadge(p)}${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
     const more = `${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${checklistHTML(p)}<div class="meta"><span>Posted ${esc(fmt.format(toDate(p.createdAt)))}</span></div>`;
     const hasMore = p.body || (Array.isArray(p.checklist) && p.checklist.length);
     return `<div class="srow" style="--c:${esc(cat.color)}">` + (hasMore
@@ -2690,6 +2730,9 @@ function render(){
   const list = filtered();
   const nArch = posts.filter(p => p.archived).length;
   $("#archN").textContent = nArch;
+  if (!$("#doneViewBtn")) $("#archBtn").insertAdjacentHTML("afterend", '<button type="button" class="chip" id="doneViewBtn"></button>');
+  $("#doneViewBtn").textContent = "My done";
+  $("#doneViewBtn").setAttribute("aria-pressed", String(showDone));
   $("#archBtn").setAttribute("aria-pressed", String(showArchive));
   $("#q").placeholder = showArchive ? "Search the archive" : "Search announcements";
   const qLabel = document.querySelector('label[for="q"]'); if (qLabel) qLabel.textContent = $("#q").placeholder;
@@ -2705,7 +2748,8 @@ function render(){
       : `<div class="empty"><b>${bare ? "All caught up" : "No matches"}</b>${bare ? "No active announcements right now. Older ones are in the Archive." : "Try a different word or choose another category."}</div>`);
     return;
   }
-  board.innerHTML = head + renderCards(list) + (posts.length >= annLimit ? `<div style="text-align:center;margin:18px 0"><button type="button" class="btn" id="annMore">Load older announcements</button></div>` : "");
+  const tools = (showDone ? "<p>Your finished tasks. Tap Undo done to bring one back.</p>" : "") + (showArchive && isAdmin ? '<button type="button" class="btn" id="oldTermBtn">Archive past semesters</button>' : "");
+  board.innerHTML = head + tools + (showArchive ? folders(list) : renderCards(list)) + (posts.length >= annLimit ? `<div style="text-align:center;margin:18px 0"><button type="button" class="btn" id="annMore">Load older announcements</button></div>` : "");
 }
 
 /* ---------- firebase ---------- */
@@ -5421,8 +5465,8 @@ renderCal();
 
 /* ---------- gallery: shared collage board (photos, clips, notes, stickers) ---------- */
 const BW = 1000;                                   // the board is 1000 "units" wide; positions are saved in units
-const FRAMES = [["polaroid","Polaroid"],["tape","Washi tape"],["pin","Push pin"],["clip","Paper clip"],["plain","Plain"]];
-const NOTE_COLORS = ["#f6e7a8","#f3c9c0","#cfe0d1","#cdd9e6","#e6d7ef","#f8f3e7"];
+const FRAMES = [["polaroid","Polaroid"],["tape","Washi tape"],["pin","Push pin"],["clip","Paper clip"],["plain","Plain"],["film","Film strip"],["blueprint","Blueprint"],["stamp","Stamp"]];
+const NOTE_COLORS = ["#f6e7a8","#f3c9c0","#cfe0d1","#cdd9e6","#e6d7ef","#f8f3e7","#f4c9a0","#bfe3e0","#d9d4c7","#f2b8c6"];
 const STICKERS = {
   clip:    `<svg viewBox="0 0 40 90"><path d="M28 18v48a10 10 0 0 1-20 0V14a7 7 0 0 1 14 0v48a3 3 0 0 1-6 0V22" fill="none" stroke="#8d97a3" stroke-width="4" stroke-linecap="round"/></svg>`,
   tape:    `<svg viewBox="0 0 120 40"><path d="M4 6l112-2-3 8 4 7-4 8 3 8L4 36l3-8-4-7 4-8z" fill="#a3452b" opacity=".78"/><path d="M14 8v26M34 8v26M54 7v27M74 7v27M94 6v28" stroke="#f8f3e7" stroke-width="3" opacity=".35"/></svg>`,
@@ -6431,6 +6475,12 @@ for (let i = 0; i < 14; i++){
   addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
   set(cur());
 })();
+</script>
+<script>
+(()=>{const t=document.querySelector('.tabs');if(!t)return;
+t.querySelectorAll('[data-tab="partners"],[data-tab="poll"],[data-tab="feedback"]').forEach(b=>b.classList.add('extra'));
+const m=document.createElement('button');m.type='button';m.textContent='More';m.setAttribute('aria-expanded','false');
+m.onclick=e=>{e.stopPropagation();m.setAttribute('aria-expanded',t.classList.toggle('more-open'))};t.append(m)})();
 </script>
 </body>
 </html>
