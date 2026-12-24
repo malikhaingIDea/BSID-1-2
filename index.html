@@ -2596,17 +2596,28 @@ function saveDone(o){ try{ localStorage.setItem("blockwall-done", JSON.stringify
 let done = loadDone();
 
 /* ---------- filter chips ---------- */
+let chipEdit = false;
+const hiddenChips = () => { try { return new Set(JSON.parse(localStorage.getItem("blockwall-hidechips") || "[]")); } catch { return new Set(); } };
 function buildChips(){
   const all = [{ id: "all", name: "All", color: "var(--ink)" }, { id: "urgent", name: "Urgent", color: URGENT_COLOR },
     ...SUBJECT_CATS.filter((c) => c.id !== "general"), catById.event || { id: "event", name: "Events", color: "#238a62" },
     ...(posts.some((p) => p.category === "deadline") ? [catById.deadline] : []), catById.general];
-  $("#chips").innerHTML = all.map(c =>
-    `<button type="button" class="chip" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${filterCat === c.id}"><i></i>${esc(c.name)}</button>`
-  ).join("");
+  const off = hiddenChips();
+  $("#chips").innerHTML = all.filter((c) => chipEdit || !off.has(c.id) || c.id === filterCat).map(c =>
+    `<button type="button" class="chip" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}${chipEdit && off.has(c.id) ? "; opacity:.35" : ""}" aria-pressed="${filterCat === c.id}"><i></i>${esc(c.name)}${chipEdit && c.id !== "all" ? (off.has(c.id) ? " ＋" : " ✕") : ""}</button>`
+  ).join("") + `<button type="button" class="chip" data-cat="__edit">${chipEdit ? "✓ Done" : "✎ Edit"}</button>`;
 }
 $("#chips").addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
-  filterCat = b.dataset.cat; buildChips(); render();
+  const id = b.dataset.cat;
+  if (id === "__edit"){ chipEdit = !chipEdit; return buildChips(); }
+  if (chipEdit){
+    if (id === "all") return;
+    const off = hiddenChips(); off.has(id) ? off.delete(id) : off.add(id);
+    try { localStorage.setItem("blockwall-hidechips", JSON.stringify([...off])); } catch {}
+    if (off.has(filterCat)) filterCat = "all";
+  } else filterCat = id;
+  buildChips(); render();
 });
 $("#q").addEventListener("input", (e) => { searchText = e.target.value.trim().toLowerCase(); render(); });
 function setArchive(on){ showArchive = on; render(); if (on) scrollTo({ top: 0 }); }
@@ -2708,17 +2719,30 @@ function semDialog(title, text, ok, withInput){
 }
 function semPage(name, coming, done, locked){
   const d = document.createElement("dialog"); d.className = "sempage";
-  d.innerHTML = `<div class="sheet"><img src="assets/logo.png" alt="BSID 1-2"><h2>${coming ? "New semester incoming" : "New semester is here"}</h2><div class="semdim"><p class="lead"></p></div><div class="acts">${locked ? "" : '<button type="button" data-s="go">Continue</button>'}<button type="button" data-s="info">Open announcements</button></div><ul hidden></ul>${locked ? '<small class="semhint">Admin? Hold the logo.</small>' : ""}</div>`;
+  d.innerHTML = `<div class="sheet"><img src="assets/logo.png" alt="BSID 1-2"><h2>${coming ? "New semester incoming" : "New semester is here"}</h2><div class="semdim"><p class="lead"></p></div><div class="acts">${locked ? "" : '<button type="button" data-s="go">Continue</button>'}<button type="button" data-s="info">Open announcements</button></div>${locked ? `<button type="button" data-s="games">${esc(window.BW_SITE?.gamesLabel || "Entertainment Zone")}</button>` : ""}<ul hidden></ul>${locked ? '<small class="semhint">Admin? Hold the logo.</small>' : ""}</div>`;
   d.querySelector(".lead").textContent = name;
   d.addEventListener("click", (e) => {
     const k = e.target.dataset.s;
     if (k === "go") d.close();
+    if (k === "games"){
+      const btn = $("#gmBtn"), ov = $("#gmOv");
+      if (!btn || !ov) return void toast("Games are still loading. Try again.");
+      d.dataset.release = "1"; d.close(); d.remove();
+      btn.click();
+      /* lock again as soon as the games are closed */
+      const watch = new MutationObserver(() => { if (!ov.hidden) return; watch.disconnect();
+        const dlg = document.querySelector("dialog[open]");   /* e.g. the Sign in box from a game: let it finish first */
+        if (dlg) dlg.addEventListener("close", () => semNotice(), { once: true }); else semNotice(); });
+      watch.observe(ov, { attributes: true, attributeFilter: ["hidden"] });
+    }
     if (k === "info"){
       const ul = d.querySelector("ul"); ul.hidden = !ul.hidden; if (ul.hidden) return;
       const g = {};
-      posts.filter((p) => !p.archived && !(Number(p.publishAt) > Date.now())).forEach((p) => (g[p.subject || catOf(p).name] ||= []).push(p));
+      const old = {};
+      posts.filter((p) => !(Number(p.publishAt) > Date.now())).forEach((p) => p.archived ? (old["Archive: " + folderOf(p)] ||= []).push(p) : (g[p.subject || catOf(p).name] ||= []).push(p));
       const item = (p) => `<details class="sf-item"><summary>${esc(p.title || p.subject || catOf(p).name)}</summary>${dueText(p) ? `<small>${esc(dueText(p))}</small>` : ""}${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${(p.checklist || []).map((t) => `<p>• ${esc(t)}</p>`).join("")}${!p.body && !(p.checklist || []).length ? "<p>No other details.</p>" : ""}</details>`;
-      ul.innerHTML = Object.keys(g).sort((x, y) => x.localeCompare(y)).map((k) => `<li><details><summary>${esc(k)} <span>${g[k].length}</span></summary>${g[k].map(item).join("")}</details></li>`).join("") || "<li>No announcements right now.</li>";
+      const folder = (src) => (k) => `<li><details><summary>${esc(k)} <span>${src[k].length}</span></summary>${src[k].map(item).join("")}</details></li>`;
+      ul.innerHTML = Object.keys(g).sort((x, y) => x.localeCompare(y)).map(folder(g)).join("") + Object.keys(old).sort((x, y) => y.localeCompare(x)).map(folder(old)).join("") || "<li>No announcements yet.</li>";
     }
   });
   if (locked){
@@ -2744,6 +2768,7 @@ function semNotice(){
   if (lock && (isAdmin || !NEXT)){ lock.dataset.release = "1"; lock.close(); lock.remove(); }
   if (isAdmin) return;
   if (NEXT){
+    if ($("#gmOv") && !$("#gmOv").hidden) return;   /* playing: lock returns when games close */
     const open = $("#semLock");
     if (open) open.querySelector(".lead").textContent = NEXT;
     else semPage(NEXT, true, null, true);
@@ -3013,7 +3038,7 @@ async function compressImage(file, maxSide = 1600, quality = 0.82) {
   } catch { return file; }
 }
 async function uploadFile(folder, file) {
-  file = await compressImage(file, folder === "officers" ? 800 : 1600);
+  if (folder !== "stickers") file = await compressImage(file, folder === "officers" ? 800 : 1600);   /* stickers keep transparency */
   const formData = new FormData();
   formData.append("file", file);
   formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -5663,6 +5688,8 @@ const STICKERS = {
   star:    `<svg viewBox="0 0 60 60"><path d="M30 4l7 17 18 2-14 12 5 18-16-10-16 10 5-18L5 23l18-2z" fill="#e8b84a" stroke="#c78100" stroke-width="2" stroke-linejoin="round"/></svg>`,
   heart:   `<svg viewBox="0 0 60 56"><path d="M30 52S4 36 4 18A13 13 0 0 1 30 12a13 13 0 0 1 26 6c0 18-26 34-26 34z" fill="#d23b3b" stroke="#6b2b3a" stroke-width="2"/></svg>`
 };
+const EMOJI_STICKERS = { sparkle:"✨", fire:"🔥", flower:"🌸", sun:"🌞", moon:"🌙", rainbow:"🌈", butterfly:"🦋", cat:"🐱", dog:"🐶", bear:"🧸", coffee:"☕", boba:"🧋", cake:"🍰", bow:"🎀", party:"🎉", music:"🎵", bulb:"💡", house:"🏠", chair:"🪑", lamp:"🛋️", plant:"🪴", palette:"🎨", brush:"🖌️", check:"✅" };
+for (const [k, v] of Object.entries(EMOJI_STICKERS)) STICKERS[k] = `<svg viewBox="0 0 60 60"><text x="30" y="47" font-size="46" text-anchor="middle">${v}</text></svg>`;
 const STICKER_NAMES = { clip: "Paper clip", tape: "Rust tape", tape2: "Slate tape", pin: "Push pin", ruler: "Ruler", compass: "Compass", pencil: "Pencil", swatch: "Swatch fan", star: "Star", heart: "Heart" };
 let gItems = [], gView = "collage", arranging = false, gZoom = null, gSel = null, gNextSel = null, gDrag = null, gLoaded = false, gFrame = "polaroid", noteColor = NOTE_COLORS[0], noteEditing = null;
 const gEls = new Map();
@@ -5699,7 +5726,7 @@ function itemInner(it){
   if (k === "photo") body = `<div class="ci-frame"><img src="${esc(cld(it.imageUrl, 900))}" alt="${esc(it.caption || "Class photo")}" draggable="false" loading="lazy">${it.caption ? `<span class="ci-cap">${esc(it.caption)}</span>` : ""}${by}</div>${decorHTML(it.frame || "polaroid")}`;
   else if (k === "video") body = `<div class="ci-frame"><video src="${esc(it.videoUrl)}" muted loop playsinline preload="metadata"></video><span class="ci-play" aria-hidden="true">▶ clip · tap for sound</span>${it.caption ? `<span class="ci-cap">${esc(it.caption)}</span>` : ""}${by}</div>${decorHTML(it.frame || "tape")}`;
   else if (k === "note") body = `<div class="ci-note" style="--nc:${esc(it.color || NOTE_COLORS[0])}"><p>${esc(it.text || "")}</p>${by}</div><span class="dec dec-tape"></span>`;
-  else body = `<div class="ci-stk" role="img" aria-label="${esc(STICKER_NAMES[it.kind] || "Sticker")}">${STICKERS[it.kind] || STICKERS.star}</div>`;
+  else body = `<div class="ci-stk" role="img" aria-label="${esc(STICKER_NAMES[it.kind] || "Sticker")}">${it.imageUrl ? `<img src="${esc(cld(it.imageUrl, 500))}" alt="" draggable="false" style="display:block; width:100%">` : STICKERS[it.kind] || STICKERS.star}</div>`;
   return body + (own ? `<button type="button" class="ci-x" data-ci="del" title="Remove this" aria-label="Remove this">✕</button>` : "") + `<span class="h-rot" data-h="rot" title="Drag to rotate"></span><span class="h-size" data-h="size" title="Drag to resize"></span>
     <div class="ci-bar"><button type="button" data-ci="front" title="Bring to front">⬆</button><button type="button" data-ci="back" title="Send to back">⬇</button><button type="button" data-ci="level" title="Straighten">⟲</button>${own && k !== "sticker" ? `<button type="button" data-ci="edit" title="Edit">✎</button>` : ""}${own ? `<button type="button" data-ci="del" title="Delete" class="danger">🗑</button>` : ""}</div>`;
 }
@@ -5811,7 +5838,14 @@ function setArranging(on){
 /* ---- controls ---- */
 $("#galFrames").innerHTML = FRAMES.map(([id, n]) => `<button type="button" class="frame-opt" data-frame="${id}" aria-pressed="${id === gFrame}"><span class="fo fo-${id}"></span>${n}</button>`).join("");
 $("#galFrames").addEventListener("click", (e) => { const b = e.target.closest("[data-frame]"); if (!b) return; gFrame = b.dataset.frame; $("#galFrames").querySelectorAll("[data-frame]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
-$("#stickerTray").innerHTML = Object.keys(STICKERS).map((k) => `<button type="button" class="stk-opt" data-stk="${k}" title="${esc(STICKER_NAMES[k])}" aria-label="Add ${esc(STICKER_NAMES[k])}">${STICKERS[k]}</button>`).join("");
+$("#stickerTray").innerHTML = Object.keys(STICKERS).map((k) => `<button type="button" class="stk-opt" data-stk="${k}" title="${esc(STICKER_NAMES[k] || k)}" aria-label="Add ${esc(STICKER_NAMES[k] || k)}">${STICKERS[k]}</button>`).join("") + '<label class="stk-opt" title="Upload your own sticker" style="display:grid; place-items:center; cursor:pointer; font-size:.75rem; font-weight:700; text-align:center">＋ Upload<input type="file" id="stkFile" accept="image/png,image/webp,image/gif,image/jpeg" hidden></label>';
+$("#stickerTray").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0]; if (!file) return;
+  e.target.value = "";
+  if (file.size > 5e6) return void toast("Pick an image under 5 MB");
+  try { toast("Uploading sticker…"); await addItem({ type: "sticker", kind: "custom", imageUrl: await uploadFile("stickers", file) }); toast("Sticker added. Drag it where you like"); }
+  catch (err) { console.error(err); toast("Couldn't upload the sticker. Try again."); }
+});
 $("#noteColors").innerHTML = NOTE_COLORS.map((c) => `<button type="button" class="nc" data-nc="${c}" style="--nc:${c}" aria-label="Note color" aria-pressed="${c === noteColor}"></button>`).join("");
 $("#noteColors").addEventListener("click", (e) => { const b = e.target.closest("[data-nc]"); if (!b) return; noteColor = b.dataset.nc; $("#noteColors").querySelectorAll("[data-nc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
 document.querySelectorAll("[data-gview]").forEach((b) => b.addEventListener("click", () => setGView(b.dataset.gview)));
