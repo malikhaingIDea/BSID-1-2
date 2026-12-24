@@ -33,6 +33,9 @@
 #board .card .admin-row{margin-bottom:0}
 #semHome{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; width:100%; grid-column:1/-1; flex:0 0 auto; margin:8px 0}
 #semHome:empty{display:none}
+#doneViewBtn, .arch-head [data-arch-back]{display:none}
+.atabs [aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+#board .card .task-row{margin-top:10px}
 </style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
@@ -2596,7 +2599,7 @@ function termOf(d){
 let showDone = false;
 const myDone = () => new Set((member && member.done) || JSON.parse(localStorage.getItem("blockwall-mine") || "[]"));
 const isMine = (p) => myDone().has(p.id);
-const doneBtn = (p) => DEADLINE_LIKE.has(p.category) || dueText(p)
+const doneBtn = (p) => !p.archived && DEADLINE_LIKE.has(p.category) || !p.archived && dueText(p)
   ? `<span class="task-row">${isPast(p) && !isMine(p) ? '<span class="od-badge">Overdue</span>' : ""}<button type="button" class="done-btn${isMine(p) ? " undo" : ""}" data-mine="${esc(p.id)}">${isMine(p) ? "↩ Undo done" : "✓ Done"}</button></span>` : "";
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-mine]");
@@ -2619,11 +2622,13 @@ document.addEventListener("click", async (e) => {
 let FOLD = [], foldSub = false;   /* admin-made folders, oldest first; the last one is current */
 const folderOf = (p) => p.folder || termOf(p.createdAt);
 function folderBar(){
+  const sem = $("#appVer"); if (sem){ sem.textContent = FOLD.at(-1) || termOf(); sem.hidden = false; }
   if (!foldSub && db){ foldSub = true; onSnapshot(doc(db, "site_settings", "folders"), (d) => { const x = d.data() || {}; FOLD = x.list || []; NEXT = x.next || ""; render(); semNotice(); }); }
   let bar = $("#folderBar");
   if (!bar){ bar = document.createElement("div"); bar.id = "folderBar"; $("#board").before(bar); }
   const open = posts.filter((p) => !p.archived);
-  const html = showArchive && isAdmin ? `<div class="fbar"><input id="folderName" class="field" maxlength="40" placeholder="e.g. 2026–2027, 2nd sem" aria-label="New folder name"><button type="button" class="btn" id="folderAdd">+ New folder</button></div><div class="fbar">${NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`}</div><div class="fbar">${[...FOLD].reverse().map((f, i) => `<span class="fchip">📁 ${esc(f)}${i ? "" : " (current)"} <button type="button" class="mini" data-farch="${esc(f)}">Archive all (${open.filter((p) => folderOf(p) === f).length})</button></span>`).join("")}</div>` : "";
+  const tabs = showArchive || showDone ? `<div class="fbar atabs"><button type="button" class="btn" data-atab="class" aria-pressed="${showArchive}">Class archive</button><button type="button" class="btn" data-atab="mine" aria-pressed="${showDone}">My done</button><button type="button" class="mini" data-atab="back">← Announcements</button></div>` : "";
+  const html = tabs + (showArchive && isAdmin ? `<div class="fbar"><input id="folderName" class="field" maxlength="40" placeholder="e.g. 2026–2027, 2nd sem" aria-label="New folder name"><button type="button" class="btn" id="folderAdd">+ New folder</button></div><div class="fbar">${NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`}</div><div class="fbar">${[...FOLD].reverse().map((f, i) => `<span class="fchip">📁 ${esc(f)}${i ? "" : " (current)"} <button type="button" class="mini" data-farch="${esc(f)}">Archive all (${open.filter((p) => folderOf(p) === f).length})</button></span>`).join("")}</div>` : "");
   const home = document.querySelector('[data-panel="home"]');
   if (home){
     let box = $("#semHome");
@@ -2633,6 +2638,10 @@ function folderBar(){
   }
   if (bar.dataset.h !== html){ bar.dataset.h = html; bar.innerHTML = html; }
 }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-atab]"); if (!t) return;
+  showArchive = t.dataset.atab === "class"; showDone = t.dataset.atab === "mine"; render();
+});
 document.addEventListener("click", async (e) => {
   const add = e.target.closest("#folderAdd"), all = e.target.closest("[data-farch]");
   if (!add && !all) return;
@@ -6396,7 +6405,7 @@ window.addEventListener("pagehide", () => { if (annViewed) markSeen(); });
 <script>
 /* v1.4.1: show the app version (read from sw.js so there is only ONE place to change it) */
 (function(){
-  function show(v){ window.BW_VERSION = v; var e = document.getElementById('appVer'); if (e){ e.textContent = 'v' + v; e.hidden = false; } window.dispatchEvent(new Event('bw-version')); }
+  function show(v){ window.BW_VERSION = v; window.dispatchEvent(new Event('bw-version')); }
   var saved = ''; try { saved = localStorage.getItem('bw_ver') || ''; } catch (e) {}
   if (saved) show(saved);
   fetch('sw.js', { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
