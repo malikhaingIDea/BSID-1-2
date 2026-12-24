@@ -16,9 +16,9 @@
 .frame-blueprint{background:#2f5578!important;padding:8px!important;outline:1px dashed #dbe8f5;outline-offset:-5px}
 .frame-stamp{background:#fffaf0!important;padding:10px!important;border:5px dotted #b99b6b}
 .frame-film .ci-cap{color:#fff}.frame-blueprint .ci-cap{color:#fff}.frame-stamp .ci-cap{color:#2c3440}
-.task-row{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; flex:0 0 auto; width:100%; box-sizing:border-box; margin-top:auto; padding-top:10px; border-top:1px dashed var(--line)}
+.task-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:8px; flex:0 0 auto; width:100%; box-sizing:border-box; margin-top:0; padding-top:8px; border-top:1px dashed var(--line)}
 .od-badge,.done-btn{display:flex; align-items:center; justify-content:center; height:36px; box-sizing:border-box; padding:0 8px; border:0; border-radius:var(--radius); font-family:inherit; font-size:.8rem; font-weight:700; line-height:1; white-space:nowrap; color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.od-badge{grid-column:1; background:linear-gradient(#a0603a,#8f5230); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #643820}
+.od-badge{grid-column:1; background:linear-gradient(#b3342b,#9c241d); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #6b150f}
 .done-btn{grid-column:2; cursor:pointer; background:linear-gradient(#557558,#466349); box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #2f4532}
 .done-btn:hover{filter:brightness(1.07)}
 .done-btn:active{transform:translateY(3px); box-shadow:none}
@@ -29,6 +29,10 @@
 #board .card .admin-row>button{min-width:0; min-height:34px; margin:0; padding:4px 2px; font-size:.78rem}
 #board .card .admin-row>[data-seen]{grid-column:1/-1}
 .fbar{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; align-items:center}.fbar .field{flex:1 1 200px; width:auto}.fchip{display:flex; gap:8px; align-items:center; padding:6px 10px; border:1px solid var(--line); border-radius:var(--radius)}
+#board .card{align-self:start; height:auto; min-height:0}
+#board .card .admin-row{margin-bottom:0}
+#semHome{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; width:100%; grid-column:1/-1; flex:0 0 auto; margin:8px 0}
+#semHome:empty{display:none}
 </style>
 
   <script>try{var _u=parseInt(localStorage.getItem("bw_ui_scale"),10);if(_u>=80&&_u<=140)document.documentElement.style.setProperty("--ui-scale",_u/100)}catch(e){}</script>
@@ -2620,6 +2624,13 @@ function folderBar(){
   if (!bar){ bar = document.createElement("div"); bar.id = "folderBar"; $("#board").before(bar); }
   const open = posts.filter((p) => !p.archived);
   const html = showArchive && isAdmin ? `<div class="fbar"><input id="folderName" class="field" maxlength="40" placeholder="e.g. 2026–2027, 2nd sem" aria-label="New folder name"><button type="button" class="btn" id="folderAdd">+ New folder</button></div><div class="fbar">${NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`}</div><div class="fbar">${[...FOLD].reverse().map((f, i) => `<span class="fchip">📁 ${esc(f)}${i ? "" : " (current)"} <button type="button" class="mini" data-farch="${esc(f)}">Archive all (${open.filter((p) => folderOf(p) === f).length})</button></span>`).join("")}</div>` : "";
+  const home = document.querySelector('[data-panel="home"]');
+  if (home){
+    let box = $("#semHome");
+    if (!box){ box = document.createElement("div"); box.id = "semHome"; home.prepend(box); }
+    const h = !isAdmin ? "" : NEXT ? `<span>Heads-up sent for <b>${esc(NEXT)}</b></span><button type="button" class="btn primary" id="semStart">Start it now</button><button type="button" class="mini" id="semCancel">Cancel</button>` : `<button type="button" class="btn primary" id="semPlan">🎓 Start new semester</button>`;
+    if (box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+  }
   if (bar.dataset.h !== html){ bar.dataset.h = html; bar.innerHTML = html; }
 }
 document.addEventListener("click", async (e) => {
@@ -2756,12 +2767,12 @@ function stackHTML(g){
   const first = items.find(isUrgent) || items.find((p) => DEADLINE_LIKE.has(p.category)) || items[0];
   const row = (p) => {
     const cat = catOf(p), due = dueText(p), cd = countdown(p);
-    const head = `${doneBtn(p)}<b class="sr-t">${esc(p.title)}</b>${urgBadge(p)}${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
+    const head = `<b class="sr-t">${esc(p.title)}</b>${urgBadge(p)}${due ? `<span class="due ${isPast(p) ? "past" : ""}">${esc(due)}</span>` : ""}${cd ? `<span class="due soon">${esc(cd)}</span>` : ""}${isNew(p) ? '<span class="newmark">NEW</span>' : ""}`;
     const more = `${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${checklistHTML(p)}<div class="meta"><span>Posted ${esc(fmt.format(toDate(p.createdAt)))}</span></div>`;
     const hasMore = p.body || (Array.isArray(p.checklist) && p.checklist.length);
     return `<div class="srow" style="--c:${esc(cat.color)}">` + (hasMore
       ? `<details><summary>${head}</summary><div class="sr-more">${more}${adminRow(p)}</div></details>`
-      : `<div class="sr-line">${head}</div>${adminRow(p)}`) + `</div>`;
+      : `<div class="sr-line">${head}</div>${adminRow(p)}`) + `${doneBtn(p)}</div>`;
   };
   return `<article class="card stack ${anyPin ? "pinned" : ""} ${items.length >= 3 ? "wide" : ""}" style="--c:${esc(catOf(first).color)}">
     <div class="tagrow"><span class="pinmark">${items.length} ${items.length === 1 ? "task" : "tasks"}</span>${anyNew ? '<span class="newmark">NEW</span>' : ""}${anyPin ? '<span class="pinmark">Pinned</span>' : ""}</div>
