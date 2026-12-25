@@ -50,6 +50,8 @@ dialog.sempage[open]{display:flex}
 .sempage button:focus-visible{outline:3px solid var(--wood-2); outline-offset:2px}
 .sempage ul{list-style:none; margin:22px 0 0; padding:0; text-align:left}
 .sempage ul[hidden]{display:none}
+.sempage ul ul{margin:0 0 0 10px}
+.sempage button[data-s="games"]{width:100%; margin-top:14px}
 .sempage li{margin-top:10px}
 .sempage summary{cursor:pointer; list-style:none; font-weight:600; overflow-wrap:anywhere}
 .sempage summary::-webkit-details-marker{display:none}
@@ -2737,12 +2739,21 @@ function semPage(name, coming, done, locked){
     }
     if (k === "info"){
       const ul = d.querySelector("ul"); ul.hidden = !ul.hidden; if (ul.hidden) return;
-      const g = {};
-      const old = {};
-      posts.filter((p) => !(Number(p.publishAt) > Date.now())).forEach((p) => p.archived ? (old["Archive: " + folderOf(p)] ||= []).push(p) : (g[p.subject || catOf(p).name] ||= []).push(p));
-      const item = (p) => `<details class="sf-item"><summary>${esc(p.title || p.subject || catOf(p).name)}</summary>${dueText(p) ? `<small>${esc(dueText(p))}</small>` : ""}${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${(p.checklist || []).map((t) => `<p>• ${esc(t)}</p>`).join("")}${!p.body && !(p.checklist || []).length ? "<p>No other details.</p>" : ""}</details>`;
-      const folder = (src) => (k) => `<li><details><summary>${esc(k)} <span>${src[k].length}</span></summary>${src[k].map(item).join("")}</details></li>`;
-      ul.innerHTML = Object.keys(g).sort((x, y) => x.localeCompare(y)).map(folder(g)).join("") + Object.keys(old).sort((x, y) => y.localeCompare(x)).map(folder(old)).join("") || "<li>No announcements yet.</li>";
+      /* one folder per course, in the same order as the course list; archived semesters hold their own course folders */
+      const OTHER = "Events & general";
+      const courseName = (p) => { const s = subjectOf(p); return COURSES.find((c) => c.toLowerCase() === s.toLowerCase()) || s || OTHER; };
+      const rank = (k) => k === OTHER ? 1e9 : COURSES.includes(k) ? COURSES.indexOf(k) : 1e8;
+      const now = [], old = {};
+      posts.filter((p) => !(Number(p.publishAt) > Date.now())).forEach((p) => p.archived ? (old[folderOf(p)] ||= []).push(p) : now.push(p));
+      const label = (p) => { const t = evParts(p); return courseName(p) === OTHER ? p.title || catOf(p).name : t.second || catOf(p).name; };
+      const item = (p) => `<details class="sf-item"><summary>${esc(label(p))}</summary>${dueText(p) ? `<small>${esc(dueText(p))}</small>` : ""}${p.body ? `<p>${linkify(esc(p.body))}</p>` : ""}${(p.checklist || []).map((t) => `<p>• ${esc(t)}</p>`).join("")}${!p.body && !(p.checklist || []).length ? "<p>No other details.</p>" : ""}</details>`;
+      const folder = (name, count, inside) => `<li><details><summary>${esc(name)} <span>${count}</span></summary>${inside}</details></li>`;
+      const byCourse = (list) => {
+        const g = {};
+        list.forEach((p) => (g[courseName(p)] ||= []).push(p));
+        return Object.keys(g).sort((x, y) => rank(x) - rank(y) || x.localeCompare(y)).map((k) => folder("📁 " + k, g[k].length, g[k].sort((x, y) => (x.eventDate || "9999").localeCompare(y.eventDate || "9999") || toDate(y.createdAt) - toDate(x.createdAt)).map(item).join(""))).join("");
+      };
+      ul.innerHTML = byCourse(now) + Object.keys(old).sort((x, y) => y.localeCompare(x)).map((k) => folder("Archive: " + k, old[k].length, `<ul>${byCourse(old[k])}</ul>`)).join("") || "<li>No announcements yet.</li>";
     }
   });
   if (locked){
